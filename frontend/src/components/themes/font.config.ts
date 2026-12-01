@@ -1,4 +1,5 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans, Noto_Sans_Ethiopic } from 'next/font/google';
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { cn } from '@/lib/utils';
 
@@ -18,11 +19,20 @@ const fontMono = IBM_Plex_Mono({
   display: 'swap'
 });
 
-/** Fidel / Amharic glyphs — stacked after Plex via CSS font-family. */
-const fontEthiopic = Noto_Sans_Ethiopic({
-  subsets: ['ethiopic'],
+/**
+ * Fidel / Amharic glyphs — self-hosted so Vercel builds don't fetch Google Fonts.
+ * Stacked after Plex via CSS font-family.
+ */
+const fontEthiopic = localFont({
+  src: [
+    {
+      path: '../../fonts/noto-sans-ethiopic-wght.woff2',
+      weight: '100 900',
+      style: 'normal'
+    }
+  ],
   variable: '--font-noto-ethiopic',
-  weight: ['400', '500', '600', '700']
+  display: 'swap'
 });
 
 export const fontVariables = cn(
