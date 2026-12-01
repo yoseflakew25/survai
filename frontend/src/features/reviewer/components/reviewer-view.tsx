@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { surveyByIdOptions, surveyKeys } from '@/features/builder/api/queries';
 import { surveyListKeys } from '@/features/surveys/api/queries';
 import { latestReviewOptions, reviewerKeys } from '../api/queries';
-import { triggerReview } from '../api/service';
+import { triggerReview, updateFindingStatus } from '../api/service';
 import type { ReviewerFinding, ReviewerReport } from '../api/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ import {
 import { QualityScore } from './quality-score';
 import { FindingsList } from './findings-list';
 import {
+  addQuestion,
   deleteSurvey,
   generateSurveyDraft,
   updateQuestion
@@ -65,10 +66,17 @@ import {
   brandCtaClass,
   dialogHeaderSoftClass,
   panelHeaderToneClass,
+  panelWashClass,
+  planFieldControlClass,
+  planFieldLabelClass,
   questionMetaBadgeRowClass,
   questionOptionChipClass,
+  quietActionClass,
   sectionIndexClass,
-  primaryCtaClass
+  softActionClass,
+  primaryCtaClass,
+  onMintCtaClass,
+  onMintSoftActionClass
 } from '@/components/survai-panel';
 import {
   displaySurveyDescription,
@@ -79,7 +87,17 @@ import { SurveyActivityFallback } from '@/features/surveys/components/survey-act
 import { canEditOrg, useAuth } from '@/lib/auth-context';
 import { useTranslations } from 'next-intl';
 
-const QUESTION_TYPE_KEY: Record<QuestionType, string> = {
+const QUESTION_TYPE_KEY: Record<
+  QuestionType,
+  | 'shortText'
+  | 'longText'
+  | 'singleChoice'
+  | 'multipleChoice'
+  | 'dropdown'
+  | 'ratingScale'
+  | 'number'
+  | 'date'
+> = {
   short_text: 'shortText',
   long_text: 'longText',
   single_choice: 'singleChoice',
@@ -88,6 +106,27 @@ const QUESTION_TYPE_KEY: Record<QuestionType, string> = {
   rating_scale: 'ratingScale',
   number: 'number',
   date: 'date'
+};
+
+const QUESTION_TYPE_DESC_KEY: Record<
+  QuestionType,
+  | 'shortTextDesc'
+  | 'longTextDesc'
+  | 'singleChoiceDesc'
+  | 'multipleChoiceDesc'
+  | 'dropdownDesc'
+  | 'ratingScaleDesc'
+  | 'numberDesc'
+  | 'dateDesc'
+> = {
+  short_text: 'shortTextDesc',
+  long_text: 'longTextDesc',
+  single_choice: 'singleChoiceDesc',
+  multiple_choice: 'multipleChoiceDesc',
+  dropdown: 'dropdownDesc',
+  rating_scale: 'ratingScaleDesc',
+  number: 'numberDesc',
+  date: 'dateDesc'
 };
 
 function isOptionsType(type: QuestionType) {
@@ -128,6 +167,25 @@ function patchQuestionInSurveyCache(
   };
 }
 
+function appendQuestionInSurveyCache(
+  survey: Survey | undefined,
+  created: Question
+): Survey | undefined {
+  if (!survey) return survey;
+  return {
+    ...survey,
+    sections: survey.sections.map((section) =>
+      section.id !== created.sectionId
+        ? section
+        : {
+            ...section,
+            questions: [...section.questions, created]
+          }
+    ),
+    updatedAt: created.updatedAt
+  };
+}
+
 interface ReviewerViewProps {
   surveyId: string;
 }
@@ -159,11 +217,17 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmRegenOpen, setConfirmRegenOpen] = useState(false);
   const [collectWarnOpen, setCollectWarnOpen] = useState(false);
+  const [findingsOpen, setFindingsOpen] = useState(false);
   const [highlightedQuestionId, setHighlightedQuestionId] = useState<
     string | null
   >(null);
   const isRegenerating = activeId === 'regenerate-survey';
   const isReviewing = activeId === 'run-review';
+  const questionsLocked =
+    survey?.status === 'published' ||
+    survey?.status === 'closed' ||
+    survey?.status === 'archived';
+  const readOnly = questionsLocked || !canEdit;
 
   const openFindingsByQuestionId = useMemo(() => {
     const map = new Map<string, number>();
@@ -213,6 +277,89 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
     [queryClient, surveyId]
   );
 
+  const handleAddQuestion = useCallback(
+    async (sectionId: string, type: QuestionType, promptText: string) => {
+      if (!canEdit || questionsLocked) {
+        toast.error(tCommon('viewOnly'), {
+          description: t('viewersCannotReview')
+        });
+        return;
+      }
+      try {
+        const created = await addQuestion(
+          surveyId,
+          sectionId,
+          type,
+          promptText
+        );
+        queryClient.setQueryData<Survey | null | undefined>(
+          surveyKeys.detail(surveyId),
+          (prev) =>
+            appendQuestionInSurveyCache(prev ?? undefined, created) ?? prev
+        );
+        toast.success(t('questionAdded'));
+      } catch (err) {
+        toast.error(t('addQuestionFailed'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+        throw err;
+      }
+    },
+    [canEdit, questionsLocked, surveyId, queryClient, t, tCommon]
+  );
+
+  const handleApplyFix = useCallback(
+    async (finding: ReviewerFinding) => {
+      if (!canEdit || questionsLocked) return;
+      const rewrite = finding.suggestedRewrite?.trim();
+      if (!rewrite || !finding.questionId) {
+        toast.error(t('applyFixFailed'));
+        return;
+      }
+
+      try {
+        const updated = await updateQuestion(surveyId, finding.questionId, {
+          promptText: rewrite
+        });
+        if (!updated) {
+          throw new Error(t('questionNotFound'));
+        }
+        queryClient.setQueryData<Survey | null | undefined>(
+          surveyKeys.detail(surveyId),
+          (prev) =>
+            patchQuestionInSurveyCache(prev ?? undefined, updated) ?? prev
+        );
+
+        const accepted = await updateFindingStatus(finding.id, 'accepted');
+        if (accepted) {
+          handleFindingUpdate(accepted);
+        } else {
+          handleFindingUpdate({ ...finding, status: 'accepted' });
+        }
+        toast.success(t('applyFixSuccess'));
+      } catch (err) {
+        toast.error(t('applyFixFailed'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
+    },
+    [
+      canEdit,
+      questionsLocked,
+      surveyId,
+      queryClient,
+      handleFindingUpdate,
+      t,
+      tCommon
+    ]
+  );
+
   const handleReview = useCallback(async () => {
     if (!canEdit) {
       toast.error(tCommon('viewOnly'), {
@@ -241,6 +388,9 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
             ? t('reviewCompleteNone')
             : t('reviewCompleteSome', { count: next.findings.length })
       });
+      if (next.findings.length > 0) {
+        setFindingsOpen(true);
+      }
     } catch (err) {
       toast.error(t('reviewFailed'), {
         description:
@@ -295,12 +445,6 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
       setIsDeleting(false);
     }
   }, [canEdit, isDeleting, surveyId, queryClient, router, t, tCommon]);
-
-  const questionsLocked =
-    survey?.status === 'published' ||
-    survey?.status === 'closed' ||
-    survey?.status === 'archived';
-  const readOnly = questionsLocked || !canEdit;
 
   const handleRegenerate = useCallback(async () => {
     if (!canEdit) {
@@ -448,6 +592,13 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
     report?.findings.filter((f) => f.status === 'open').length ?? 0;
   const acceptedFindingCount =
     report?.findings.filter((f) => f.status === 'accepted').length ?? 0;
+  const reviewIsStale = Boolean(
+    report &&
+      survey.updatedAt &&
+      report.createdAt &&
+      new Date(survey.updatedAt).getTime() >
+        new Date(report.createdAt).getTime() + 1000
+  );
   const collectHref = `/dashboard/surveys/${surveyId}/collect`;
 
   function goToCollect() {
@@ -547,15 +698,15 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
             tone='brand'
             title={
               <div className='min-w-0'>
-                <h1 className='font-display line-clamp-2 text-xl font-extrabold tracking-tight text-brand-foreground sm:text-2xl'>
+                <h1 className='font-display line-clamp-2 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl'>
                   {title}
                 </h1>
                 {description ? (
-                  <p className='mt-1 line-clamp-2 text-sm leading-snug text-brand-foreground/70'>
+                  <p className='mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground'>
                     {description}
                   </p>
                 ) : (
-                  <p className='mt-1 text-sm leading-snug text-brand-foreground/70'>
+                  <p className='mt-1 text-sm leading-snug text-muted-foreground'>
                     {questionsLocked
                       ? t('lockedSubtitle')
                       : t('draftSubtitle')}
@@ -564,78 +715,88 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
               </div>
             }
             badge={
-              <span className='rounded-full border border-[color-mix(in_srgb,var(--primary)_28%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2.5 py-0.5 text-xs font-semibold capitalize text-brand-foreground'>
+              <span className='rounded-full border border-foreground/20 bg-card/70 px-2.5 py-0.5 text-xs font-semibold capitalize text-foreground'>
                 {statusLabel}
                 {questionsLocked ? t('lockedSuffix') : ''}
               </span>
             }
             actions={
               canEdit ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='sm'
-                        className='h-9 rounded-xl px-2.5 text-brand-foreground hover:bg-primary/10 hover:text-brand-foreground'
-                        aria-label={t('moreActions')}
-                      />
-                    }
+                <div className='flex flex-wrap items-center justify-end gap-2'>
+                  <Button
+                    type='button'
+                    onClick={handleCollectClick}
+                    className='h-9 gap-1.5 rounded-none border border-foreground bg-foreground px-3.5 text-sm font-semibold text-background shadow-none transition-colors hover:bg-foreground/90 hover:text-background'
                   >
-                    <Icons.ellipsis className='size-4' />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end' className='w-52'>
-                    {!questionsLocked ? (
-                      <>
-                        <DropdownMenuItem
-                          disabled={
-                            isRegenerating ||
-                            isReviewing ||
-                            questionCount === 0
-                          }
-                          onClick={() => void handleReview()}
-                        >
-                          {isReviewing ? (
-                            <Icons.spinner className='size-3.5 animate-spin' />
-                          ) : (
-                            <Icons.review className='size-3.5' />
-                          )}
-                          {isReviewing
-                            ? t('reviewing')
-                            : report
-                              ? t('reReview')
-                              : t('reviewWithAi')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={
-                            isRegenerating || isReviewing || !survey.planId
-                          }
-                          onClick={() => setConfirmRegenOpen(true)}
-                        >
-                          {isRegenerating ? (
-                            <Icons.spinner className='size-3.5 animate-spin' />
-                          ) : (
-                            <Icons.sparkles className='size-3.5' />
-                          )}
-                          {questionCount === 0
-                            ? tBuilder('generateQuestions')
-                            : t('regenerate')}
-                        </DropdownMenuItem>
-                      </>
-                    ) : null}
-                    <DropdownMenuItem
-                      variant='destructive'
-                      disabled={isRegenerating || isReviewing || isDeleting}
-                      onClick={() => setDeleteOpen(true)}
+                    {questionsLocked ? t('openCollect') : t('goToCollect')}
+                    <Icons.arrowRight className='size-3.5' />
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-9 rounded-none border border-foreground/15 bg-card/70 px-2.5 text-foreground hover:bg-card'
+                          aria-label={t('moreActions')}
+                        />
+                      }
                     >
-                      <Icons.trash className='size-3.5' />
-                      {t('removeSurvey')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                      <Icons.ellipsis className='size-4' />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end' className='w-52'>
+                      {!questionsLocked ? (
+                        <>
+                          <DropdownMenuItem
+                            disabled={
+                              isRegenerating ||
+                              isReviewing ||
+                              questionCount === 0
+                            }
+                            onClick={() => void handleReview()}
+                          >
+                            {isReviewing ? (
+                              <Icons.spinner className='size-3.5 animate-spin' />
+                            ) : (
+                              <Icons.review className='size-3.5' />
+                            )}
+                            {isReviewing
+                              ? t('reviewing')
+                              : report
+                                ? t('reReview')
+                                : t('reviewWithAi')}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={
+                              isRegenerating || isReviewing || !survey.planId
+                            }
+                            onClick={() => setConfirmRegenOpen(true)}
+                          >
+                            {isRegenerating ? (
+                              <Icons.spinner className='size-3.5 animate-spin' />
+                            ) : (
+                              <Icons.sparkles className='size-3.5' />
+                            )}
+                            {questionCount === 0
+                              ? tBuilder('generateQuestions')
+                              : t('regenerate')}
+                          </DropdownMenuItem>
+                        </>
+                      ) : null}
+                      <DropdownMenuItem
+                        variant='destructive'
+                        disabled={isRegenerating || isReviewing || isDeleting}
+                        onClick={() => setDeleteOpen(true)}
+                      >
+                        <Icons.trash className='size-3.5' />
+                        {t('removeSurvey')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               ) : (
-                <span className='rounded-full border border-[color-mix(in_srgb,var(--primary)_28%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2.5 py-0.5 text-xs font-semibold text-brand-foreground'>
+                <span className='rounded-full border border-foreground/20 bg-card/70 px-2.5 py-0.5 text-xs font-semibold text-foreground'>
                   {tCommon('viewOnly')}
                 </span>
               )
@@ -678,20 +839,16 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                 readOnly={readOnly}
                 openFindingsByQuestionId={openFindingsByQuestionId}
                 highlightedQuestionId={highlightedQuestionId}
+                onAddQuestion={
+                  readOnly
+                    ? undefined
+                    : (type, promptText) =>
+                        handleAddQuestion(section.id, type, promptText)
+                }
               />
             ))
           )}
 
-          {report ? (
-            <FindingsList
-              findings={report.findings}
-              onFindingUpdate={
-                readOnly ? undefined : handleFindingUpdate
-              }
-              onNavigateToQuestion={navigateToQuestion}
-              readOnly={readOnly}
-            />
-          ) : null}
         </div>
 
         <div className='sticky top-[4.5rem] self-start space-y-4'>
@@ -711,9 +868,9 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                 })}
               </SurvaiRailRow>
               <SurvaiRailRow
-                active={Boolean(report) && openFindingCount === 0}
+                active={Boolean(report) && openFindingCount === 0 && !reviewIsStale}
                 icon={
-                  report && openFindingCount === 0 ? (
+                  report && openFindingCount === 0 && !reviewIsStale ? (
                     <Icons.check className='size-3.5' strokeWidth={2.5} />
                   ) : (
                     <Icons.review className='size-3.5' />
@@ -721,41 +878,56 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                 }
               >
                 {report
-                  ? t('findingsSummary', {
-                      open: openFindingCount,
-                      accepted: acceptedFindingCount
-                    })
+                  ? reviewIsStale
+                    ? t('reviewStale')
+                    : t('findingsSummary', {
+                        open: openFindingCount,
+                        accepted: acceptedFindingCount
+                      })
                   : t('reviewNotRun')}
               </SurvaiRailRow>
             </ul>
             <div className='space-y-2'>
-              {report && !questionsLocked ? (
-                <p className='text-center font-mono text-[11px] font-semibold tracking-[0.06em] text-foreground/70 uppercase tabular-nums'>
-                  {t('findingsSummary', {
-                    open: openFindingCount,
-                    accepted: acceptedFindingCount
-                  })}
-                </p>
+              {canEdit && !questionsLocked && questionCount > 0 ? (
+                <Button
+                  type='button'
+                  disabled={isRegenerating || isReviewing}
+                  onClick={() => void handleReview()}
+                  className={cn(onMintSoftActionClass, 'w-full justify-center')}
+                >
+                  {isReviewing ? (
+                    <Icons.spinner className='size-3.5 animate-spin' />
+                  ) : (
+                    <Icons.review className='size-3.5' />
+                  )}
+                  {isReviewing
+                    ? t('reviewing')
+                    : report
+                      ? t('reReview')
+                      : t('runReview')}
+                </Button>
               ) : null}
               <Button
                 type='button'
-                className={cn(primaryCtaClass, 'w-full justify-between')}
+                className={cn(onMintCtaClass, 'w-full justify-between')}
                 onClick={handleCollectClick}
               >
                 {questionsLocked ? t('openCollect') : t('goToCollect')}
                 <Icons.arrowRight className='size-4' />
               </Button>
               {report && !questionsLocked ? (
-                <p className='text-center text-[11px] leading-relaxed text-foreground/65'>
-                  {openFindingCount > 0
-                    ? t('openFindingsReminder')
-                    : t('noOpenFindingsReady')}
+                <p className='text-center text-[11px] leading-relaxed text-brand-foreground/70'>
+                  {reviewIsStale
+                    ? t('reviewStaleHint')
+                    : openFindingCount > 0
+                      ? t('openFindingsReminder')
+                      : t('noOpenFindingsReady')}
                 </p>
               ) : null}
             </div>
           </SurvaiBrandCard>
 
-          {report?.overallQualityScore != null ? (
+          {report?.overallQualityScore != null && !reviewIsStale ? (
             <QualityScore
               score={report.overallQualityScore}
               criteria={report.scoreCriteria}
@@ -767,14 +939,51 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
               <SurvaiPanelHeader
                 icon={<Icons.review className='size-3.5' />}
                 title={t('qualityAssessment')}
-                subtitle={t('qualityUseAi')}
+                subtitle={
+                  reviewIsStale ? t('reviewStale') : t('qualityUseAi')
+                }
               />
-              <SurvaiPanelBody>
+              <SurvaiPanelBody className='space-y-3'>
                 <p className='text-sm leading-relaxed text-foreground'>
-                  {t('qualityEmptyHint')}
+                  {reviewIsStale
+                    ? t('reviewStaleHint')
+                    : t('qualityEmptyHint')}
                 </p>
+                <Button
+                  type='button'
+                  disabled={
+                    isRegenerating || isReviewing || questionCount === 0
+                  }
+                  onClick={() => void handleReview()}
+                  className={cn(primaryCtaClass, 'w-full')}
+                >
+                  {isReviewing ? (
+                    <Icons.spinner className='size-3.5 animate-spin' />
+                  ) : (
+                    <Icons.review className='size-3.5' />
+                  )}
+                  {isReviewing
+                    ? t('reviewing')
+                    : report
+                      ? t('reReview')
+                      : t('runReview')}
+                </Button>
               </SurvaiPanelBody>
             </SurvaiPanel>
+          ) : null}
+
+          {report ? (
+            <FindingsList
+              findings={report.findings}
+              open={findingsOpen}
+              onOpenChange={setFindingsOpen}
+              onFindingUpdate={
+                readOnly ? undefined : handleFindingUpdate
+              }
+              onApplyFix={readOnly ? undefined : handleApplyFix}
+              onNavigateToQuestion={navigateToQuestion}
+              readOnly={readOnly}
+            />
           ) : null}
         </div>
     </div>
@@ -786,12 +995,14 @@ function SectionReviewCard({
   section,
   readOnly = false,
   openFindingsByQuestionId,
-  highlightedQuestionId
+  highlightedQuestionId,
+  onAddQuestion
 }: {
   section: Section;
   readOnly?: boolean;
   openFindingsByQuestionId: Map<string, number>;
   highlightedQuestionId: string | null;
+  onAddQuestion?: (type: QuestionType, promptText: string) => Promise<void>;
 }) {
   const t = useTranslations('review');
   const questionCount = section.questions.length;
@@ -830,6 +1041,11 @@ function SectionReviewCard({
             <p className='text-sm text-muted-foreground'>
               {t('noQuestionsInSection')}
             </p>
+            {onAddQuestion ? (
+              <p className='text-muted-foreground/80 max-w-xs text-xs leading-relaxed'>
+                {t('addQuestionHint')}
+              </p>
+            ) : null}
           </div>
         ) : (
           section.questions.map((question, qIdx) => (
@@ -846,7 +1062,247 @@ function SectionReviewCard({
           ))
         )}
       </div>
+
+      {onAddQuestion ? (
+        <div className='border-t border-border px-3 py-3 sm:px-4'>
+          <AddQuestionControl onAdd={onAddQuestion} />
+        </div>
+      ) : null}
     </SurvaiPanel>
+  );
+}
+
+function AddQuestionControl({
+  onAdd
+}: {
+  onAdd: (type: QuestionType, promptText: string) => Promise<void>;
+}) {
+  const t = useTranslations('review');
+  const tBuilder = useTranslations('builder');
+  const tCommon = useTranslations('common');
+  const [open, setOpen] = useState(false);
+  const [selectedType, setSelectedType] = useState<QuestionType>('short_text');
+  const [promptText, setPromptText] = useState('');
+  const [isAdding, setIsAdding] = useState(false);
+
+  const selectedMeta = getQuestionTypeMeta(selectedType);
+  const SelectedIcon =
+    Icons[selectedMeta.icon as keyof typeof Icons] ?? Icons.forms;
+  const previewPrompt = promptText.trim() || t('questionPlaceholder');
+  const canSubmit = Boolean(promptText.trim()) && !isAdding;
+
+  function resetForm() {
+    setPromptText('');
+    setSelectedType('short_text');
+  }
+
+  async function handleConfirm() {
+    const trimmed = promptText.trim();
+    if (!trimmed || isAdding) return;
+    setIsAdding(true);
+    try {
+      await onAdd(selectedType, trimmed);
+      resetForm();
+      setOpen(false);
+    } catch {
+      /* toast handled by parent */
+    } finally {
+      setIsAdding(false);
+    }
+  }
+
+  return (
+    <>
+      <Button
+        type='button'
+        variant='outline'
+        className={cn(quietActionClass, 'h-9 w-full border-dashed')}
+        onClick={() => setOpen(true)}
+      >
+        <Icons.add className='size-3.5' />
+        {tBuilder('addQuestion')}
+      </Button>
+
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (isAdding) return;
+          if (!next) resetForm();
+          setOpen(next);
+        }}
+      >
+        <SheetContent
+          side='right'
+          className='w-full gap-0 overflow-hidden border-l border-border bg-background p-0 sm:!w-1/2 sm:!max-w-[50vw]'
+        >
+          <SheetHeader className={cn(panelWashClass, 'space-y-0 px-5 py-4 pr-14')}>
+            <div className='min-w-0 space-y-1'>
+              <SheetTitle className='font-display text-xl font-bold tracking-[-0.035em] text-foreground'>
+                {tBuilder('addQuestion')}
+              </SheetTitle>
+              <SheetDescription className='text-sm font-medium leading-snug text-foreground/70'>
+                {t('addQuestionHint')}
+              </SheetDescription>
+            </div>
+          </SheetHeader>
+
+          <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
+            <div className='min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5'>
+              <section className='space-y-2.5'>
+                <div className='flex items-end justify-between gap-3'>
+                  <Label
+                    htmlFor='add-question-prompt'
+                    className={planFieldLabelClass}
+                  >
+                    {t('questionLabel')}
+                  </Label>
+                  <span className='font-mono text-[10px] font-semibold tabular-nums text-muted-foreground'>
+                    {promptText.trim().length}
+                  </span>
+                </div>
+                <Textarea
+                  id='add-question-prompt'
+                  value={promptText}
+                  rows={4}
+                  autoFocus
+                  placeholder={t('questionPlaceholder')}
+                  onChange={(e) => setPromptText(e.target.value)}
+                  className={cn(
+                    planFieldControlClass,
+                    'min-h-[7rem] resize-none border-2 px-3.5 py-3 text-base font-medium leading-relaxed'
+                  )}
+                />
+              </section>
+
+              <section className='space-y-2.5'>
+                <div className='flex items-center justify-between gap-2'>
+                  <p className={planFieldLabelClass}>{tBuilder('questionType')}</p>
+                  <span className='inline-flex items-center gap-1.5 border border-foreground/15 bg-brand-soft px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase'>
+                    <SelectedIcon className='size-3' />
+                    {tBuilder(QUESTION_TYPE_KEY[selectedType])}
+                  </span>
+                </div>
+
+                <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+                  {QUESTION_TYPES.map((qt) => {
+                    const Icon =
+                      Icons[qt.icon as keyof typeof Icons] ?? Icons.forms;
+                    const active = selectedType === qt.type;
+                    return (
+                      <button
+                        key={qt.type}
+                        type='button'
+                        onClick={() => setSelectedType(qt.type)}
+                        aria-pressed={active}
+                        className={cn(
+                          'group flex items-start gap-3 border px-3 py-3 text-left transition-[border-color,background-color]',
+                          active
+                            ? 'border-foreground/30 bg-brand-soft'
+                            : 'border-foreground/12 bg-card hover:border-foreground/25 hover:bg-brand-soft/40'
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'mt-0.5 flex size-8 shrink-0 items-center justify-center border border-foreground/15 transition-colors',
+                            active
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground'
+                          )}
+                        >
+                          <Icon className='size-3.5' />
+                        </span>
+                        <span className='min-w-0 flex-1 space-y-0.5'>
+                          <span className='block text-sm font-semibold tracking-tight text-foreground'>
+                            {tBuilder(QUESTION_TYPE_KEY[qt.type])}
+                          </span>
+                          <span className='block text-[11px] leading-snug text-muted-foreground'>
+                            {tBuilder(QUESTION_TYPE_DESC_KEY[qt.type])}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            'mt-1 flex size-4 shrink-0 items-center justify-center border transition-colors',
+                            active
+                              ? 'border-foreground bg-foreground text-background'
+                              : 'border-foreground/20 text-transparent'
+                          )}
+                          aria-hidden
+                        >
+                          <Icons.check className='size-2.5' strokeWidth={3} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className='border border-foreground/15 bg-muted/20'>
+                <div className='flex items-center justify-between gap-2 border-b border-foreground/10 px-3 py-2'>
+                  <p className={planFieldLabelClass}>{t('addQuestionPreview')}</p>
+                  <span className='font-mono text-[10px] font-semibold text-muted-foreground uppercase'>
+                    {t('sourceManual')}
+                  </span>
+                </div>
+                <div className='flex items-start gap-3 px-3 py-3.5'>
+                  <span className={sectionIndexClass}>+</span>
+                  <div className='min-w-0 flex-1 space-y-2'>
+                    <p
+                      className={cn(
+                        'text-sm font-medium leading-snug',
+                        promptText.trim()
+                          ? 'text-foreground'
+                          : 'text-muted-foreground italic'
+                      )}
+                    >
+                      {previewPrompt}
+                    </p>
+                    <div className={questionMetaBadgeRowClass}>
+                      <span className={questionOptionChipClass}>
+                        <SelectedIcon className='size-3' />
+                        {tBuilder(QUESTION_TYPE_KEY[selectedType])}
+                      </span>
+                      <span className={questionOptionChipClass}>
+                        {tCommon('optional')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <SheetFooter className='mt-0 border-t border-border bg-brand-soft/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
+              <p className='text-[11px] leading-relaxed text-foreground/65 sm:max-w-[14rem]'>
+                {tBuilder(QUESTION_TYPE_DESC_KEY[selectedType])}
+              </p>
+              <div className='flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row'>
+                <Button
+                  type='button'
+                  variant='outline'
+                  disabled={isAdding}
+                  onClick={() => setOpen(false)}
+                  className={cn(quietActionClass, 'h-10')}
+                >
+                  {tCommon('cancel')}
+                </Button>
+                <Button
+                  type='button'
+                  disabled={!canSubmit}
+                  onClick={() => void handleConfirm()}
+                  className={cn(primaryCtaClass, 'h-10')}
+                >
+                  {isAdding ? (
+                    <Icons.spinner className='size-3.5 animate-spin' />
+                  ) : (
+                    <Icons.add className='size-3.5' />
+                  )}
+                  {tBuilder('addQuestion')}
+                </Button>
+              </div>
+            </SheetFooter>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 
@@ -1124,9 +1580,9 @@ function QuestionReviewItem({
                   {t('openCount', { count: openFindingCount })}
                 </Badge>
               ) : null}
-              <Badge variant='meta' className='gap-1.5 text-foreground'>
+              <Badge variant='meta' className='gap-1.5'>
                 {ReadTypeIcon ? (
-                  <ReadTypeIcon className='size-3.5 shrink-0 opacity-60' />
+                  <ReadTypeIcon className='size-3.5 shrink-0 opacity-70' />
                 ) : null}
                 {tBuilder(QUESTION_TYPE_KEY[question.type])}
               </Badge>
@@ -1208,214 +1664,326 @@ function QuestionReviewItem({
       </div>
 
       <Sheet open={isEditing} onOpenChange={handleSheetOpenChange}>
-        <SheetContent side='right' className='gap-0 p-0 sm:max-w-md'>
-          <SheetHeader className='border-b border-border px-4 py-4'>
-            <SheetTitle>{t('editQuestionN', { index: index + 1 })}</SheetTitle>
-            <SheetDescription>
-              {t('editQuestionHint')}
-            </SheetDescription>
+        <SheetContent
+          side='right'
+          className='w-full gap-0 overflow-hidden border-l border-border bg-background p-0 sm:!w-1/2 sm:!max-w-[50vw]'
+        >
+          <SheetHeader className={cn(panelWashClass, 'space-y-0 px-5 py-4 pr-14')}>
+            <div className='flex flex-wrap items-start justify-between gap-3'>
+              <div className='min-w-0 space-y-1'>
+                <SheetTitle className='font-display text-xl font-bold tracking-[-0.035em] text-foreground'>
+                  {t('editQuestionN', { index: index + 1 })}
+                </SheetTitle>
+                <SheetDescription className='text-sm font-medium leading-snug text-foreground/70'>
+                  {t('editQuestionHint')}
+                </SheetDescription>
+              </div>
+              <div className='flex flex-wrap items-center gap-1.5'>
+                <span className='inline-flex items-center gap-1.5 border border-foreground/15 bg-card/80 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase'>
+                  {TypeIcon ? <TypeIcon className='size-3' /> : null}
+                  {tBuilder(QUESTION_TYPE_KEY[editType])}
+                </span>
+                <span className='inline-flex items-center border border-foreground/15 bg-card/80 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase'>
+                  {editIsRequired ? tCommon('required') : tCommon('optional')}
+                </span>
+                {question.source !== 'manual' ? (
+                  <span className='inline-flex items-center gap-1 border border-foreground/15 bg-card/80 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase'>
+                    <Icons.sparkles className='size-3' />
+                    {sourceBadgeLabel}
+                  </span>
+                ) : null}
+              </div>
+            </div>
           </SheetHeader>
 
-          <div className='flex-1 space-y-4 overflow-y-auto px-4 py-4'>
-            <div className='flex flex-wrap items-center gap-2'>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant='outline'
-                      size='sm'
-                      className='h-8 rounded-xl border-border bg-background px-2.5 text-xs font-medium'
-                    />
-                  }
-                >
-                  {TypeIcon ? <TypeIcon className='size-3.5' /> : null}
-                  {tBuilder(QUESTION_TYPE_KEY[editType])}
-                  <Icons.chevronDown className='size-3.5 opacity-60' />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align='start' className='w-52'>
+          <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
+            <div className='min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5'>
+              <section className='space-y-2.5'>
+                <div className='flex items-end justify-between gap-3'>
+                  <Label
+                    htmlFor={`q-prompt-${question.id}`}
+                    className={planFieldLabelClass}
+                  >
+                    {t('questionLabel')}
+                  </Label>
+                  <span className='font-mono text-[10px] font-semibold tabular-nums text-muted-foreground'>
+                    {editPrompt.trim().length}
+                  </span>
+                </div>
+                <Textarea
+                  id={`q-prompt-${question.id}`}
+                  value={editPrompt}
+                  onChange={(e) => setEditPrompt(e.target.value)}
+                  rows={4}
+                  autoFocus
+                  placeholder={t('questionPlaceholder')}
+                  className={cn(
+                    planFieldControlClass,
+                    'min-h-[7rem] resize-none border-2 px-3.5 py-3 text-base font-medium leading-relaxed'
+                  )}
+                />
+              </section>
+
+              <section className='space-y-2.5'>
+                <div className='flex items-center justify-between gap-2'>
+                  <Label
+                    htmlFor={`q-help-${question.id}`}
+                    className={planFieldLabelClass}
+                  >
+                    {t('helpText')}
+                    <span className='ml-1 font-normal normal-case tracking-normal text-muted-foreground'>
+                      {t('optionalInline')}
+                    </span>
+                  </Label>
+                </div>
+                <Input
+                  id={`q-help-${question.id}`}
+                  value={editHelpText}
+                  onChange={(e) => setEditHelpText(e.target.value)}
+                  placeholder={t('helpPlaceholder')}
+                  className={cn(planFieldControlClass, 'h-11')}
+                />
+              </section>
+
+              <section className='space-y-2.5'>
+                <div className='flex items-center justify-between gap-2'>
+                  <p className={planFieldLabelClass}>{tBuilder('questionType')}</p>
+                  <span className='inline-flex items-center gap-1.5 border border-foreground/15 bg-brand-soft px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase'>
+                    {TypeIcon ? <TypeIcon className='size-3' /> : null}
+                    {tBuilder(QUESTION_TYPE_KEY[editType])}
+                  </span>
+                </div>
+                <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                   {QUESTION_TYPES.map((qt) => {
-                    const Icon = Icons[qt.icon as keyof typeof Icons];
-                    const selected = qt.type === editType;
+                    const Icon =
+                      Icons[qt.icon as keyof typeof Icons] ?? Icons.forms;
+                    const active = qt.type === editType;
                     return (
-                      <DropdownMenuItem
+                      <button
                         key={qt.type}
+                        type='button'
                         onClick={() => handleTypeChange(qt.type)}
+                        aria-pressed={active}
                         className={cn(
-                          'flex items-center gap-2',
-                          selected && 'bg-brand-soft'
+                          'group flex items-start gap-3 border px-3 py-3 text-left transition-[border-color,background-color]',
+                          active
+                            ? 'border-foreground/30 bg-brand-soft'
+                            : 'border-foreground/12 bg-card hover:border-foreground/25 hover:bg-brand-soft/40'
                         )}
                       >
-                        {Icon ? <Icon className='size-3.5' /> : null}
-                        <span className='flex-1'>{tBuilder(QUESTION_TYPE_KEY[qt.type])}</span>
-                        {selected ? (
-                          <Icons.check className='size-3.5 text-foreground' />
-                        ) : null}
-                      </DropdownMenuItem>
+                        <span
+                          className={cn(
+                            'mt-0.5 flex size-8 shrink-0 items-center justify-center border border-foreground/15 transition-colors',
+                            active
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground'
+                          )}
+                        >
+                          <Icon className='size-3.5' />
+                        </span>
+                        <span className='min-w-0 flex-1 space-y-0.5'>
+                          <span className='block text-sm font-semibold tracking-tight text-foreground'>
+                            {tBuilder(QUESTION_TYPE_KEY[qt.type])}
+                          </span>
+                          <span className='block text-[11px] leading-snug text-muted-foreground'>
+                            {tBuilder(QUESTION_TYPE_DESC_KEY[qt.type])}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            'mt-1 flex size-4 shrink-0 items-center justify-center border transition-colors',
+                            active
+                              ? 'border-foreground bg-foreground text-background'
+                              : 'border-foreground/20 text-transparent'
+                          )}
+                          aria-hidden
+                        >
+                          <Icons.check className='size-2.5' strokeWidth={3} />
+                        </span>
+                      </button>
                     );
                   })}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </div>
+              </section>
 
-              <label className='flex cursor-pointer items-center gap-2 rounded-full border border-border bg-muted/40 px-2.5 py-1'>
+              <section className='flex items-center justify-between gap-3 border border-foreground/15 bg-card px-3.5 py-3'>
+                <div className='min-w-0'>
+                  <p className='text-sm font-semibold text-foreground'>
+                    {editIsRequired ? tCommon('required') : tCommon('optional')}
+                  </p>
+                  <p className='text-[11px] leading-snug text-muted-foreground'>
+                    {t('editQuestionHint')}
+                  </p>
+                </div>
                 <Switch
                   checked={editIsRequired}
                   onCheckedChange={setEditIsRequired}
-                  className='scale-90'
+                  aria-label={
+                    editIsRequired ? tCommon('required') : tCommon('optional')
+                  }
                 />
-                <span className='text-xs font-medium'>
-                  {editIsRequired ? tCommon('required') : tCommon('optional')}
-                </span>
-              </label>
-            </div>
+              </section>
 
-            <div className='space-y-1.5'>
-              <Label
-                htmlFor={`q-prompt-${question.id}`}
-                className='text-muted-foreground text-[11px] font-medium tracking-wide uppercase'
-              >
-                {t('questionLabel')}
-              </Label>
-              <Textarea
-                id={`q-prompt-${question.id}`}
-                value={editPrompt}
-                onChange={(e) => setEditPrompt(e.target.value)}
-                rows={3}
-                autoFocus
-                placeholder={t('questionPlaceholder')}
-                className='min-h-[5rem] resize-none rounded-xl border-2 border-border text-sm font-medium leading-relaxed focus-visible:border-[color-mix(in_srgb,var(--brand)_65%,var(--foreground))]'
-              />
-            </div>
+              {showOptionsEditor ? (
+                <section className='space-y-2.5'>
+                  <div className='flex items-center justify-between gap-2'>
+                    <p className={planFieldLabelClass}>{tBuilder('options')}</p>
+                    <span className='font-mono text-[10px] font-semibold tabular-nums text-muted-foreground'>
+                      {editOptions.length}
+                    </span>
+                  </div>
+                  <ul className='space-y-2'>
+                    {editOptions.map((opt, optIdx) => (
+                      <li
+                        key={opt.id}
+                        className='group/opt flex items-center gap-2'
+                      >
+                        <span
+                          className='flex size-8 shrink-0 items-center justify-center border border-foreground/15 bg-muted font-mono text-xs font-bold tabular-nums text-foreground'
+                          aria-hidden
+                        >
+                          {String(optIdx + 1).padStart(2, '0')}
+                        </span>
+                        <Input
+                          value={opt.label}
+                          onChange={(e) => updateOption(opt.id, e.target.value)}
+                          placeholder={tBuilder('optionN', { n: optIdx + 1 })}
+                          className={cn(planFieldControlClass, 'h-10 flex-1')}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addOption();
+                            }
+                          }}
+                        />
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='icon-sm'
+                          className='size-8 shrink-0 rounded-none border border-transparent text-muted-foreground hover:border-foreground/15 hover:text-destructive group-hover/opt:opacity-100'
+                          disabled={!canRemoveOption}
+                          aria-label={t('removeOption', { index: optIdx + 1 })}
+                          onClick={() => removeOption(opt.id)}
+                        >
+                          <Icons.close className='size-3.5' />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    className={cn(
+                      quietActionClass,
+                      'h-9 w-full border-dashed'
+                    )}
+                    onClick={addOption}
+                  >
+                    <Icons.add className='size-3.5' />
+                    {tBuilder('addOption')}
+                  </Button>
+                </section>
+              ) : null}
 
-            <div className='space-y-1.5'>
-              <Label
-                htmlFor={`q-help-${question.id}`}
-                className='text-muted-foreground text-[11px] font-medium tracking-wide uppercase'
-              >
-                {t('helpText')}
-                <span className='ml-1 font-normal normal-case tracking-normal opacity-70'>
-                  {t('optionalInline')}
-                </span>
-              </Label>
-              <Input
-                id={`q-help-${question.id}`}
-                value={editHelpText}
-                onChange={(e) => setEditHelpText(e.target.value)}
-                placeholder={t('helpPlaceholder')}
-                className='h-9 rounded-xl text-sm'
-              />
-            </div>
-
-            {showOptionsEditor ? (
-              <div className='space-y-2.5'>
-                <div className='flex items-center justify-between gap-2'>
-                  <p className='text-muted-foreground text-[11px] font-medium tracking-wide uppercase'>
-                    {tBuilder('options')}
+              {editType === 'rating_scale' ? (
+                <section className='border border-foreground/15 bg-muted/20 px-3.5 py-3'>
+                  <p className={planFieldLabelClass}>{tBuilder('ratingScale')}</p>
+                  <p className='mt-1.5 text-sm text-foreground'>
+                    {t('scaleRange', {
+                      min: question.validationRules?.min ?? 1,
+                      max: question.validationRules?.max ?? 5
+                    })}
                   </p>
-                  <span className='font-mono text-xs text-muted-foreground tabular-nums'>
-                    {editOptions.length}
+                  <div className='mt-2.5 flex flex-wrap items-center gap-1'>
+                    {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => (
+                      <span
+                        key={n}
+                        className='flex size-7 items-center justify-center border border-foreground/15 bg-card font-mono text-xs font-semibold tabular-nums text-foreground'
+                      >
+                        {n}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              <section className='border border-foreground/15 bg-muted/20'>
+                <div className='flex items-center justify-between gap-2 border-b border-foreground/10 px-3 py-2'>
+                  <p className={planFieldLabelClass}>{t('addQuestionPreview')}</p>
+                  <span className='font-mono text-[10px] font-semibold text-muted-foreground uppercase'>
+                    {hasChanges ? tCommon('unsavedChanges') : sourceBadgeLabel}
                   </span>
                 </div>
-
-                <ul className='space-y-1.5'>
-                  {editOptions.map((opt, optIdx) => (
-                    <li
-                      key={opt.id}
-                      className='group/opt flex items-center gap-2'
-                    >
-                      <span
-                        className={cn(
-                          'flex size-7 shrink-0 items-center justify-center border text-xs font-semibold',
-                          editType === 'multiple_choice'
-                            ? 'rounded-md border-border bg-muted/50 text-muted-foreground'
-                            : 'rounded-full border-border bg-muted/50 text-muted-foreground'
-                        )}
-                        aria-hidden
-                      >
-                        {optIdx + 1}
+                <div className='flex items-start gap-3 px-3 py-3.5'>
+                  <span className={sectionIndexClass}>{index + 1}</span>
+                  <div className='min-w-0 flex-1 space-y-2'>
+                    <p className='text-sm font-medium leading-snug text-foreground'>
+                      {editPrompt.trim() || t('questionPlaceholder')}
+                    </p>
+                    {editHelpText.trim() ? (
+                      <p className='text-xs leading-relaxed text-muted-foreground'>
+                        {editHelpText.trim()}
+                      </p>
+                    ) : null}
+                    <div className={questionMetaBadgeRowClass}>
+                      <span className={questionOptionChipClass}>
+                        {TypeIcon ? <TypeIcon className='size-3' /> : null}
+                        {tBuilder(QUESTION_TYPE_KEY[editType])}
                       </span>
-                      <Input
-                        value={opt.label}
-                        onChange={(e) => updateOption(opt.id, e.target.value)}
-                        placeholder={tBuilder('optionN', { n: optIdx + 1 })}
-                        className='h-9 flex-1 rounded-xl text-sm'
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            addOption();
-                          }
-                        }}
-                      />
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon-sm'
-                        className='size-8 shrink-0 rounded-lg text-muted-foreground opacity-70 hover:text-destructive group-hover/opt:opacity-100'
-                        disabled={!canRemoveOption}
-                        aria-label={t('removeOption', { index: optIdx + 1 })}
-                        onClick={() => removeOption(opt.id)}
-                      >
-                        <Icons.close className='size-3.5' />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                      <span className={questionOptionChipClass}>
+                        {editIsRequired
+                          ? tCommon('required')
+                          : tCommon('optional')}
+                      </span>
+                    </div>
+                    {showOptionsEditor && editOptions.some((o) => o.label.trim()) ? (
+                      <ul className='flex flex-wrap gap-1.5 pt-0.5'>
+                        {editOptions
+                          .filter((o) => o.label.trim())
+                          .map((opt) => (
+                            <li key={opt.id} className={questionOptionChipClass}>
+                              {opt.label.trim()}
+                            </li>
+                          ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                </div>
+              </section>
+            </div>
 
+            <SheetFooter className='mt-0 border-t border-border bg-brand-soft/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
+              <p className='text-[11px] leading-relaxed text-foreground/65 sm:max-w-[16rem]'>
+                {hasChanges
+                  ? tCommon('unsavedChanges')
+                  : tBuilder(QUESTION_TYPE_DESC_KEY[editType])}
+              </p>
+              <div className='flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row'>
                 <Button
                   type='button'
                   variant='outline'
-                  size='sm'
-                  className='h-8 w-full rounded-xl border-dashed text-xs font-medium'
-                  onClick={addOption}
+                  disabled={isSaving}
+                  onClick={handleCancel}
+                  className={cn(quietActionClass, 'h-10')}
                 >
-                  <Icons.add className='size-3.5' />
-                  {tBuilder('addOption')}
+                  {tCommon('cancel')}
+                </Button>
+                <Button
+                  type='button'
+                  disabled={isSaving || !hasChanges || !editPrompt.trim()}
+                  onClick={() => void handleSave()}
+                  className={cn(primaryCtaClass, 'h-10')}
+                >
+                  {isSaving ? (
+                    <Icons.spinner className='size-3.5 animate-spin' />
+                  ) : (
+                    <Icons.check className='size-3.5' />
+                  )}
+                  {tCommon('save')}
                 </Button>
               </div>
-            ) : null}
-
-            {editType === 'rating_scale' ? (
-              <p className='rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground'>
-                {t('scaleRange', {
-                  min: question.validationRules?.min ?? 1,
-                  max: question.validationRules?.max ?? 5
-                })}
-              </p>
-            ) : null}
+            </SheetFooter>
           </div>
-
-          <SheetFooter className='border-t border-border'>
-            <div className='flex w-full flex-wrap items-center gap-2'>
-              <Button
-                type='button'
-                size='sm'
-                className={cn(brandCtaClass, 'h-9 px-4')}
-                onClick={() => void handleSave()}
-                disabled={isSaving || !hasChanges || !editPrompt.trim()}
-              >
-                {isSaving ? (
-                  <Icons.spinner className='size-3.5 animate-spin' />
-                ) : (
-                  <Icons.check className='size-3.5' />
-                )}
-                {tCommon('save')}
-              </Button>
-              <Button
-                type='button'
-                size='sm'
-                variant='ghost'
-                className='h-9 rounded-xl'
-                onClick={handleCancel}
-                disabled={isSaving}
-              >
-                {tCommon('cancel')}
-              </Button>
-              {hasChanges ? (
-                <span className='ml-auto text-[11px] text-muted-foreground'>
-                  {tCommon('unsavedChanges')}
-                </span>
-              ) : null}
-            </div>
-          </SheetFooter>
         </SheetContent>
       </Sheet>
     </>

@@ -10,7 +10,7 @@ import {
   type ReactNode
 } from 'react';
 
-import { THEME_STORAGE_KEY } from './theme-bootstrap';
+import { META_THEME_COLORS, THEME_STORAGE_KEY } from './theme-bootstrap';
 
 type Theme = 'light' | 'dark' | 'system';
 type ResolvedTheme = 'light' | 'dark';
@@ -50,6 +50,10 @@ function applyResolvedTheme(resolved: ResolvedTheme) {
   root.classList.remove('light', 'dark');
   root.classList.add(resolved);
   root.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', META_THEME_COLORS[resolved]);
+  }
 }
 
 type ThemeProviderProps = {

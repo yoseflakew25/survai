@@ -31,8 +31,10 @@ import {
   SurvaiBrandCard,
   SurvaiPanel,
   SurvaiPanelBody,
-  SurvaiPanelHeader
+  SurvaiPanelHeader,
+  onMintCtaClass
 } from '@/components/survai-panel';
+import { cn } from '@/lib/utils';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/lib/toast';
@@ -238,7 +240,7 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
             subtitle={t('responseSummarySubtitle')}
             badge={
               summary.surveyVersionId ? (
-                <Badge className='rounded-full border border-[color-mix(in_srgb,var(--primary)_28%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] font-mono text-xs text-brand-foreground'>
+                <Badge className='rounded-full border border-foreground/20 bg-card/70 font-mono text-xs text-foreground'>
                   {t('versionChip', {
                     id: summary.surveyVersionId.slice(0, 8)
                   })}
@@ -365,7 +367,7 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
             >
               <Link href={reportHref} className='block w-full'>
                 <Button
-                  className='h-11 w-full rounded-xl border border-foreground/15 bg-foreground font-semibold text-background hover:bg-foreground/90'
+                  className={cn(onMintCtaClass, 'h-11 w-full')}
                   size='lg'
                 >
                   {t('generateReportCta')}

@@ -43,7 +43,7 @@ import {
   dialogHeaderSoftClass,
   planFieldControlClass,
   planFieldLabelClass,
-  primaryCtaClass
+  onMintCtaClass
 } from '@/components/survai-panel';
 import {
   composeResearchGoal,
@@ -751,7 +751,7 @@ export function PlanEditor({ plan, onPlanUpdate, surveyId }: PlanEditorProps) {
             {canEdit || isLocked || surveyId ? (
               <Button
                 type='button'
-                className={cn(primaryCtaClass, 'w-full justify-between')}
+                className={cn(onMintCtaClass, 'w-full justify-between')}
                 onClick={handleProceedToBuilder}
                 disabled={
                   isCreatingSurvey ||

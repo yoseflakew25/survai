@@ -5,8 +5,8 @@
 }
 
 .app-v2-root ::selection {
-  background: var(--survai-mint);
-  color: var(--survai-ink);
+  background: var(--brand);
+  color: var(--brand-foreground);
 }
 
 /* Sidebar shell: single hairline — avoid stacking with border-r on the container */
@@ -24,6 +24,10 @@
 
 .app-v2-root [data-slot='sidebar-inset'] {
   background: var(--background);
+}
+
+.app-v2-root [data-slot='sidebar'] {
+  background: var(--sidebar);
 }
 
 .app-v2-root [data-slot='card'],
@@ -73,7 +77,7 @@
 }
 
 .app-v2-root [data-slot='table-header'] {
-  background: var(--brand);
+  background: var(--brand-wash);
 }
 
 .app-v2-root [data-slot='table-head'] {
@@ -85,7 +89,7 @@
 .app-v2-root [data-slot='card-header'].bg-brand-soft,
 .app-v2-root [data-slot='card-header'].bg-brand,
 .app-v2-root .bg-brand-soft.border-b {
-  background: color-mix(in srgb, var(--brand) 72%, var(--background)) !important;
+  background: var(--brand-wash) !important;
   color: var(--foreground);
 }
 

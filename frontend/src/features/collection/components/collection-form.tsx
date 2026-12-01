@@ -263,13 +263,35 @@ export function CollectionForm({ survey }: CollectionFormProps) {
     <div className='collect-v2-root' lang={locale}>
       <header className='collect-hdr'>
         <SurvaiLogo />
-        <div className='collect-hdr-lang'>
-          <LanguageSwitcher />
+        <div className='collect-hdr-aside'>
+          <span className='collect-hdr-progress' aria-live='polite'>
+            {t('progress')}: {sectionProgress}%
+          </span>
+          <div className='collect-hdr-lang'>
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
+      <div
+        className='collect-track'
+        role='progressbar'
+        aria-valuenow={sectionProgress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={t('progress')}
+      >
+        <span style={{ width: `${sectionProgress}%` }} />
+      </div>
+
       <main className='collect-main'>
         <header className='collect-hero'>
+          <p className='collect-hero-kicker'>
+            {t('sectionOf', {
+              current: currentSectionIndex + 1,
+              total: sections.length
+            })}
+          </p>
           <h1 className='collect-hero-title'>{displaySurveyTitle(survey.title)}</h1>
           {description ? <p className='collect-hero-desc'>{description}</p> : null}
 
@@ -292,13 +314,35 @@ export function CollectionForm({ survey }: CollectionFormProps) {
               </span>
             ) : null}
           </div>
+
+          {sections.length > 1 ? (
+            <ol className='collect-steps' aria-label={t('sectionsCount', { count: sections.length })}>
+              {sections.map((section, index) => {
+                const done = index < currentSectionIndex;
+                const active = index === currentSectionIndex;
+                return (
+                  <li
+                    key={section.id}
+                    className={
+                      active
+                        ? 'is-active'
+                        : done
+                          ? 'is-done'
+                          : undefined
+                    }
+                    aria-current={active ? 'step' : undefined}
+                    title={section.title}
+                  >
+                    <span>{index + 1}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
         </header>
 
         <div ref={scrollAnchorRef} className='collect-frame'>
           <div className='collect-section-head'>
-            <span className='collect-section-index' aria-hidden='true'>
-              {currentSectionIndex + 1}
-            </span>
             <div className='collect-section-copy'>
               <h2 className='collect-section-title'>{currentSection.title}</h2>
               {currentSection.description ? (
@@ -339,9 +383,14 @@ export function CollectionForm({ survey }: CollectionFormProps) {
               {t('previous')}
             </button>
 
-            <p className='collect-progress'>
-              {t('progress')}: {sectionProgress}%
-            </p>
+            <div className='collect-progress-block'>
+              <p className='collect-progress'>
+                {t('progress')}: {sectionProgress}%
+              </p>
+              <div className='collect-progress-bar' aria-hidden='true'>
+                <span style={{ width: `${sectionProgress}%` }} />
+              </div>
+            </div>
 
             {isLastSection ? (
               <button

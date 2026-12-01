@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import {
   SurvaiBrandCard,
   SurvaiPanel,
+  onMintCtaClass,
   panelHeaderToneClass,
   planFieldControlClass,
   planFieldLabelClass,
@@ -52,10 +53,10 @@ import {
 import { PlanGenerationProgress } from './plan-generation-progress';
 import { Textarea } from '@/components/ui/textarea';
 
-const STARTER_KEYS = [
-  'starterHealthcare',
-  'starterDigital',
-  'starterWash'
+const STARTERS = [
+  { key: 'starterHealthcare', icon: 'activity' },
+  { key: 'starterDigital', icon: 'laptop' },
+  { key: 'starterWash', icon: 'users' }
 ] as const;
 
 const EMPTY_BRIEF: PlanInterviewBrief = {
@@ -391,11 +392,11 @@ export function PlanGeneratorWorkspace() {
         </div>
 
         <div className='flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row'>
-          <aside className='flex max-h-[40vh] w-full shrink-0 flex-col overflow-hidden border-b border-border bg-card lg:max-h-none lg:h-full lg:w-[22rem] lg:border-r lg:border-b-0'>
+          <aside className='flex max-h-[40vh] w-full shrink-0 flex-col overflow-hidden border-b border-border bg-card lg:max-h-none lg:h-full lg:w-[24rem] lg:border-r lg:border-b-0'>
             <div className={cn(softSectionHeaderClass, 'shrink-0')}>
               <div className='flex items-start justify-between gap-3'>
                 <div className='min-w-0'>
-                  <div className='flex items-center gap-2'>
+                  <div className='flex items-center gap-2.5'>
                     <div className='flex size-8 shrink-0 items-center justify-center rounded-none border border-foreground/20 bg-primary text-primary-foreground shadow-none'>
                       <Icons.plan className='size-3.5' />
                     </div>
@@ -403,35 +404,38 @@ export function PlanGeneratorWorkspace() {
                       <p className='font-display text-sm font-bold tracking-tight text-foreground'>
                         {t('briefSoFar')}
                       </p>
-                      <p className='text-muted-foreground text-[11px] leading-snug'>
+                      <p className='text-foreground/65 text-[11px] leading-snug'>
                         {t('briefHint')}
                       </p>
                     </div>
                   </div>
                 </div>
-                {briefHasContent(brief) || researchGoalDraft.trim() ? (
-                  <div className='shrink-0 border border-foreground/15 bg-card px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-foreground shadow-none'>
-                    {briefFilled}/{briefTotal}
-                  </div>
-                ) : null}
-              </div>
-              {briefHasContent(brief) || researchGoalDraft.trim() ? (
                 <div
-                  className='mt-3 h-1.5 overflow-hidden rounded-none border border-foreground/10 bg-card/70'
-                  role='progressbar'
-                  aria-valuenow={briefFilled}
-                  aria-valuemin={0}
-                  aria-valuemax={briefTotal}
-                  aria-label={t('briefCompleteness')}
+                  className={cn(
+                    'shrink-0 border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums shadow-none',
+                    briefHasContent(brief) || researchGoalDraft.trim()
+                      ? 'border-foreground/15 bg-card text-foreground'
+                      : 'border-foreground/10 bg-card/70 text-muted-foreground'
+                  )}
                 >
-                  <div
-                    className='h-full rounded-none bg-primary transition-[width] duration-300 ease-out'
-                    style={{
-                      width: `${Math.round((briefFilled / briefTotal) * 100)}%`
-                    }}
-                  />
+                  {briefFilled}/{briefTotal}
                 </div>
-              ) : null}
+              </div>
+              <div
+                className='mt-3 h-1.5 overflow-hidden rounded-none border border-foreground/10 bg-card/70'
+                role='progressbar'
+                aria-valuenow={briefFilled}
+                aria-valuemin={0}
+                aria-valuemax={briefTotal}
+                aria-label={t('briefCompleteness')}
+              >
+                <div
+                  className='h-full rounded-none bg-primary transition-[width] duration-300 ease-out'
+                  style={{
+                    width: `${Math.round((briefFilled / briefTotal) * 100)}%`
+                  }}
+                />
+              </div>
             </div>
 
             <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3'>
@@ -502,40 +506,10 @@ export function PlanGeneratorWorkspace() {
                   </BriefSection>
                 </div>
               ) : (
-                <div className='flex h-full flex-col gap-3'>
-                  <div className='rounded-none border border-dashed border-foreground/20 bg-background px-3.5 py-4 text-center'>
-                    <div className='mx-auto mb-2.5 flex size-10 items-center justify-center rounded-none border border-foreground/20 bg-primary text-primary-foreground shadow-none'>
-                      <Icons.sparkles className='size-4' />
-                    </div>
-                    <p className='font-display text-sm font-bold tracking-tight text-foreground'>
-                      {t('nothingCaptured')}
-                    </p>
-                    <p className='text-muted-foreground mx-auto max-w-[14rem] text-xs leading-relaxed'>
-                      {t('nothingCapturedHint')}
-                    </p>
-                  </div>
-                  <div className='space-y-1.5'>
-                    <p className={cn(planFieldLabelClass, 'px-0.5')}>
-                      {t('starters')}
-                    </p>
-                    {STARTER_KEYS.map((starterKey, index) => (
-                      <button
-                        key={starterKey}
-                        type='button'
-                        disabled={briefBusy}
-                        onClick={() => void handleSend(t(starterKey))}
-                        className='group flex w-full items-start gap-2.5 rounded-none border border-foreground/15 bg-background px-2.5 py-2.5 text-left transition-colors hover:border-foreground/30 hover:bg-brand-soft/40 disabled:opacity-60'
-                      >
-                        <span className='flex size-5 shrink-0 items-center justify-center rounded-none border border-foreground/15 bg-muted font-mono text-xs font-bold text-foreground transition-colors group-hover:border-foreground/20 group-hover:bg-primary group-hover:text-primary-foreground'>
-                          {index + 1}
-                        </span>
-                        <span className='text-[11px] font-medium leading-snug text-foreground'>
-                          {t(starterKey)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <BriefEmptyState
+                  busy={briefBusy}
+                  onPickStarter={(text) => void handleSend(text)}
+                />
               )}
             </div>
 
@@ -603,18 +577,26 @@ export function PlanGeneratorWorkspace() {
               ))}
 
               {userTurnCount === 0 && !sending ? (
-                <div className='flex flex-wrap gap-1.5 pl-11 lg:hidden'>
-                  {STARTER_KEYS.map((starterKey) => (
-                    <button
-                      key={starterKey}
-                      type='button'
-                      disabled={sending || isGenerating}
-                      onClick={() => void handleSend(t(starterKey))}
-                      className='rounded-none border border-foreground/15 bg-card px-2.5 py-1 text-left text-[11px] font-medium text-foreground transition-colors hover:bg-brand-soft/50'
-                    >
-                      {t(starterKey)}
-                    </button>
-                  ))}
+                <div className='flex flex-col gap-2 pl-11 lg:hidden'>
+                  <p className={planFieldLabelClass}>{t('starters')}</p>
+                  <div className='flex flex-col gap-1.5'>
+                    {STARTERS.map((starter, index) => (
+                      <button
+                        key={starter.key}
+                        type='button'
+                        disabled={sending || isGenerating}
+                        onClick={() => void handleSend(t(starter.key))}
+                        className='group flex items-start gap-2.5 border border-foreground/15 bg-card px-2.5 py-2 text-left transition-colors hover:border-foreground/30 hover:bg-brand-soft/55 disabled:opacity-60'
+                      >
+                        <span className='mt-0.5 flex size-5 shrink-0 items-center justify-center border border-foreground/15 bg-muted font-mono text-[10px] font-bold tabular-nums text-foreground transition-colors group-hover:border-foreground/20 group-hover:bg-primary group-hover:text-primary-foreground'>
+                          {index + 1}
+                        </span>
+                        <span className='min-w-0 flex-1 text-[11px] font-medium leading-snug text-foreground'>
+                          {t(starter.key)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : null}
 
@@ -672,7 +654,7 @@ export function PlanGeneratorWorkspace() {
                 >
                   <Button
                     type='button'
-                    className={cn(primaryCtaClass, 'h-11 w-full sm:w-auto')}
+                    className={cn(onMintCtaClass, 'h-11 w-full sm:w-auto')}
                     onClick={() => void handleGenerate()}
                   >
                     <Icons.sparkles className='size-3.5' />
@@ -757,6 +739,90 @@ function AssistantAvatar() {
       aria-hidden
     >
       <Icons.sparkles className='size-3.5' />
+    </div>
+  );
+}
+
+function BriefEmptyState({
+  busy,
+  onPickStarter
+}: {
+  busy: boolean;
+  onPickStarter: (text: string) => void;
+}) {
+  const t = useTranslations('plan');
+
+  return (
+    <div className='flex h-full min-h-[18rem] flex-col gap-4'>
+      <div className='relative overflow-hidden border border-foreground/15 bg-brand-soft/60 px-3.5 py-3.5'>
+        <div
+          className='pointer-events-none absolute inset-0 opacity-[0.18]'
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+            maskImage:
+              'linear-gradient(120deg, transparent, #000 18%, #000 78%, transparent)',
+            WebkitMaskImage:
+              'linear-gradient(120deg, transparent, #000 18%, #000 78%, transparent)'
+          }}
+          aria-hidden
+        />
+        <div className='relative flex items-start gap-3'>
+          <div className='flex size-9 shrink-0 items-center justify-center border border-foreground/20 bg-primary text-primary-foreground'>
+            <Icons.chat className='size-4' />
+          </div>
+          <div className='min-w-0 pt-0.5'>
+            <p className='font-display text-sm font-bold tracking-tight text-foreground'>
+              {t('nothingCaptured')}
+            </p>
+            <p className='mt-1 text-xs leading-relaxed text-foreground/70'>
+              {t('nothingCapturedHint')}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className='flex min-h-0 flex-1 flex-col gap-2'>
+        <div className='flex items-center justify-between gap-2 px-0.5'>
+          <p className={planFieldLabelClass}>{t('starters')}</p>
+          <span className='font-mono text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase'>
+            {t('startersPickOne')}
+          </span>
+        </div>
+
+        <ul className='space-y-2'>
+          {STARTERS.map((starter, index) => {
+            const Icon = Icons[starter.icon];
+            return (
+              <li key={starter.key}>
+                <button
+                  type='button'
+                  disabled={busy}
+                  onClick={() => onPickStarter(t(starter.key))}
+                  className='group flex w-full items-start gap-3 border border-foreground/15 bg-background px-3 py-3 text-left transition-[border-color,background-color,transform] hover:-translate-y-px hover:border-foreground/35 hover:bg-brand-soft/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:opacity-60'
+                >
+                  <span className='flex size-8 shrink-0 flex-col items-center justify-center border border-foreground/15 bg-muted transition-colors group-hover:border-foreground/25 group-hover:bg-primary group-hover:text-primary-foreground'>
+                    <Icon className='size-3.5 opacity-80 group-hover:opacity-100' />
+                  </span>
+                  <span className='min-w-0 flex-1 space-y-1.5'>
+                    <span className='flex items-center gap-1.5'>
+                      <span className='font-mono text-[10px] font-bold tabular-nums text-muted-foreground transition-colors group-hover:text-foreground'>
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className='h-px flex-1 bg-foreground/10 transition-colors group-hover:bg-foreground/20' />
+                    </span>
+                    <span className='block text-xs font-medium leading-snug text-foreground'>
+                      {t(starter.key)}
+                    </span>
+                  </span>
+                  <Icons.arrowRight className='mt-1 size-3.5 shrink-0 text-foreground/35 transition-[color,transform,opacity] group-hover:translate-x-0.5 group-hover:text-foreground' />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

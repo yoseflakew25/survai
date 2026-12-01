@@ -24,8 +24,8 @@ type SurveyActivityModalProps = {
 };
 
 /**
- * Non-dismissible activity modal — research-instrument aesthetic:
- * lime field, mono eyebrow, questionnaire-numbered stages.
+ * Non-dismissible activity modal — mint hero band + theme-aware
+ * instrument sheet with questionnaire-numbered stages.
  */
 export function SurveyActivityModal({
   activityId,

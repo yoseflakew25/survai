@@ -12,7 +12,7 @@ export type SurvaiPanelHeaderTone = 'brand' | 'primary' | 'soft';
 
 /** Shared mint wash for section headers — brand + soft use the same surface. */
 export const panelWashClass =
-  'border-b border-foreground/15 bg-[color-mix(in_srgb,var(--brand)_72%,var(--background))]';
+  'border-b border-foreground/15 bg-brand-wash';
 
 export const panelHeaderToneClass: Record<SurvaiPanelHeaderTone, string> = {
   brand: panelWashClass,
@@ -95,7 +95,7 @@ export function SurvaiPanel({
       className={cn(
         'overflow-hidden rounded-none border border-border bg-card shadow-none',
         variant === 'soft' &&
-          'border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-brand-soft/35',
+          'border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft/25 dark:bg-brand-soft/40',
         className
       )}
     >
@@ -198,7 +198,7 @@ export function SurvaiPanelFooter({
   return (
     <div
       className={cn(
-        'border-t border-border bg-brand-soft/70 px-5 py-3',
+        'border-t border-border bg-brand-soft/50 dark:bg-brand-soft/35 px-5 py-3',
         className
       )}
     >
@@ -225,15 +225,15 @@ export function SurvaiBrandCard({
   return (
     <div
       className={cn(
-        'relative isolate overflow-hidden rounded-none border border-foreground bg-brand shadow-none',
+        'relative isolate overflow-hidden rounded-none border border-brand-foreground/25 bg-brand text-brand-foreground shadow-none',
         className
       )}
     >
       <div
-        className='pointer-events-none absolute inset-0 z-0 opacity-[0.22]'
+        className='pointer-events-none absolute inset-0 z-0 opacity-[0.18]'
         style={{
           backgroundImage:
-            'linear-gradient(to right, color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px)',
+            'linear-gradient(to right, color-mix(in srgb, var(--brand-foreground) 14%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--brand-foreground) 14%, transparent) 1px, transparent 1px)',
           backgroundSize: '22px 22px',
           maskImage:
             'linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent)',
@@ -244,11 +244,11 @@ export function SurvaiBrandCard({
       />
       <div className='relative z-10 space-y-3 p-4'>
         <div>
-          <h3 className='text-lg font-bold tracking-tight text-foreground sm:text-xl'>
+          <h3 className='text-lg font-bold tracking-tight text-brand-foreground sm:text-xl'>
             {title}
           </h3>
           {description ? (
-            <p className='mt-1 text-sm leading-snug text-foreground/75'>
+            <p className='mt-1 text-sm leading-snug text-brand-foreground/75'>
               {description}
             </p>
           ) : null}
@@ -315,6 +315,17 @@ export const compactCtaClass =
 /** Strong primary fill CTA (use sparingly — brand CTAs preferred). */
 export const primaryCtaClass =
   'h-10 rounded-none border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-none transition-[background-color,color,border-color] hover:bg-brand hover:text-brand-foreground disabled:opacity-60';
+
+/**
+ * Ink CTA for mint/brand surfaces (SurvaiBrandCard).
+ * Uses brand-foreground so contrast stays correct in light and dark.
+ */
+export const onMintCtaClass =
+  'h-10 rounded-none border border-brand-foreground/30 bg-brand-foreground px-4 text-sm font-semibold text-brand shadow-none transition-[background-color,opacity] hover:opacity-90 disabled:opacity-60';
+
+/** Soft action for mint/brand surfaces. */
+export const onMintSoftActionClass =
+  'h-9 gap-1.5 rounded-none border border-brand-foreground/20 bg-background/85 px-3.5 text-sm font-semibold text-brand-foreground shadow-none transition-colors hover:bg-background';
 
 /** Secondary quiet action for non-primary buttons. */
 export const quietActionClass =

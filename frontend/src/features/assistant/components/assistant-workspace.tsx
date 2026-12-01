@@ -14,10 +14,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   SurvaiPanel,
   brandCtaClass,
-  panelHeaderToneClass,
+  onMintCtaClass,
   panelWashClass,
   planFieldControlClass,
-  primaryCtaClass
+  softActionClass
 } from '@/components/survai-panel';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
@@ -274,13 +274,13 @@ export function AssistantWorkspace() {
   return (
     <div className='flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden'>
       <SurvaiPanel className='flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden'>
-        <div className={cn(panelHeaderToneClass.brand, 'relative shrink-0 px-4 py-4 sm:px-6')}>
+        <div className='relative shrink-0 border-b border-brand-foreground/15 bg-brand px-4 py-4 text-brand-foreground sm:px-6'>
           <div className='relative flex flex-wrap items-start justify-between gap-3'>
             <div className='min-w-0 flex-1'>
               <h2 className='font-display text-2xl font-semibold tracking-[-0.03em] text-brand-foreground'>
                 {tAssistant('title')}
               </h2>
-              <p className='text-sm leading-relaxed text-brand-foreground/70'>
+              <p className='text-sm leading-relaxed text-brand-foreground/75'>
                 {tAssistant('subtitle')}
               </p>
             </div>
@@ -293,7 +293,7 @@ export function AssistantWorkspace() {
                 creatingThread ? tAssistant('creating') : tAssistant('newChat')
               }
               className={cn(
-                primaryCtaClass,
+                onMintCtaClass,
                 'h-11 min-w-[9.5rem] shrink-0 gap-2 rounded-none px-6 text-sm font-semibold'
               )}
             >
@@ -382,7 +382,7 @@ export function AssistantWorkspace() {
                         className={cn(
                           'group flex items-start gap-0.5 rounded-none px-2 py-2 transition-colors',
                           active
-                            ? 'border border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] bg-brand-soft shadow-[0_1px_0_color-mix(in_srgb,var(--foreground)_6%,transparent)]'
+                            ? 'border border-border bg-brand-wash'
                             : 'hover:bg-muted/70'
                         )}
                       >
@@ -456,14 +456,14 @@ export function AssistantWorkspace() {
           <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'>
           <div
             aria-live='polite'
-            className='flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-muted/15 px-4 py-4 sm:px-6 md:px-8'
+            className='flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-background px-4 py-4 sm:px-6 md:px-8'
           >
             {creatingThread ? (
               <div
                 className='flex flex-col items-center justify-center gap-3 px-1 py-16 text-center animate-in fade-in zoom-in-95 duration-300'
                 aria-live='polite'
               >
-                <div className='flex size-10 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'>
+                <div className='flex size-10 items-center justify-center rounded-none border border-border bg-brand-soft text-foreground'>
                   <Icons.spinner className='size-4 animate-spin' />
                 </div>
                 <div className='space-y-1'>
@@ -491,7 +491,6 @@ export function AssistantWorkspace() {
                 <div className='overflow-hidden rounded-none border border-border bg-card'>
                   <div className={cn(panelWashClass, 'px-4 py-3 sm:px-5')}>
                     <div className='flex items-start gap-2.5'>
-                      
                       <div className='min-w-0 space-y-1'>
                         <h2 className='text-xl font-bold tracking-tight text-foreground'>
                           {tAssistant('askAnything')}
@@ -509,7 +508,10 @@ export function AssistantWorkspace() {
                         type='button'
                         disabled={sending || creatingThread}
                         onClick={() => void handleSend(tAssistant(key))}
-                        className='w-full rounded-none border border-border bg-background px-3 py-2.5 text-left text-xs font-medium leading-snug text-foreground transition-colors hover:bg-muted/40 disabled:opacity-50'
+                        className={cn(
+                          softActionClass,
+                          'h-auto w-full justify-start px-3 py-2.5 text-left text-xs font-medium leading-snug disabled:opacity-50'
+                        )}
                       >
                         {tAssistant(key)}
                       </button>
@@ -529,7 +531,7 @@ export function AssistantWorkspace() {
               >
                 {msg.role === 'assistant' ? (
                   <span
-                    className='flex size-7 shrink-0 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'
+                    className='flex size-7 shrink-0 items-center justify-center rounded-none border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
                     aria-hidden
                   >
                     <Icons.sparkles className='size-3' />
@@ -539,12 +541,12 @@ export function AssistantWorkspace() {
                   className={cn(
                     'max-w-[min(100%,36rem)] space-y-1.5 text-sm leading-snug',
                     msg.role === 'user'
-                      ? 'rounded-none border border-foreground/15 bg-foreground px-3 py-2 text-background'
-                      : 'rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2 text-foreground'
+                      ? 'rounded-none border border-primary/20 bg-primary px-3 py-2 text-primary-foreground'
+                      : 'rounded-none border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-[#1a1a1a]'
                   )}
                 >
                   {msg.role === 'assistant' ? (
-                    <ChatMarkdown content={msg.content} />
+                    <ChatMarkdown content={msg.content} tone='onBrand' />
                   ) : (
                     <p className='whitespace-pre-wrap break-words'>
                       {msg.content}
@@ -600,21 +602,21 @@ export function AssistantWorkspace() {
                 }
               >
                 <span
-                  className='flex size-7 shrink-0 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'
+                  className='flex size-7 shrink-0 items-center justify-center rounded-none border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
                   aria-hidden
                 >
                   <Icons.sparkles className='size-3' />
                 </span>
-                <div className='max-w-[min(100%,36rem)] space-y-2 rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2 text-sm leading-snug text-foreground'>
+                <div className='max-w-[min(100%,36rem)] space-y-2 rounded-none border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-sm leading-snug text-[#1a1a1a]'>
                   {streamDraft ? (
-                    <ChatMarkdown content={streamDraft} />
+                    <ChatMarkdown content={streamDraft} tone='onBrand' />
                   ) : (
-                    <div className='flex items-center gap-2 text-xs text-muted-foreground'>
+                    <div className='flex items-center gap-2 text-xs text-[#1a1a1a]/70'>
                       <span className='flex items-center gap-1.5'>
                         {[0, 1, 2].map((dot) => (
                           <span
                             key={dot}
-                            className='size-1.5 animate-bounce rounded-full bg-foreground/45'
+                            className='size-1.5 animate-bounce rounded-full bg-[#1a1a1a]/45'
                             style={{
                               animationDelay: `${dot * 140}ms`,
                               animationDuration: '900ms'

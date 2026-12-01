@@ -22,17 +22,29 @@ export function PublicQuestionInput({
   error
 }: PublicQuestionInputProps) {
   const tCommon = useTranslations('common');
+  const answered = (() => {
+    if (value === null || value === undefined) return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === 'string') return value.trim().length > 0;
+    return true;
+  })();
+
   return (
-    <div id={`collection-q-${question.id}`} className='collect-q'>
+    <div
+      id={`collection-q-${question.id}`}
+      className={cn('collect-q', answered && 'is-answered', error && 'is-error')}
+    >
       <div className='collect-q-head'>
-        <span className='collect-q-num'>{questionNumber}.</span>
+        <span className='collect-q-num' aria-hidden='true'>
+          {String(questionNumber).padStart(2, '0')}
+        </span>
         <div className='min-w-0 flex-1'>
           <p className='collect-q-prompt'>
             {question.promptText}
             {question.isRequired ? (
               <span className='collect-q-req'>*</span>
             ) : (
-              <span className='collect-q-opt'>({tCommon('optional')})</span>
+              <span className='collect-q-opt'>{tCommon('optional')}</span>
             )}
           </p>
           {question.helpText ? (

@@ -238,6 +238,7 @@ class ReviewerService:
             "objectives": list(plan.objectives or []),
             "research_questions": list(plan.research_questions or []),
             "target_respondents": list(plan.target_respondents or []),
+            "content_language": getattr(plan, "content_language", None) or "en",
         }
 
     @staticmethod
@@ -251,14 +252,23 @@ class ReviewerService:
                         "id": str(q.id),
                         "type": q.type,
                         "prompt_text": q.prompt_text,
+                        "help_text": q.help_text,
                         "is_required": q.is_required,
                         "options": q.options,
                     }
                 )
-            sections.append({"title": s.title, "questions": questions})
+            sections.append(
+                {
+                    "title": s.title,
+                    "description": s.description,
+                    "questions": questions,
+                }
+            )
         return {
             "id": str(survey.id),
             "title": survey.title,
+            "description": survey.description,
+            "content_language": getattr(survey, "content_language", None) or "en",
             "required_question_count": required_count,
             "sections": sections,
         }

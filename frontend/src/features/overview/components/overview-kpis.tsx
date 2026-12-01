@@ -40,8 +40,7 @@ function WelcomeCard() {
   return (
     <article
       className={cn(
-        'flex flex-col justify-center rounded-none border border-border p-4',
-        'bg-[color-mix(in_srgb,var(--brand)_72%,var(--background))]'
+        'flex flex-col justify-center rounded-none border border-border bg-brand-wash p-4'
       )}
     >
       <h1 className='font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground'>

@@ -86,8 +86,8 @@ export function SidebarNavIcon({
         'flex size-6 shrink-0 items-center justify-center rounded-none border transition-colors',
         'group-data-[collapsible=icon]:size-auto group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:text-current',
         isActive
-          ? 'border-primary bg-primary text-primary-foreground dark:border-brand dark:bg-brand dark:text-brand-foreground'
-          : 'border-foreground/15 bg-muted/40 text-muted-foreground group-hover/menu-button:border-foreground/25 group-hover/menu-button:bg-background group-hover/menu-button:text-foreground'
+          ? 'border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground'
+          : 'border-foreground/15 bg-muted/40 text-muted-foreground group-hover/menu-button:border-sidebar-border group-hover/menu-button:bg-sidebar-accent group-hover/menu-button:text-sidebar-accent-foreground'
       )}
     >
       <IconComponent className='size-3.5 group-data-[collapsible=icon]:size-4' />
@@ -101,7 +101,7 @@ export function SidebarActiveBar({ isActive }: { isActive: boolean }) {
   return (
     <span
       aria-hidden
-      className='absolute inset-y-0 left-0 w-[3px] bg-primary dark:bg-brand group-data-[collapsible=icon]:hidden'
+      className='absolute inset-y-0 left-0 w-[3px] bg-sidebar-primary group-data-[collapsible=icon]:hidden'
     />
   );
 }
@@ -125,7 +125,7 @@ export function SidebarUserAvatar({
     >
       <AvatarFallback
         className={cn(
-          'rounded-none bg-primary font-mono font-bold text-primary-foreground dark:bg-brand dark:text-brand-foreground',
+          'rounded-none bg-sidebar-primary font-mono font-bold text-sidebar-primary-foreground',
           size === 'md' ? 'text-xs' : 'text-[11px]'
         )}
       >

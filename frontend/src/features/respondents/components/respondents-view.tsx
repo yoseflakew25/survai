@@ -10,7 +10,7 @@ import { Icons } from '@/components/icons';
 import {
   SurvaiBrandCard,
   brandCtaClass,
-  primaryCtaClass
+  onMintCtaClass
 } from '@/components/survai-panel';
 import { cn } from '@/lib/utils';
 import { DataTable } from '@/components/ui/table/data-table';
@@ -199,7 +199,7 @@ function RespondentsViewContent({ surveyId }: RespondentsViewProps) {
             }
           >
             <Button
-              className={cn(primaryCtaClass, 'h-11 w-full')}
+              className={cn(onMintCtaClass, 'h-11 w-full')}
               size='lg'
               disabled={responseCount === 0}
             >

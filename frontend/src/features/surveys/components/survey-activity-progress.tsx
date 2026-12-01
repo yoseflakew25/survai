@@ -89,11 +89,11 @@ export function SurveyActivityProgress({
         aria-busy={active}
       >
         {previewText?.trim() ? (
-          <div className='border-b border-foreground/10 pb-3'>
-            <p className='font-mono text-xs font-semibold tracking-[0.14em] text-foreground/55 uppercase'>
+          <div className='border-b border-border pb-3'>
+            <p className='font-mono text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
               {resolvedPreviewLabel}
             </p>
-            <p className=' line-clamp-2 text-sm leading-relaxed text-foreground/80'>
+            <p className='line-clamp-2 text-sm leading-relaxed text-foreground/90'>
               {previewText.trim()}
             </p>
           </div>
@@ -103,29 +103,26 @@ export function SurveyActivityProgress({
           <p className='font-display text-[15px] font-bold tracking-tight text-foreground'>
             {current?.label ?? workingLabel}
           </p>
-          <p className='font-mono text-[11px] tabular-nums text-foreground/55'>
+          <p className='font-mono text-[11px] tabular-nums text-muted-foreground'>
             {String(stageIndex + 1).padStart(2, '0')}
             <span className='mx-1 opacity-40'>/</span>
             {String(stages.length).padStart(2, '0')}
           </p>
         </div>
 
-        <p className='text-foreground/65 -mt-2 text-xs leading-relaxed'>
+        <p className='-mt-2 text-xs leading-relaxed text-muted-foreground'>
           {current?.detail}
         </p>
 
         {/* Ink underline progress — research ledger, not a SaaS bar */}
-        <div
-          className='h-px w-full bg-foreground/10'
-          aria-hidden
-        >
+        <div className='h-px w-full bg-border' aria-hidden>
           <div
             className='h-px bg-foreground transition-[width] duration-500 ease-out'
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <ol className='divide-y divide-foreground/10'>
+        <ol className='divide-y divide-border'>
           {stages.map((stage, i) => {
             const done = i < stageIndex;
             const currentStage = i === stageIndex;
@@ -137,15 +134,15 @@ export function SurveyActivityProgress({
                 key={stage.id}
                 className={cn(
                   'flex items-start gap-3 py-2.5 text-sm transition-colors duration-300',
-                  pending && 'text-foreground/40'
+                  pending && 'text-muted-foreground/70'
                 )}
               >
                 <span
                   className={cn(
-                    ' w-7 shrink-0 font-mono text-[11px] font-semibold tabular-nums tracking-wide',
+                    'w-7 shrink-0 font-mono text-[11px] font-semibold tabular-nums tracking-wide',
                     currentStage && 'text-foreground',
-                    done && 'text-foreground/45',
-                    pending && 'text-foreground/30'
+                    done && 'text-muted-foreground',
+                    pending && 'text-muted-foreground/60'
                   )}
                 >
                   {n}
@@ -155,21 +152,21 @@ export function SurveyActivityProgress({
                     'min-w-0 flex-1 leading-snug',
                     currentStage &&
                       'font-display font-bold tracking-tight text-foreground',
-                    done && 'text-foreground/70'
+                    done && 'text-muted-foreground'
                   )}
                 >
                   {stage.label}
                 </span>
-                <span className=' flex size-4 shrink-0 items-center justify-center'>
+                <span className='flex size-4 shrink-0 items-center justify-center'>
                   {done ? (
                     <Icons.check
-                      className='size-3.5 text-foreground/70'
+                      className='size-3.5 text-foreground/80'
                       strokeWidth={2.5}
                     />
                   ) : currentStage ? (
-                    <span className='size-1.5 animate-pulse rounded-full bg-foreground' />
+                    <span className='size-1.5 animate-pulse rounded-full bg-brand' />
                   ) : (
-                    <span className='size-1 rounded-full bg-foreground/25' />
+                    <span className='size-1 rounded-full bg-muted-foreground/40' />
                   )}
                 </span>
               </li>
@@ -178,7 +175,7 @@ export function SurveyActivityProgress({
         </ol>
 
         {footer ? (
-          <p className='pt-1 text-center font-mono text-xs tracking-wide text-foreground/45 uppercase'>
+          <p className='pt-1 text-center font-mono text-xs tracking-wide text-muted-foreground uppercase'>
             {footer}
           </p>
         ) : null}

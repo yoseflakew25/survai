@@ -13,10 +13,10 @@ import {
   SurvaiPanelHeader,
   brandCtaClass,
   compactCtaClass,
+  onMintCtaClass,
   panelHeaderToneClass,
   primaryCtaClass,
   brandMetaChipClass,
-  onBrandControlClass,
   planFieldControlClass,
   quietActionClass,
   sectionIndexClass,
@@ -454,31 +454,26 @@ export function ReportView({ surveyId }: ReportViewProps) {
   if (!report) {
     return (
       <div className='mx-auto max-w-xl'>
-        <SurvaiPanel>
-          <SurvaiPanelHeader
-            tone='brand'
-            title={
-              <div className='min-w-0'>
-                <h1 className='font-display text-xl font-extrabold tracking-tight text-brand-foreground sm:text-2xl'>
-                  {t('generateTitle')}
-                </h1>
-                <p className='mt-1 text-sm leading-snug text-brand-foreground/70'>
-                  {t('generateSubtitle')}
-                </p>
-              </div>
-            }
-          />
-          <SurvaiPanelBody className='flex flex-col items-center gap-4 py-10 text-center'>
-            <div className='flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm'>
+        <div className='overflow-hidden rounded-none border border-border bg-card shadow-none'>
+          <div className='border-b border-brand-foreground/15 bg-brand px-5 py-4 text-brand-foreground'>
+            <h1 className='font-display text-xl font-extrabold tracking-tight text-brand-foreground sm:text-2xl'>
+              {t('generateTitle')}
+            </h1>
+            <p className='mt-1 text-sm leading-snug text-brand-foreground/75'>
+              {t('generateSubtitle')}
+            </p>
+          </div>
+          <div className='flex flex-col items-center gap-4 px-5 py-10 text-center'>
+            <div className='flex size-12 items-center justify-center rounded-none border border-border bg-brand-soft text-foreground'>
               <Icons.report className='size-5' />
             </div>
-            <p className='text-muted-foreground max-w-md text-sm leading-relaxed'>
+            <p className='max-w-md text-sm leading-relaxed text-muted-foreground'>
               {t('generateBody')}
             </p>
             <Button
               onClick={() => void handleGenerateReport()}
               disabled={isGenerating}
-              className={cn(brandCtaClass, 'mt-1 h-10 w-auto min-w-[12rem] px-4')}
+              className={cn(onMintCtaClass, 'mt-1 h-10 w-auto min-w-[12rem] px-4')}
             >
               {isGenerating ? (
                 <Icons.spinner className='mr-2 size-4 animate-spin' />
@@ -489,12 +484,12 @@ export function ReportView({ surveyId }: ReportViewProps) {
             </Button>
             <Link
               href={`/dashboard/surveys/${surveyId}/analytics`}
-              className='text-muted-foreground text-xs underline-offset-4 hover:underline'
+              className='text-sm font-medium text-foreground/70 underline-offset-4 hover:text-foreground hover:underline'
             >
               {t('viewAnalyticsFirst')}
             </Link>
-          </SurvaiPanelBody>
-        </SurvaiPanel>
+          </div>
+        </div>
       </div>
     );
   }
@@ -574,8 +569,8 @@ export function ReportView({ surveyId }: ReportViewProps) {
                         }}
                         disabled={saving}
                         className={cn(
-                          onBrandControlClass,
-                          'font-display h-10 max-w-xl text-base font-extrabold placeholder:text-brand-foreground/45'
+                          planFieldControlClass,
+                          'font-display h-10 max-w-xl text-base font-extrabold'
                         )}
                         aria-label={t('reportTitle')}
                       />
@@ -595,7 +590,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                       <Button
                         size='sm'
                         variant='ghost'
-                        className='h-8 rounded-xl text-xs text-brand-foreground/75 hover:bg-primary/10 hover:text-brand-foreground'
+                        className='h-8 rounded-xl text-xs text-muted-foreground hover:bg-card/70 hover:text-foreground'
                         disabled={saving}
                         onClick={() => {
                           setEditingTitle(false);
@@ -607,7 +602,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                     </div>
                   ) : (
                     <div className='flex items-start gap-2'>
-                      <h1 className='font-display min-w-0 flex-1 text-xl font-extrabold tracking-tight text-brand-foreground sm:text-2xl'>
+                      <h1 className='font-display min-w-0 flex-1 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl'>
                         {reportTitle || t('fallbackTitle')}
                       </h1>
                       {canEdit ? (

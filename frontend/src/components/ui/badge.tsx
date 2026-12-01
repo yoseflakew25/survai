@@ -12,16 +12,16 @@ const badgeVariants = cva(
         default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
         secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
         destructive:
-          'bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20',
+          'border-destructive/35 bg-destructive/15 text-destructive focus-visible:ring-destructive/20 dark:border-destructive/45 dark:bg-destructive/25 dark:text-[#fecaca] dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20',
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',
         /** Question / review metadata — readable labels, not shouty mono caps */
-        meta: 'h-8 border-border bg-card px-3 font-sans text-xs font-semibold normal-case tracking-normal text-muted-foreground [a]:hover:bg-muted',
+        meta: 'h-8 border-border bg-card px-3 font-sans text-xs font-semibold normal-case tracking-normal text-foreground/80 [a]:hover:bg-muted',
         accent:
           'h-8 border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand px-3 font-sans text-xs font-semibold normal-case tracking-normal text-brand-foreground [a]:hover:bg-brand/90',
         soft:
-          'h-8 border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_30%,var(--background))] px-3 font-sans text-xs font-semibold normal-case tracking-normal text-foreground [a]:hover:bg-[color-mix(in_srgb,var(--brand)_38%,var(--background))]'
+          'h-8 border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-brand-soft px-3 font-sans text-xs font-semibold normal-case tracking-normal text-foreground [a]:hover:bg-brand-wash'
       }
     },
     defaultVariants: {

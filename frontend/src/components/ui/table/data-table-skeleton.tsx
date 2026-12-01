@@ -52,7 +52,7 @@ export function DataTableSkeleton({
 
       <div className='overflow-hidden rounded-none border border-foreground/15 bg-card shadow-none'>
         <Table>
-          <TableHeader className='border-b border-foreground/20 bg-brand'>
+          <TableHeader className='border-b border-foreground/20 bg-brand-wash'>
             {Array.from({ length: 1 }).map((_, i) => (
               <TableRow key={i} className='hover:bg-transparent'>
                 {Array.from({ length: columnCount }).map((_, j) => (

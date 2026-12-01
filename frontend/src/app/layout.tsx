@@ -3,7 +3,10 @@ import { Toaster } from '@/components/ui/toaster';
 import { fontVariables } from '@/components/themes/font.config';
 import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
 import ThemeProvider from '@/components/themes/theme-provider';
-import { THEME_BOOTSTRAP_SCRIPT } from '@/components/themes/theme-bootstrap';
+import {
+  META_THEME_COLORS,
+  THEME_BOOTSTRAP_SCRIPT
+} from '@/components/themes/theme-bootstrap';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -12,11 +15,6 @@ import Script from 'next/script';
 import NextTopLoader from 'nextjs-toploader';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import '../styles/globals.css';
-
-const META_THEME_COLORS = {
-  light: '#ffffff',
-  dark: '#232323'
-};
 
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_APP_URL
@@ -44,7 +42,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: META_THEME_COLORS.light
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: META_THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: META_THEME_COLORS.dark }
+  ]
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

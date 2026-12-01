@@ -61,8 +61,8 @@ export function SurveyPillNav({ surveyId }: { surveyId: string }) {
               className={cn(
                 'group relative inline-flex shrink-0 items-center gap-2 border-r border-foreground/[0.08] px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-150 last:border-r-0',
                 isActive
-                  ? 'bg-[color-mix(in_srgb,var(--brand)_38%,var(--background))] text-foreground'
-                  : 'text-muted-foreground hover:bg-brand-soft/50 hover:text-foreground'
+                  ? 'bg-brand-wash text-foreground'
+                  : 'text-foreground/70 hover:bg-brand-soft/50 hover:text-foreground'
               )}
             >
               <span

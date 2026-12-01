@@ -49,7 +49,7 @@ export function DataTable<TData>({
       {children}
 
       {selectedCount > 0 && (
-        <div className='flex items-center gap-2 rounded-none border border-border bg-brand-soft/60 px-3 py-2 text-sm'>
+        <div className='flex items-center gap-2 rounded-none border border-border bg-brand-wash px-3 py-2 text-sm'>
           <Icons.circleCheck className='size-4 text-foreground' />
           <span className='font-medium text-foreground'>
             <span className='tabular-nums'>{selectedCount}</span> selected
@@ -67,7 +67,7 @@ export function DataTable<TData>({
       <div className='overflow-hidden rounded-none border border-foreground/15 bg-card shadow-none'>
         <ScrollArea className='w-full'>
           <Table>
-            <TableHeader className='border-b border-foreground/20 bg-brand'>
+            <TableHeader className='border-b border-foreground/20 bg-brand-wash'>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
                   key={headerGroup.id}

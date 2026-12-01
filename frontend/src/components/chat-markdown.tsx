@@ -9,7 +9,11 @@ import { cn } from '@/lib/utils';
  * No dependency on react-markdown; safe for untrusted short assistant text.
  */
 
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+function renderInline(
+  text: string,
+  keyPrefix: string,
+  strongClass?: string
+): ReactNode[] {
   // Split on **bold**, *italic*, `code` (non-greedy, non-overlapping pass)
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
   return parts.map((part, i) => {
@@ -17,7 +21,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     if (!part) return null;
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={key} className='font-semibold text-foreground'>
+        <strong key={key} className={cn('font-semibold', strongClass)}>
           {part.slice(2, -2)}
         </strong>
       );
@@ -132,12 +136,34 @@ export function ChatMarkdown({
 }: {
   content: string;
   className?: string;
-  /** Invert strong/code contrast for dark user bubbles */
-  tone?: 'default' | 'onDark';
+  /** Contrast helper when bubble bg is not the page surface */
+  tone?: 'default' | 'onDark' | 'onBrand';
 }) {
   const blocks = parseBlocks(content);
   const strongClass =
-    tone === 'onDark' ? 'font-semibold text-background' : undefined;
+    tone === 'onDark'
+      ? 'text-background'
+      : tone === 'onBrand'
+        ? 'text-brand-foreground'
+        : 'text-foreground';
+  const headingClass =
+    tone === 'onDark'
+      ? 'text-background'
+      : tone === 'onBrand'
+        ? 'text-brand-foreground'
+        : 'text-foreground';
+  const bulletClass =
+    tone === 'onDark'
+      ? 'bg-background/70'
+      : tone === 'onBrand'
+        ? 'bg-brand-foreground/55'
+        : 'bg-brand';
+  const metaClass =
+    tone === 'onDark'
+      ? 'text-background/70'
+      : tone === 'onBrand'
+        ? 'text-brand-foreground/65'
+        : 'text-muted-foreground';
 
   return (
     <div
@@ -159,14 +185,14 @@ export function ChatMarkdown({
             <Tag
               key={key}
               className={cn(
-                'font-display font-extrabold tracking-tight text-foreground',
+                'font-display font-extrabold tracking-tight',
+                headingClass,
                 block.level === 1 && 'text-base',
                 block.level === 2 && 'text-[0.95rem]',
-                block.level === 3 && 'text-sm',
-                tone === 'onDark' && 'text-background'
+                block.level === 3 && 'text-sm'
               )}
             >
-              {renderInline(block.text, key)}
+              {renderInline(block.text, key, strongClass)}
             </Tag>
           );
         }
@@ -178,12 +204,12 @@ export function ChatMarkdown({
                   <span
                     className={cn(
                       'mt-[0.45rem] size-1.5 shrink-0 rounded-full',
-                      tone === 'onDark' ? 'bg-background/70' : 'bg-brand'
+                      bulletClass
                     )}
                     aria-hidden
                   />
                   <span className='min-w-0 flex-1'>
-                    {renderInline(item, `${key}-${j}`)}
+                    {renderInline(item, `${key}-${j}`, strongClass)}
                   </span>
                 </li>
               ))}
@@ -198,29 +224,20 @@ export function ChatMarkdown({
                   <span
                     className={cn(
                       'mt-px w-4 shrink-0 font-mono text-[11px] font-semibold tabular-nums',
-                      tone === 'onDark'
-                        ? 'text-background/70'
-                        : 'text-muted-foreground'
+                      metaClass
                     )}
                   >
                     {j + 1}.
                   </span>
                   <span className='min-w-0 flex-1'>
-                    {renderInline(item, `${key}-${j}`)}
+                    {renderInline(item, `${key}-${j}`, strongClass)}
                   </span>
                 </li>
               ))}
             </ol>
           );
         }
-        return (
-          <p
-            key={key}
-            className={cn(strongClass && '[&_strong]:text-background')}
-          >
-            {renderInline(block.text, key)}
-          </p>
-        );
+        return <p key={key}>{renderInline(block.text, key, strongClass)}</p>;
       })}
     </div>
   );

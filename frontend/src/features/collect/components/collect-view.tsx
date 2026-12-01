@@ -19,7 +19,7 @@ import {
   brandCtaClass,
   planFieldControlClass,
   planFieldLabelClass,
-  primaryCtaClass
+  onMintCtaClass
 } from '@/components/survai-panel';
 import { Icons } from '@/components/icons';
 import { toast } from '@/lib/toast';
@@ -494,7 +494,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
               )}
             >
               <Button
-                className={cn(primaryCtaClass, 'h-11 w-full justify-between')}
+                className={cn(onMintCtaClass, 'h-11 w-full justify-between')}
                 size='lg'
                 disabled={!isLive}
               >
