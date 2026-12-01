@@ -1,10 +1,13 @@
 export type HeroMediaKind = 'image' | 'video';
 
-/** Top-right hero cell — product demo played inside the laptop screen. */
+/**
+ * Legacy hero media config — hero now uses `HeroWorkflowStage` vector mock.
+ * Kept for env paths / fallbacks that still reference raster/video assets.
+ */
 export const heroMediaTop = {
   kind: 'image' as HeroMediaKind,
   srcs: [process.env.NEXT_PUBLIC_LANDING_HERO_TOP ?? '/landing-v2/media/hero-demo.png'],
-  /** Halftone fallback when media fails (top = standard scene). */
+  /** Halftone fallback when media fails. */
   toneBig: false as const
 };
 

@@ -1,0 +1,421 @@
+/* Hero workflow mock — shell chrome + motion around real Survai panels */
+
+.hw-stage{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  padding:clamp(12px,2vw,24px);
+  background:#d4d4d4;
+  overflow:hidden;
+  animation:heroPlaneIn 1.2s var(--ease,cubic-bezier(.19,1,.22,1)) both;
+}
+.landing-v2-root[data-theme="dark"] .hw-stage{background:#3a3a3a}
+.hw-stage .sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+.hw-shell{
+  /* Pin light product theme so the mock matches the real dashboard */
+  --background:#ffffff;
+  --foreground:#232323;
+  --card:#ffffff;
+  --card-foreground:#232323;
+  --primary:#232323;
+  --primary-foreground:#ffffff;
+  --muted:#f2f2f2;
+  --muted-foreground:color-mix(in srgb,#232323 58%,#ffffff);
+  --border:color-mix(in srgb,#232323 18%,#d9d9d9);
+  --destructive:#c23b3b;
+  --brand:#a1ffcb;
+  --brand-foreground:#232323;
+  --brand-soft:color-mix(in srgb,#a1ffcb 62%,#ffffff);
+  --brand-wash:color-mix(in srgb,#a1ffcb 72%,#ffffff);
+  --color-background:var(--background);
+  --color-foreground:var(--foreground);
+  --color-card:var(--card);
+  --color-card-foreground:var(--card-foreground);
+  --color-primary:var(--primary);
+  --color-primary-foreground:var(--primary-foreground);
+  --color-muted:var(--muted);
+  --color-muted-foreground:var(--muted-foreground);
+  --color-border:var(--border);
+  --color-destructive:var(--destructive);
+  --color-brand:var(--brand);
+  --color-brand-foreground:var(--brand-foreground);
+  --color-brand-soft:var(--brand-soft);
+  --color-brand-wash:var(--brand-wash);
+  --hw-ink:#232323;
+  --hw-mint:#a1ffcb;
+  --hw-mint-strong:#0f9f5c;
+  --hw-paper:#fff;
+  --hw-wash:color-mix(in srgb,var(--hw-mint) 42%,#fff);
+  --hw-line:color-mix(in srgb,var(--hw-ink) 14%,transparent);
+  --hw-muted:color-mix(in srgb,var(--hw-ink) 58%,transparent);
+  --hw-ease:cubic-bezier(.19,1,.22,1);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:100%;
+  min-height:0;
+  background:var(--hw-paper);
+  border:1px solid var(--hw-ink);
+  box-shadow:7px 7px 0 color-mix(in srgb,var(--hw-ink) 14%,transparent);
+  overflow:hidden;
+  color:var(--foreground);
+  font-family:var(--font-sans),ui-sans-serif,system-ui,sans-serif;
+  animation:hwShellIdle 6s var(--hw-ease) infinite;
+}
+
+.hw-chrome{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  height:26px;
+  padding:0 10px;
+  border-bottom:1px solid var(--hw-line);
+  background:color-mix(in srgb,var(--hw-ink) 3.5%,var(--hw-paper));
+  flex:none;
+}
+.hw-chrome-dots{display:flex;gap:5px}
+.hw-chrome-dots i{
+  width:7px;height:7px;border-radius:50%;
+  background:color-mix(in srgb,var(--hw-ink) 22%,transparent);
+}
+.hw-chrome-title,
+.hw-chrome-meta,
+.hw-chrome-pill{
+  font-family:var(--font-mono),ui-monospace,monospace;
+  font-size:9px;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  color:var(--hw-muted);
+  white-space:nowrap;
+}
+.hw-chrome-meta{margin-left:auto;opacity:.8;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+.hw-chrome-pill{
+  padding:2px 6px;
+  border:1px solid var(--hw-line);
+  background:var(--hw-paper);
+  color:var(--hw-ink);
+  animation:hwPulse 2.4s ease-in-out infinite;
+}
+
+.hw-pills{
+  display:flex;
+  flex:none;
+  overflow:hidden;
+  border-bottom:1px solid var(--hw-line);
+  background:var(--hw-paper);
+}
+.hw-pill{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 9px;
+  border-right:1px solid var(--hw-line);
+  color:var(--hw-muted);
+  white-space:nowrap;
+  flex:none;
+  transition:background .35s var(--hw-ease),color .35s var(--hw-ease);
+}
+.hw-pill:last-child{border-right:0}
+.hw-pill-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:15px;
+  border:1px solid var(--hw-line);
+  font-family:var(--font-mono),ui-monospace,monospace;
+  font-size:8px;font-weight:700;
+}
+.hw-pill-label{font-size:10.5px;font-weight:550}
+.hw-pill.is-active{background:var(--hw-wash);color:var(--hw-ink)}
+.hw-pill.is-active .hw-pill-num{
+  background:var(--hw-ink);color:var(--hw-paper);border-color:var(--hw-ink);
+}
+.hw-pill.is-active .hw-pill-label{font-weight:700}
+.hw-pill-underline{
+  position:absolute;left:9px;right:9px;bottom:-1px;height:2px;
+  background:var(--hw-mint);
+  animation:hwUnderline .55s var(--hw-ease) both;
+}
+
+.hw-titlebar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 10px;
+  border-bottom:1px solid var(--hw-line);
+  background:var(--hw-wash);
+  flex:none;
+}
+.hw-titlebar-main{min-width:0}
+.hw-survey-title{
+  margin:0;
+  font-size:clamp(12px,1.2vw,15px);
+  font-weight:700;
+  letter-spacing:-.03em;
+  line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hw-titlebar-meta{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;
+  font-family:var(--font-mono),ui-monospace,monospace;
+  font-size:8.5px;letter-spacing:.02em;text-transform:uppercase;
+  color:var(--hw-muted);
+}
+.hw-titlebar-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hw-status{
+  flex:none;padding:3px 7px;
+  border:1px solid var(--hw-line);
+  font-family:var(--font-mono),ui-monospace,monospace;
+  font-size:9px;text-transform:uppercase;letter-spacing:.04em;
+  background:var(--hw-paper);
+}
+.hw-status.is-live{
+  background:var(--hw-mint);
+  border-color:color-mix(in srgb,var(--hw-ink) 18%,transparent);
+  animation:hwLiveGlow 1.8s ease-in-out infinite;
+}
+.hw-mini-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:24px;padding:0 8px;
+  border:1px solid var(--hw-line);
+  font-size:10px;font-weight:650;
+  background:var(--hw-paper);color:var(--hw-ink);
+}
+.hw-mini-btn.is-ghost{background:transparent}
+.hw-mini-btn.is-dark{
+  background:var(--hw-ink);color:var(--hw-paper);border-color:var(--hw-ink);
+}
+
+.hw-canvas{
+  position:relative;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+  background:color-mix(in srgb,var(--hw-ink) 2.5%,var(--hw-paper));
+}
+.hw-scene-frame{
+  position:absolute;
+  inset:0;
+  padding:10px;
+  overflow:hidden;
+}
+.hw-scene-frame.is-enter{animation:hwSceneIn .7s var(--hw-ease) both}
+
+.hw-dwell{
+  position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:color-mix(in srgb,var(--hw-ink) 8%,transparent);
+  z-index:5;pointer-events:none;
+}
+.hw-dwell i{
+  display:block;height:100%;width:100%;
+  background:var(--hw-mint);
+  transform-origin:left center;
+  animation:hwDwell linear both;
+}
+
+/* Real Survai panels inside mock — densify + let theme tokens drive color */
+.hw-mock{
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  font-size:12.5px;
+  line-height:1.4;
+  letter-spacing:normal;
+  color:var(--foreground);
+  /* Ensure app theme tokens paint even if landing chrome is themed differently */
+  --background:var(--background, #fff);
+  --card:var(--card, #fff);
+}
+.landing-v2-root .hw-mock h1,
+.landing-v2-root .hw-mock h2,
+.landing-v2-root .hw-mock h3,
+.landing-v2-root .hw-mock h4,
+.landing-v2-root .hw-mock p{
+  margin:0;
+}
+/* Beat landing-v2 font-weight:inherit reset so Tailwind weights apply */
+.landing-v2-root .hw-mock .font-extrabold{font-weight:800 !important}
+.landing-v2-root .hw-mock .font-bold{font-weight:700 !important}
+.landing-v2-root .hw-mock .font-semibold{font-weight:600 !important}
+.landing-v2-root .hw-mock .font-medium{font-weight:500 !important}
+.hw-mock .font-display{
+  font-family:var(--font-display),var(--font-sans),ui-sans-serif,system-ui,sans-serif;
+}
+
+.hw-panel-enter{
+  opacity:0;
+  transform:translateY(8px);
+  animation:hwListIn .55s var(--hw-ease) both;
+  animation-delay:calc(var(--i,0) * 90ms);
+}
+.hw-stagger{
+  opacity:0;
+  animation:hwListIn .45s var(--hw-ease) both;
+  animation-delay:calc(var(--i,0) * 70ms + .2s);
+}
+
+.hw-typewriter-text{
+  display:inline;
+  background:linear-gradient(currentColor,currentColor) left / 0% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:hwRevealText 2.6s steps(36,end) both;
+}
+.hw-caret{
+  display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-2px;
+  background:var(--hw-mint-strong);
+  animation:hwCaret .9s steps(1) infinite;
+}
+
+.hw-pulse-dot{animation:hwPulse 1.1s ease-in-out infinite}
+.hw-flash{animation:hwFlash .28s ease-out}
+
+.hw-score-track i,
+.hw-score-fill{
+  width:var(--w,0%);
+  animation:hwBarFill .9s var(--hw-ease) both;
+}
+
+.hw-q-hot{position:relative}
+.hw-scan-line{
+  position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--hw-mint-strong),transparent);
+  animation:hwScan 2.2s var(--hw-ease) infinite;
+  pointer-events:none;
+}
+
+.hw-qr{position:relative;overflow:hidden}
+.hw-qr-scan{
+  position:absolute;left:8%;right:8%;height:2px;top:12%;
+  background:color-mix(in srgb,var(--hw-mint-strong) 85%,#fff);
+  box-shadow:0 0 8px color-mix(in srgb,var(--hw-mint-strong) 55%,transparent);
+  animation:hwQrScan 2.4s var(--hw-ease) infinite;
+  z-index:1;
+}
+
+.hw-cta-shimmer{position:relative;overflow:hidden}
+.hw-cta-shimmer::after{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,#fff 45%,transparent) 50%,transparent 65%);
+  transform:translateX(-120%);
+  animation:hwShimmer 2.8s var(--hw-ease) infinite;
+  pointer-events:none;
+}
+
+.hw-typing i{
+  display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:color-mix(in srgb,var(--hw-ink) 35%,transparent);
+  animation:hwTyping 1.1s ease-in-out infinite;
+}
+.hw-typing i:nth-child(2){animation-delay:.15s}
+.hw-typing i:nth-child(3){animation-delay:.3s}
+
+@keyframes heroPlaneIn{
+  from{opacity:0;transform:translateY(18px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+@keyframes hwShellIdle{
+  0%,100%{box-shadow:7px 7px 0 color-mix(in srgb,var(--hw-ink) 14%,transparent)}
+  50%{box-shadow:8px 9px 0 color-mix(in srgb,var(--hw-ink) 18%,transparent)}
+}
+@keyframes hwSceneIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+@keyframes hwListIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+@keyframes hwUnderline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hwPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.45}
+}
+@keyframes hwLiveGlow{
+  0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hw-mint) 0%,transparent)}
+  50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--hw-mint) 55%,transparent)}
+}
+@keyframes hwDwell{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+@keyframes hwRevealText{
+  from{background-size:0% 100%}
+  to{background-size:100% 100%}
+}
+@keyframes hwCaret{
+  0%,49%{opacity:1}
+  50%,100%{opacity:0}
+}
+@keyframes hwBarFill{
+  from{width:0}
+  to{width:var(--w,0%)}
+}
+@keyframes hwScan{
+  0%{top:8%;opacity:0}
+  15%{opacity:1}
+  85%{opacity:1}
+  100%{top:92%;opacity:0}
+}
+@keyframes hwQrScan{
+  0%{top:12%;opacity:.2}
+  50%{top:78%;opacity:1}
+  100%{top:12%;opacity:.2}
+}
+@keyframes hwShimmer{
+  0%,35%{transform:translateX(-120%)}
+  65%,100%{transform:translateX(120%)}
+}
+@keyframes hwFlash{
+  from{background:color-mix(in srgb,var(--hw-mint) 55%,transparent)}
+  to{background:transparent}
+}
+@keyframes hwTyping{
+  0%,80%,100%{transform:translateY(0);opacity:.35}
+  40%{transform:translateY(-3px);opacity:1}
+}
+
+@media (max-width:720px){
+  .hw-stage{padding:10px}
+  .hw-scene-frame{padding:8px}
+  .hw-pill:nth-child(n+4){display:none}
+  .hw-titlebar-actions .hw-mini-btn.is-ghost{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hw-stage,
+  .hw-shell,
+  .hw-scene-frame,
+  .hw-panel-enter,
+  .hw-stagger,
+  .hw-typewriter-text,
+  .hw-caret,
+  .hw-pulse-dot,
+  .hw-score-fill,
+  .hw-scan-line,
+  .hw-qr-scan,
+  .hw-cta-shimmer::after,
+  .hw-typing i,
+  .hw-pill-underline,
+  .hw-chrome-pill,
+  .hw-status.is-live{
+    animation:none !important;
+  }
+  .hw-panel-enter,
+  .hw-stagger,
+  .hw-typewriter-text{
+    opacity:1;
+    transform:none;
+    -webkit-text-fill-color:currentColor;
+    color:inherit;
+    background:none;
+  }
+  .hw-score-fill{width:var(--w,0%)}
+}

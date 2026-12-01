@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type ComponentProps, type ReactNode } from 'react';
 import { SurvaiLogo } from '@/components/survai-logo';
 import { LandingV2Footer } from '@/features/landing-v2/landing-v2-footer';
-import { HeroMediaCell } from '@/features/landing-v2/hero-media-cell';
-import { heroMediaTop } from '@/features/landing-v2/hero-media';
+import { HeroWorkflowStage } from '@/features/landing-v2/hero-workflow-stage';
 import { LandingCtaSplit } from '@/features/landing-v2/landing-v2-cta-split';
 import {
   LANDING_HEADER_NAV,
@@ -201,53 +200,44 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
 
       <main id='main'>
         <section className='hero' data-scene>
-          <div className='cell cell-white hero-word-cell'>
-            <div className='hero-word-stack'>
-              <p className='hero-welcome'>{t('hero.welcomeTo')}</p>
-              <h1 className='hero-word ' aria-label={t('hero.badgeName')}>
-                <span className='hero-surv'>surv</span>
-                <span className='hero-ai'>ai</span>
-              </h1>
+          <div className='cell cell-mint hero-brand-strip'>
+            <div className='hero-brand-inner'>
+              <div className='hero-brand-top'>
+                <h1 className='hero-headline'>
+                  <span className='hero-headline-mask'>
+                    <span className='hero-headline-line'>{t('hero.panelTitle1')}</span>
+                  </span>
+                  <span className='hero-headline-mask'>
+                    <span className='hero-headline-line'>{t('hero.panelTitle2')}</span>
+                  </span>
+                </h1>
+                <p className='hero-box-desc fade'>{t('hero.panelBody')}</p>
+              </div>
+              <LandingCtaSplit
+                className='hero-cta-split fade'
+                primary={
+                  <SignUpLink className='btn-dark'>
+                    <span className='roll'>
+                      <span>{t('nav.createAccount')}</span>
+                      <span>{t('nav.createAccount')}</span>
+                    </span>
+                    <CtaArrow />
+                  </SignUpLink>
+                }
+                secondary={
+                  <a className='mono-link landing-cta-secondary' href='#lifecycle'>
+                    <span className='roll'>
+                      <span>{t('hero.seeHow')}</span>
+                      <span>{t('hero.seeHow')}</span>
+                    </span>
+                    <CtaArrow />
+                  </a>
+                }
+              />
             </div>
           </div>
           <div className='cell hero-media-cell-wrap'>
-            <HeroMediaCell
-              kind={heroMediaTop.kind}
-              srcs={heroMediaTop.srcs}
-              toneBig={heroMediaTop.toneBig}
-              label={t('hero.videoTopLabel')}
-            />
-          </div>
-          <div className='cell cell-mint hero-box hero-box-copy'>
-            <div className='fade'>
-              <p className='t-body30'>{t('hero.panelTitle1')}</p>
-              <p className='t-body30'>{t('hero.panelTitle2')}</p>
-              <p className='hero-box-desc'>{t('hero.panelBody')}</p>
-            </div>
-            <div className='hero-art' aria-hidden='true'>
-              <WorkflowArt id='build' />
-            </div>
-            <LandingCtaSplit
-              className='hero-cta-split fade'
-              primary={
-                <SignUpLink className='btn-dark'>
-                  <span className='roll'>
-                    <span>{t('nav.createAccount')}</span>
-                    <span>{t('nav.createAccount')}</span>
-                  </span>
-                  <CtaArrow />
-                </SignUpLink>
-              }
-              secondary={
-                <a className='mono-link landing-cta-secondary' href='#lifecycle'>
-                  <span className='roll'>
-                    <span>{t('hero.seeHow')}</span>
-                    <span>{t('hero.seeHow')}</span>
-                  </span>
-                  <CtaArrow />
-                </a>
-              }
-            />
+            <HeroWorkflowStage />
           </div>
         </section>
 

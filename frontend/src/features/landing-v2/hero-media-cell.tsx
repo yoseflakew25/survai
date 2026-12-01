@@ -82,47 +82,35 @@ export function HeroMediaCell({
         />
       ) : null}
       {showRaster ? (
-        <div className='hero-laptop'>
-          <div className='hero-laptop-lid'>
-            <span className='hero-laptop-cam' aria-hidden='true' />
-            <span className='hero-laptop-mic' aria-hidden='true' />
-            <div className='hero-laptop-screen'>
-              {isGif ? (
-                <Image
-                  src={src}
-                  alt=''
-                  fill
-                  unoptimized
-                  className='hero-media-img is-gif'
-                  sizes='50vw'
-                  priority
-                  onError={onMediaError}
-                />
-              ) : (
-                srcs.map((slide, index) => (
-                  <Image
-                    key={slide}
-                    src={slide}
-                    alt=''
-                    fill
-                    className={cn(
-                      'hero-media-img',
-                      'hero-media-slide',
-                      index === activeIndex && 'is-active'
-                    )}
-                    sizes='50vw'
-                    priority={index === 0}
-                    onError={index === activeIndex ? onMediaError : undefined}
-                  />
-                ))
+        isGif ? (
+          <Image
+            src={src}
+            alt=''
+            fill
+            unoptimized
+            className='hero-media-img is-gif'
+            sizes='(max-width: 900px) 100vw, 60vw'
+            priority
+            onError={onMediaError}
+          />
+        ) : (
+          srcs.map((slide, index) => (
+            <Image
+              key={slide}
+              src={slide}
+              alt=''
+              fill
+              className={cn(
+                'hero-media-img',
+                'hero-media-slide',
+                index === activeIndex && 'is-active'
               )}
-            </div>
-            <span className='hero-laptop-chin' aria-hidden='true'>
-              <i />
-            </span>
-          </div>
-          <div className='hero-laptop-base' aria-hidden='true' />
-        </div>
+              sizes='(max-width: 900px) 100vw, 60vw'
+              priority={index === 0}
+              onError={index === activeIndex ? onMediaError : undefined}
+            />
+          ))
+        )
       ) : null}
     </div>
   );
