@@ -81,6 +81,14 @@ Prefer extending existing patterns over new frameworks.
 4. Do not commit `.env`, secrets, partner datasets, or generated build artifacts.
 5. Expect CI (backend + frontend workflows) to pass.
 
+### Review / governance
+
+- PRs are reviewed by the repository maintainer (see
+  [`OPEN_SOURCE.md`](./OPEN_SOURCE.md#governance)).
+- Do not include real pilot/org respondent data or production brand packs.
+- AI provider keys are **bring-your-own**; never commit keys or ask reviewers
+  to share hosted CfA credentials in issues/PRs.
+
 ### Commit messages
 
 Short imperative summary is enough, e.g. `fix assistant step schema coercion`.
@@ -91,7 +99,10 @@ Match the existing history style when practical.
 Vulnerability reports: see [`SECURITY.md`](./SECURITY.md). Never open a public
 issue for exploitable flaws.
 
-## License
+## License & scope
 
 By contributing, you agree your contributions are licensed under the same MIT
 License as the project ([`LICENSE`](./LICENSE)).
+
+What is intentionally out of the public cut (hosted CfA access, partner data,
+etc.): [`OPEN_SOURCE.md`](./OPEN_SOURCE.md).

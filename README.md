@@ -1,15 +1,13 @@
 <h1 align="center">Survai</h1>
 
 <div align="center">
-  <strong>Design smarter surveys. Generate better insights. Make better decisions.</strong>
+  <strong>Open-source AI survey lifecycle for M&amp;E and CSO teams.</strong>
 </div>
 
 <div align="center">
-  An AI-powered platform that helps organizations design better surveys, collect quality data, analyze results, and generate actionable reports.
+  Plan → Build → Review → Collect → Analyze → Report — with deterministic metrics and optional LLM assistance.<br />
+  Self-host with Next.js + FastAPI + PostgreSQL. MIT licensed.
 </div>
-
-<br />
-
 
 <br />
 
@@ -25,7 +23,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#getting-started">Self-host</a> ·
   <a href="#11-technical-architecture">Architecture</a> ·
-  <a href="#1-executive-summary">Product</a> ·
+  <a href="OPEN_SOURCE.md">OSS scope</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -34,18 +32,21 @@
 
 ## Quick start
 
+Two terminals (Docker for Postgres + API, Bun for the app):
+
 ```bash
-# API + Postgres
+# Terminal 1 — API + Postgres
 cd backend && cp .env.example .env && docker compose up --build
 
-# App (separate terminal)
+# Terminal 2 — web app
 cd frontend && cp .env.example .env.local && bun install && bun run dev
 ```
 
 - App: http://localhost:3000  
 - API docs: http://localhost:8000/docs  
+- Architecture: [§11](#11-technical-architecture) · [diagram in OPEN_SOURCE.md](./OPEN_SOURCE.md#architecture-pointer)
 
-Optional AI keys go in `backend/.env` (`CFA_SANDBOX_API_KEY` and/or `GEMINI_API_KEY`). Full setup: [Getting started](#getting-started). Contributors: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+AI is optional — add `CFA_SANDBOX_API_KEY` and/or `GEMINI_API_KEY` in `backend/.env`. What is / isn’t in the public cut: [`OPEN_SOURCE.md`](./OPEN_SOURCE.md).
 
 ---
 
@@ -55,6 +56,7 @@ Optional AI keys go in `backend/.env` (`CFA_SANDBOX_API_KEY` and/or `GEMINI_API_
 | --- | --- |
 | **Product** | Survai |
 | **License** | MIT — [`LICENSE`](./LICENSE), [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) |
+| **OSS decisions** | [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) (scope, governance, AI keys) |
 | **Pilot partners** | Code for Africa (CfA); Dire Integrated Community Development Organization (DICDO) |
 | **Engineering status** | Plan→Reports + Org Assistant live — see `status.md` |
 | **Repo** | Full-stack monorepo (`frontend/` + `backend/`) |
@@ -374,12 +376,14 @@ Layers are separated so AI failures cannot corrupt survey data or numerical resu
 | Database | PostgreSQL 16 | Users, surveys, versions, questions, responses, reports, assistant threads/chunks |
 | ORM / migrations | SQLAlchemy 2 (async) + Alembic | Persistence and schema evolution (through `0016_org_assistant`) |
 | Analytics engine | Python + SQL | Deterministic calculations and transforms |
-| LLM | Gemini via `google-genai` | Planning, generation, review, report narrative, chat, assistant |
+| LLM | CfA sandbox (Bedrock) primary + Gemini backup via `app/ai/client.py` | Planning, generation, review, report narrative, chat, assistant |
 | Embeddings | FastEmbed (HF `BAAI/bge-small-en-v1.5`) | Org knowledge vectors; baked in Docker image |
 | Auth | JWT + httpOnly cookies; email OTP + Google OAuth | Organization workspaces; server is source of truth |
 | Jobs | Optional Redis + ARQ | Async report generation (202 + poll); inline fallback |
 | Object storage | S3-compatible / similar | Exports and optional assets |
 | Observability | App logs + optional Sentry | Failures without dumping survey content unnecessarily |
+
+Compact diagram + OSS boundaries: [`OPEN_SOURCE.md`](./OPEN_SOURCE.md#architecture-pointer).
 
 ### 11.1 High-level data flow
 
@@ -390,8 +394,8 @@ User (Next.js)
 FastAPI (/api/v1)
     ├── Auth / Survey CRUD / Collection / Notifications
     ├── Analytics engine  ──►  computed metrics (source of truth)
-    ├── Org Assistant     ──►  HF retrieve + tools + Gemini answer
-    └── AI orchestration  ──►  Gemini (language only; metrics injected)
+    ├── Org Assistant     ──►  HF retrieve + tools + LLM answer
+    └── AI orchestration  ──►  CfA / Gemini (language only; metrics injected)
             │
             ▼
        PostgreSQL
