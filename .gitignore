@@ -10,8 +10,6 @@
 **/.mypy_cache/
 
 # Env / secrets — keep examples tracked
-**/.env
-**/.env.*
 !**/.env.example
 !**/.env.production.example
 !**/.env*.example
