@@ -43,7 +43,7 @@ bun run dev
 AI features need `CFA_SANDBOX_API_KEY` and/or `GEMINI_API_KEY` in `backend/.env`.
 The API runs without them; LLM routes will fail until a key is set.
 
-More detail: root [`README.md`](./README.md#getting-started),
+More detail: root [`README.md`](./README.md#quick-start),
 [`backend/README.md`](./backend/README.md), [`frontend/README.md`](./frontend/README.md).
 
 ## Project layout

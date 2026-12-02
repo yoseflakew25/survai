@@ -67,7 +67,8 @@ See `backend/.env.example` for full variable names and model overrides.
 
 ## Architecture (pointer)
 
-High-level flow and stack tables: [README §11 Technical architecture](./README.md#11-technical-architecture).
+High-level flow: [README § Architecture](./README.md#architecture).
+Full product/requirements context: [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md).
 
 ```mermaid
 flowchart LR

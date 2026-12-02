@@ -1,25 +1,13 @@
-# Survey Copilot
+# Survai — product pointer
 
-## Product
-AI-assisted survey lifecycle platform (Plan → Build → Review → Collect → Analyze → Report) for M&E / CSO teams. Pilot partner: DICDO via Code for Africa.
+AI-assisted survey lifecycle (Plan → Build → Review → Collect → Analyze → Report) for M&E / CSO teams.
 
-## Audience
-Researchers and program staff who need trustworthy survey workflows where AI never invents statistics.
+| Doc | Use |
+| --- | --- |
+| [`README.md`](./README.md) | What it is, quick start, architecture |
+| [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md) | Full product brief (personas, requirements, trust model) |
+| [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) | Public-cut scope and governance |
+| [`DESIGN.md`](./DESIGN.md) | Visual / brand notes |
+| [`status.md`](./status.md) | Engineering status |
 
-## Brand commitments (session)
-- Visual world: white ground, primary teal (`#103344`), secondary green (`#22f187`), black text, Geist + Bricolage Grotesque, pill nav, soft borders, board-list density (layout motifs from Launchpot).
-- Surfaces: landing, auth, dashboard, and public collect share the same token set.
-
-## Assumptions
-- Frontend-only for now; mock board data is fine.
-- Dashboard routes remain at `/dashboard/*` until the theme is rolled through the app.
-
-## Frontend stack (canonical)
-- **shadcn/ui** — UI primitives
-- **Auth security** — JWT + httpOnly cookies (API is source of truth)
-- **Better Auth** — frontend auth UX / client helpers only (not a second backend)
-- **TanStack Query** — server/async state
-- **React Hook Form + Zod** — forms and validation
-- **Zustand** — client UI state
-
-Do not expand Clerk, TanStack Form, or alternate UI/data libraries. Do not put access tokens in localStorage.
+**Principle:** AI drafts language; deterministic analytics owns the numbers.
