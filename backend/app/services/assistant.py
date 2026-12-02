@@ -269,7 +269,10 @@ class AssistantService:
                 "source_id": str(chunk.source_id),
                 "survey_id": str(chunk.survey_id) if chunk.survey_id else None,
                 "title": chunk.title,
-                "body": chunk.body[:1200],
+                # Org profile chunks are denser knowledge — keep more of the body.
+                "body": chunk.body[
+                    :3500 if chunk.source_type == "cso_profile" else 1200
+                ],
                 "score": round(score, 4),
             }
             for chunk, score in retrieved

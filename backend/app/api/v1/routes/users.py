@@ -7,7 +7,10 @@ from fastapi import APIRouter, File, Query, Response, UploadFile, status
 
 from app.api.cookies import clear_auth_cookies
 from app.api.deps import AdminUser, CurrentUser, DbSession, OrgOwner, UserServiceDep
-from app.schemas.cso_profile import CsoProfileDocumentExtractResponse
+from app.schemas.cso_profile import (
+    CsoProfileDocumentExtractResponse,
+    CsoProfileTextExtractRequest,
+)
 from app.schemas.user import (
     PasswordChangeRequest,
     UserCreate,
@@ -15,7 +18,10 @@ from app.schemas.user import (
     UserPublic,
     UserUpdate,
 )
-from app.services.cso_document import extract_cso_profile_from_document
+from app.services.cso_document import (
+    extract_cso_profile_from_document,
+    extract_cso_profile_from_text,
+)
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -40,6 +46,24 @@ async def extract_organization_profile_from_document(
         filename=file.filename or "document",
         data=raw,
         session=session,
+    )
+    return CsoProfileDocumentExtractResponse.model_validate(payload)
+
+
+@router.post(
+    "/me/organization-profile/from-text",
+    response_model=CsoProfileDocumentExtractResponse,
+)
+async def extract_organization_profile_from_text(
+    body: CsoProfileTextExtractRequest,
+    current_user: OrgOwner,
+    session: DbSession,
+) -> CsoProfileDocumentExtractResponse:
+    payload = await extract_cso_profile_from_text(
+        user=current_user,
+        text=body.text,
+        session=session,
+        source_label="pasted-text",
     )
     return CsoProfileDocumentExtractResponse.model_validate(payload)
 

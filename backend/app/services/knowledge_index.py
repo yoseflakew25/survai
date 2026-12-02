@@ -27,14 +27,26 @@ from app.services.cso_profile_knowledge import build_cso_profile_chunks
 logger = logging.getLogger(__name__)
 
 _BODY_MAX = 4000
+_CSO_PROFILE_BODY_MAX = 6000
 
 
 def _hash_text(title: str, body: str) -> str:
     return hashlib.sha256(f"{title}\n{body}".encode()).hexdigest()
 
 
-def _truncate(text: str, max_len: int = _BODY_MAX) -> str:
-    text = re.sub(r"\s+", " ", (text or "").strip())
+def _truncate(
+    text: str,
+    max_len: int = _BODY_MAX,
+    *,
+    preserve_newlines: bool = False,
+) -> str:
+    raw = (text or "").strip()
+    if preserve_newlines:
+        # Keep list-like CSO fields readable for RAG; collapse only runs of spaces.
+        text = re.sub(r"[^\S\n]+", " ", raw)
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    else:
+        text = re.sub(r"\s+", " ", raw)
     if len(text) <= max_len:
         return text
     return text[: max_len - 1].rstrip() + "…"
@@ -82,7 +94,12 @@ class KnowledgeIndexService:
             else str(source_type)
         )
         title = (title or "Untitled").strip()[:500]
-        body = _truncate(body)
+        is_cso_profile = source_value == KnowledgeSourceType.cso_profile.value
+        body = _truncate(
+            body,
+            max_len=_CSO_PROFILE_BODY_MAX if is_cso_profile else _BODY_MAX,
+            preserve_newlines=is_cso_profile,
+        )
         if not body:
             return None
         content_hash = _hash_text(title, body)

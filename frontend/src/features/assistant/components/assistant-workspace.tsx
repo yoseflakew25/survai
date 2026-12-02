@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { ChatMarkdown } from '@/components/chat-markdown';
 import { Icons } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,12 +33,119 @@ import {
   updateThread
 } from '../api/service';
 import type {
+  AssistantCitation,
   AssistantMessage,
   AssistantThread,
   AssistantThreadList
 } from '../api/types';
 
 const STARTER_KEYS = ['starter1', 'starter2', 'starter3'] as const;
+const MAX_VISIBLE_CITATIONS = 4;
+
+function citationDisplayLabel(
+  citation: AssistantCitation,
+  metricsLabel: string
+): string {
+  if (citation.sourceType === 'metrics') return metricsLabel;
+  const raw = (citation.title || citation.sourceType || 'Source').trim();
+  if (citation.sourceType === 'cso_profile') {
+    const section = raw.replace(/^CSO profile\s*[—–-]\s*/i, '').trim();
+    return section ? `Profile · ${section}` : 'Profile';
+  }
+  return raw;
+}
+
+function CitationChips({
+  citations,
+  metricsLabel,
+  moreLabel
+}: {
+  citations: AssistantCitation[];
+  metricsLabel: string;
+  moreLabel: (count: number) => string;
+}) {
+  const unique: AssistantCitation[] = [];
+  const seen = new Set<string>();
+  for (const citation of citations) {
+    const key = `${citation.sourceType}:${citation.chunkId ?? citation.title}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(citation);
+  }
+
+  const visible = unique.slice(0, MAX_VISIBLE_CITATIONS);
+  const overflow = unique.length - visible.length;
+
+  return (
+    <div className='mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-[#1a1a1a]/12 pt-2'>
+      {visible.map((citation, index) => {
+        const label = citationDisplayLabel(citation, metricsLabel);
+        const fullTitle =
+          citation.sourceType === 'metrics'
+            ? citation.metricRefs?.join(', ') || metricsLabel
+            : citation.title || label;
+        const Icon =
+          citation.sourceType === 'metrics'
+            ? Icons.analytics
+            : citation.sourceType === 'cso_profile'
+              ? Icons.profile
+              : citation.sourceType === 'report'
+                ? Icons.report
+                : citation.sourceType === 'review'
+                  ? Icons.review
+                  : Icons.survey;
+
+        const chipClass = cn(
+          'inline-flex max-w-[min(100%,15rem)] items-center gap-1.5 border px-2 py-1 text-left text-[11px] font-medium leading-none tracking-normal transition-colors',
+          citation.sourceType === 'metrics'
+            ? 'border-[#1a1a1a]/20 bg-[#1a1a1a]/8 text-[#1a1a1a]/85'
+            : 'border-[#1a1a1a]/15 bg-white/85 text-[#1a1a1a]/80 hover:border-[#1a1a1a]/30 hover:bg-white'
+        );
+
+        const inner = (
+          <>
+            <Icon className='size-3 shrink-0 opacity-70' aria-hidden />
+            <span className='min-w-0 truncate'>{label}</span>
+          </>
+        );
+
+        if (citation.href) {
+          return (
+            <Link
+              key={`${citation.chunkId ?? 'm'}-${index}`}
+              href={citation.href}
+              title={fullTitle}
+              className={chipClass}
+            >
+              {inner}
+            </Link>
+          );
+        }
+
+        return (
+          <span
+            key={`${citation.chunkId ?? 'm'}-${index}`}
+            title={fullTitle}
+            className={chipClass}
+          >
+            {inner}
+          </span>
+        );
+      })}
+      {overflow > 0 ? (
+        <span
+          className='inline-flex items-center border border-dashed border-[#1a1a1a]/20 bg-transparent px-2 py-1 text-[11px] font-medium text-[#1a1a1a]/60'
+          title={unique
+            .slice(MAX_VISIBLE_CITATIONS)
+            .map((c) => citationDisplayLabel(c, metricsLabel))
+            .join(', ')}
+        >
+          {moreLabel(overflow)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 const STAGE_KEYS: Record<
   string,
@@ -574,40 +680,13 @@ export function AssistantWorkspace() {
                   {msg.role === 'assistant' &&
                   msg.citations &&
                   msg.citations.length > 0 ? (
-                    <div className='flex flex-wrap gap-1 border-t border-border/80 pt-1.5'>
-                      {msg.citations.map((c, i) => {
-                        const label =
-                          c.sourceType === 'metrics'
-                            ? tCommon('metrics')
-                            : c.title || c.sourceType;
-                        if (c.href) {
-                          return (
-                            <Link
-                              key={`${c.chunkId ?? 'm'}-${i}`}
-                              href={c.href}
-                              className='inline-flex max-w-full truncate'
-                            >
-                              <Badge
-                                variant='meta'
-                                className='h-6 max-w-[11rem] truncate px-2 text-[10px] normal-case hover:bg-muted'
-                              >
-                                {label}
-                              </Badge>
-                            </Link>
-                          );
-                        }
-                        return (
-                          <Badge
-                            key={`${c.chunkId ?? 'm'}-${i}`}
-                            variant='meta'
-                            className='h-6 max-w-[11rem] truncate px-2 text-[10px] normal-case'
-                            title={c.metricRefs?.join(', ')}
-                          >
-                            {label}
-                          </Badge>
-                        );
-                      })}
-                    </div>
+                    <CitationChips
+                      citations={msg.citations}
+                      metricsLabel={tCommon('metrics')}
+                      moreLabel={(count) =>
+                        tAssistant('moreCitations', { count })
+                      }
+                    />
                   ) : null}
                 </div>
               </div>

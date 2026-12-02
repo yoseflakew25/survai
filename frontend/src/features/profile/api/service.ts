@@ -76,6 +76,23 @@ export async function extractOrganizationProfileFromDocument(
   return data as CsoProfileExtractResponse;
 }
 
+export async function extractOrganizationProfileFromText(
+  text: string
+): Promise<CsoProfileExtractResponse> {
+  const res = await apiFetch('/users/me/organization-profile/from-text', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      apiErrorMessage(data, serviceMsg('account', 'csoTextExtractFailed'))
+    );
+  }
+  return data as CsoProfileExtractResponse;
+}
+
 export async function deleteMyAccount(): Promise<void> {
   const res = await apiFetch('/users/me', { method: 'DELETE' });
   if (!res.ok) {

@@ -174,7 +174,9 @@ async def iter_builder_tools(
                         "id": str(chunk.id),
                         "title": chunk.title,
                         "source_type": chunk.source_type,
-                        "body": chunk.body[:800],
+                        "body": chunk.body[
+                            :2500 if chunk.source_type == "cso_profile" else 800
+                        ],
                         "score": round(score, 4),
                     }
                     for chunk, score in hits

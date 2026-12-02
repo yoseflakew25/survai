@@ -78,7 +78,7 @@ async def test_extract_profile_route_owner_only(
         return StructuredCallResult(
             value=fake,
             model="test:fake",
-            prompt_version="cso_profile_extract_v1",
+            prompt_version="cso_profile_extract_v2",
             request_id="test",
             latency_ms=1,
         )
@@ -110,6 +110,60 @@ async def test_extract_profile_route_owner_only(
     assert body["organization_name"] == "Kebet Association"
     assert body["organization_cso_profile"]["legal"]["legal_name"] == "Kebet Association"
     assert body["characters_extracted"] > 40
+
+
+@pytest.mark.asyncio
+async def test_extract_profile_from_pasted_text(
+    client: AsyncClient,
+    fixed_otp: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = await _register_and_verify(
+        client,
+        email=f"paste-{uuid4().hex[:8]}@example.com",
+        password="SecurePass1!",
+        code=fixed_otp,
+    )
+    headers = {"Authorization": f"Bearer {owner['access_token']}"}
+
+    profile = OrganizationCsoProfile(
+        legal=CsoLegalIdentity(legal_name="Paste Org"),
+        mission=CsoMission(mission="Community health"),
+    )
+    fake = CsoProfileExtractionOutput(
+        organization_name="Paste Org",
+        organization_description="Community health CSO",
+        profile=profile,
+    )
+
+    async def _fake_call_structured(**kwargs):
+        return StructuredCallResult(
+            value=fake,
+            model="test:fake",
+            prompt_version="cso_profile_extract_v2",
+            request_id="test",
+            latency_ms=1,
+        )
+
+    monkeypatch.setattr(
+        "app.services.cso_document.call_structured",
+        _fake_call_structured,
+    )
+
+    pasted = (
+        "Paste Org is a community health CSO working with women and youth "
+        "in Dire Dawa on primary care outreach and training."
+    )
+    res = await client.post(
+        "/api/v1/users/me/organization-profile/from-text",
+        headers=headers,
+        json={"text": pasted},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["organization_name"] == "Paste Org"
+    assert body["source_filename"] == "pasted-text"
+    assert body["characters_extracted"] >= 40
 
 
 @pytest.mark.asyncio

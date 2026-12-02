@@ -47,8 +47,10 @@ Provider = Literal["cfa", "gemini"]
 # Per-attempt ceiling so a hung model fails over instead of holding the request.
 _GENERATE_TIMEOUT_S = 45.0
 _REPORT_GENERATE_TIMEOUT_S = 120.0
+_CSO_EXTRACT_TIMEOUT_S = 90.0
 _REPORT_MAX_OUTPUT_TOKENS = 8192
 _CHAT_MAX_OUTPUT_TOKENS = 384
+_CSO_EXTRACT_MAX_OUTPUT_TOKENS = 4096
 _CHAT_GENERATE_TIMEOUT_S = 20.0
 
 _FEATURE_PROMPT_VERSIONS: dict[str, str] = {
@@ -71,6 +73,8 @@ _FEATURE_PROMPT_VERSIONS: dict[str, str] = {
 def _timeout_for(feature: str) -> float:
     if feature == "report":
         return _REPORT_GENERATE_TIMEOUT_S
+    if feature == "cso_profile_extract":
+        return _CSO_EXTRACT_TIMEOUT_S
     if feature in ("report_chat", "planner_interview"):
         return _CHAT_GENERATE_TIMEOUT_S
     return _GENERATE_TIMEOUT_S
@@ -79,14 +83,13 @@ def _timeout_for(feature: str) -> float:
 def _max_tokens_for(feature: str) -> int:
     if feature == "report":
         return _REPORT_MAX_OUTPUT_TOKENS
+    if feature == "cso_profile_extract":
+        # Nested ~40-field profile needs room for thorough KB fills.
+        return _CSO_EXTRACT_MAX_OUTPUT_TOKENS
     if feature == "planner_interview":
         # Keep interview turns short — Amharic models otherwise loop.
         return 512
-    if (
-        feature.startswith("assistant")
-        or feature.endswith("_agent_step")
-        or feature == "cso_profile_extract"
-    ):
+    if feature.startswith("assistant") or feature.endswith("_agent_step"):
         return 768
     if feature == "report_chat":
         return _CHAT_MAX_OUTPUT_TOKENS
@@ -332,6 +335,8 @@ def _gemini_gen_config(
     }
     if feature == "report":
         gen_config_kwargs["max_output_tokens"] = _REPORT_MAX_OUTPUT_TOKENS
+    elif feature == "cso_profile_extract":
+        gen_config_kwargs["max_output_tokens"] = _max_tokens_for(feature)
     elif feature in (
         "report_chat",
         "assistant_plan",

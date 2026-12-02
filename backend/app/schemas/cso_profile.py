@@ -144,13 +144,19 @@ def empty_cso_profile_dict() -> dict[str, Any]:
 
 
 class CsoProfileDocumentExtractResponse(BaseModel):
-    """Proposed profile from document upload — not persisted until user saves."""
+    """Proposed profile from document/text — not persisted until user saves."""
 
     organization_name: str | None = None
     organization_description: str | None = None
     organization_cso_profile: OrganizationCsoProfile
     source_filename: str
     characters_extracted: int
+
+
+class CsoProfileTextExtractRequest(BaseModel):
+    """Pasted organization description / profile text for AI field extraction."""
+
+    text: str = Field(min_length=40, max_length=48_000)
 
 
 class CsoProfileExtractionOutput(BaseModel):

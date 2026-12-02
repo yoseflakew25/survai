@@ -92,14 +92,26 @@ def _normalize_whitespace(text: str) -> str:
     return text.strip()
 
 
-async def extract_cso_profile_from_document(
+def prepare_pasted_text(raw: str) -> str:
+    """Normalize pasted profile text and enforce size bounds."""
+    text = _normalize_whitespace(raw or "")
+    if len(text) < 40:
+        raise BadRequestError(
+            "Paste at least a short paragraph about the organization (40+ characters)."
+        )
+    if len(text) > _MAX_TEXT_CHARS:
+        text = text[:_MAX_TEXT_CHARS]
+    return text
+
+
+async def extract_cso_profile_from_text(
     *,
     user: User,
-    filename: str,
-    data: bytes,
+    text: str,
     session: AsyncSession,
+    source_label: str = "pasted-text",
 ) -> dict:
-    """Return proposed org fields without persisting."""
+    """Return proposed org fields from plain text without persisting."""
     if user.organization_id is None:
         raise BadRequestError("No organization linked to this account.")
 
@@ -107,19 +119,21 @@ async def extract_cso_profile_from_document(
         session, organization_id=user.organization_id, key="ai_assistant"
     )
 
-    text = extract_document_text(filename=filename, data=data)
+    cleaned = prepare_pasted_text(text)
+    label = (source_label or "pasted-text").strip() or "pasted-text"
     result = await call_structured(
         feature="cso_profile_extract",
         system=cso_profile_extract_v1.SYSTEM,
         user=cso_profile_extract_v1.user_prompt(
-            document_text=text, filename=filename
+            document_text=cleaned, filename=label
         ),
         schema=CsoProfileExtractionOutput,
         user_id=user.id,
         session=session,
         input_meta={
-            "filename": filename,
-            "text_chars": len(text),
+            "filename": label,
+            "text_chars": len(cleaned),
+            "source": "paste" if label == "pasted-text" else "document",
         },
     )
     output = result.value
@@ -137,6 +151,23 @@ async def extract_cso_profile_from_document(
         "organization_name": org_name,
         "organization_description": org_desc,
         "organization_cso_profile": profile,
-        "source_filename": Path(filename or "document").name,
-        "characters_extracted": len(text),
+        "source_filename": Path(label).name,
+        "characters_extracted": len(cleaned),
     }
+
+
+async def extract_cso_profile_from_document(
+    *,
+    user: User,
+    filename: str,
+    data: bytes,
+    session: AsyncSession,
+) -> dict:
+    """Return proposed org fields from an uploaded document without persisting."""
+    text = extract_document_text(filename=filename, data=data)
+    return await extract_cso_profile_from_text(
+        user=user,
+        text=text,
+        session=session,
+        source_label=Path(filename or "document").name,
+    )

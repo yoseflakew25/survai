@@ -155,44 +155,91 @@ export const EMPTY_CSO_PROFILE: CsoProfileFormValues = {
   additional_context: ''
 };
 
-/** Map API snake_case payload → form defaults. */
+function asFormString(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  return '';
+}
+
+function normalizeSectionStrings(
+  section: Record<string, unknown> | null | undefined,
+  empty: Record<string, string>
+): Record<string, string> {
+  const out = { ...empty };
+  if (!section || typeof section !== 'object') return out;
+  for (const key of Object.keys(empty)) {
+    out[key] = asFormString(section[key]);
+  }
+  return out;
+}
+
+/** Map API snake_case payload → form defaults (coerces numbers like year_founded). */
 export function csoProfileFromApi(
   raw: Record<string, unknown> | null | undefined
 ): CsoProfileFormValues {
   if (!raw || typeof raw !== 'object') {
-    return { ...EMPTY_CSO_PROFILE };
+    return structuredClone(EMPTY_CSO_PROFILE);
   }
-  const parsed = csoProfileSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ...EMPTY_CSO_PROFILE, ...raw } as CsoProfileFormValues;
-  }
-  const data = parsed.data;
-  return {
-    ...EMPTY_CSO_PROFILE,
-    ...data,
-    legal: { ...EMPTY_CSO_PROFILE.legal, ...data.legal },
-    mission: { ...EMPTY_CSO_PROFILE.mission, ...data.mission },
-    geography: { ...EMPTY_CSO_PROFILE.geography, ...data.geography },
-    programs: { ...EMPTY_CSO_PROFILE.programs, ...data.programs },
-    stakeholders: { ...EMPTY_CSO_PROFILE.stakeholders, ...data.stakeholders },
-    me_capacity: { ...EMPTY_CSO_PROFILE.me_capacity, ...data.me_capacity },
-    languages: { ...EMPTY_CSO_PROFILE.languages, ...data.languages },
-    governance: { ...EMPTY_CSO_PROFILE.governance, ...data.governance },
-    ethics: { ...EMPTY_CSO_PROFILE.ethics, ...data.ethics }
+  const normalized = {
+    legal: normalizeSectionStrings(
+      raw.legal as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.legal
+    ),
+    mission: normalizeSectionStrings(
+      raw.mission as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.mission
+    ),
+    geography: normalizeSectionStrings(
+      raw.geography as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.geography
+    ),
+    programs: normalizeSectionStrings(
+      raw.programs as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.programs
+    ),
+    stakeholders: normalizeSectionStrings(
+      raw.stakeholders as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.stakeholders
+    ),
+    me_capacity: normalizeSectionStrings(
+      raw.me_capacity as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.me_capacity
+    ),
+    languages: normalizeSectionStrings(
+      raw.languages as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.languages
+    ),
+    governance: normalizeSectionStrings(
+      raw.governance as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.governance
+    ),
+    ethics: normalizeSectionStrings(
+      raw.ethics as Record<string, unknown> | undefined,
+      EMPTY_CSO_PROFILE.ethics
+    ),
+    additional_context: asFormString(raw.additional_context)
   };
+  const parsed = csoProfileSchema.safeParse(normalized);
+  if (!parsed.success) {
+    return { ...structuredClone(EMPTY_CSO_PROFILE), ...normalized };
+  }
+  return parsed.data;
 }
 
 type MergeMode = 'empty' | 'all';
 
 function mergeOptionalString(
   current: string | undefined,
-  incoming: string | undefined,
+  incoming: unknown,
   mode: MergeMode
 ): string {
-  const next = (incoming ?? '').trim();
-  if (!next) return current ?? '';
+  const next = asFormString(incoming).trim();
+  if (!next) return asFormString(current);
   if (mode === 'all') return next;
-  const existing = (current ?? '').trim();
+  const existing = asFormString(current).trim();
   return existing || next;
 }
 
@@ -210,6 +257,24 @@ function mergeSection<T extends Record<string, string | undefined>>(
     ) as T[keyof T];
   }
   return out;
+}
+
+/** Count non-empty scalar fields across the CSO form (for review UI). */
+export function countFilledCsoFields(cso: CsoProfileFormValues): number {
+  let n = 0;
+  const visit = (value: unknown) => {
+    if (typeof value === 'string') {
+      if (value.trim()) n += 1;
+      return;
+    }
+    if (value && typeof value === 'object') {
+      for (const child of Object.values(value as Record<string, unknown>)) {
+        visit(child);
+      }
+    }
+  };
+  visit(cso);
+  return n;
 }
 
 export function mergeProfileText(
