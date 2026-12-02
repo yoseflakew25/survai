@@ -9,10 +9,16 @@
 **/.ruff_cache/
 **/.mypy_cache/
 
-# Env / secrets
-**/.env.production
+# Env / secrets — keep examples tracked
+**/.env
+**/.env.*
 !**/.env.example
 !**/.env.production.example
+!**/.env*.example
+
+# Local tooling / private scratch (not part of the public project)
+.freebuff/
+.impeccable/
 
 # Node (accidental root installs)
 /node_modules/

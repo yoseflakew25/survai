@@ -35,14 +35,12 @@
 | Field | Value |
 | --- | --- |
 | **Product** | Survai |
-| **Partners** | Code for Africa (CfA), Dire Integrated Community Development Organization (DICDO) |
-| **Product Lead / Fellow** | Yosef Lakew |
-| **CSO Partner Lead** | Mr. Demissie Afework (Executive Director & General Manager, DICDO) |
-| **PRD status** | Under review |
-| **Engineering status** | Plan→Reports + Org Assistant live — see `status.md` (6 Nov 2026) |
+| **License** | MIT — see [`LICENSE`](./LICENSE) and [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) |
+| **Pilot partners** | Code for Africa (CfA); Dire Integrated Community Development Organization (DICDO) |
+| **Engineering status** | Plan→Reports + Org Assistant live — see `status.md` |
 | **Repo** | Full-stack monorepo (`frontend/` + `backend/`) |
 
-This README is the **canonical product + engineering brief**: product requirements, trust model, and how to run the codebase. Living implementation detail: `status.md` / `plan.md` §23.
+This README is the **canonical product + engineering brief**: product requirements, trust model, and how to run the codebase. Living implementation notes: `status.md` / `plan.md` (internal planning history; not required to self-host).
 
 ---
 
@@ -648,7 +646,7 @@ See `backend/README.md` for Traefik, Mailpit, and production notes.
 ```bash
 cd frontend
 bun install
-cp env.example.txt .env.local
+cp .env.example .env.local
 # set NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
 bun run dev
 ```
@@ -657,11 +655,14 @@ App: http://localhost:3000
 
 ### Environment variables (summary)
 
+Full templates: `backend/.env.example`, `backend/.env.production.example`, `frontend/.env.example`.
+
 **Frontend (`.env.local`)**
 
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | FastAPI base (default `http://localhost:8000/api/v1`) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Optional Google sign-in (match backend) |
 | `BUILD_STANDALONE` | `true` for Docker / standalone Next output |
 | Sentry vars | Optional error tracking |
 
@@ -672,7 +673,8 @@ App: http://localhost:3000
 | `DATABASE_URL` | Async Postgres URL |
 | `CORS_ORIGINS` / `FRONTEND_URL` | Frontend origin (e.g. `http://localhost:3000`) |
 | `JWT_SECRET_KEY` | Access token signing |
-| `GEMINI_API_KEY` / model overrides | LLM calls (`backend/.env.example`) |
+| `CFA_SANDBOX_API_KEY` | Primary LLM gateway (optional; AI features need a key) |
+| `GEMINI_API_KEY` | Backup LLM provider (optional) |
 | `EMBEDDING_MODEL` / `EMBEDDING_CACHE_DIR` | Local HF FastEmbed (Docker bakes cache) |
 | `REDIS_URL` | Optional ARQ report jobs |
 | Cookie / SMTP / Resend / Google OAuth | Per `backend/.env.example` |

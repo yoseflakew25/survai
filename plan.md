@@ -1064,7 +1064,7 @@ REFRESH_TOKEN_EXPIRE_DAYS=14
 COOKIE_SECURE=false
 COOKIE_SAMESITE=lax
 
-FIRST_SUPERUSER_EMAIL=yoseflakewdev@gmail.com   # platform system_admin
+FIRST_SUPERUSER_EMAIL=admin@example.com   # platform system_admin
 FIRST_SUPERUSER_PASSWORD=                       # synced on API startup
 FIRST_SUPERUSER_FULL_NAME=SurvAI System Admin
 FIRST_SUPERUSER_ORGANIZATION_NAME=SurvAI

@@ -30,6 +30,7 @@ _INSECURE_BOOTSTRAP_PASSWORDS = frozenset(
     s.lower()
     for s in (
         "12121212",
+        "change-me-local-only",
         "replace-with-strong-password",
         "password",
         "password123",
@@ -145,8 +146,8 @@ class Settings(BaseSettings):
 
     # First system admin (created on startup if missing; password never re-synced)
     # Use a real TLD — EmailStr rejects reserved names like .local
-    first_superuser_email: str = "yoseflakewdev@gmail.com"
-    first_superuser_password: str = "12121212"
+    first_superuser_email: str = "admin@example.com"
+    first_superuser_password: str = "change-me-local-only"
     first_superuser_full_name: str = "SurvAI System Admin"
     first_superuser_organization_name: str = "SurvAI"
 

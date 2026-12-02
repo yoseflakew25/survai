@@ -39,14 +39,19 @@ def test_production_rejects_short_jwt_secret(monkeypatch: pytest.MonkeyPatch) ->
         Settings(_env_file=None)
 
 
+@pytest.mark.parametrize(
+    "password",
+    ("12121212", "change-me-local-only", "replace-with-strong-password"),
+)
 def test_production_rejects_default_bootstrap_password(
     monkeypatch: pytest.MonkeyPatch,
+    password: str,
 ) -> None:
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv(
         "JWT_SECRET_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef"
     )
-    monkeypatch.setenv("FIRST_SUPERUSER_PASSWORD", "12121212")
+    monkeypatch.setenv("FIRST_SUPERUSER_PASSWORD", password)
     with pytest.raises(ValidationError, match="FIRST_SUPERUSER_PASSWORD"):
         Settings(_env_file=None)
 
