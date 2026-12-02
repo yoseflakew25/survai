@@ -94,6 +94,10 @@ Prefer extending existing patterns over new frameworks.
 Short imperative summary is enough, e.g. `fix assistant step schema coercion`.
 Match the existing history style when practical.
 
+## Code of Conduct
+
+Participation is governed by [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md).
+
 ## Security
 
 Vulnerability reports: see [`SECURITY.md`](./SECURITY.md). Never open a public

@@ -22,11 +22,16 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="OPEN_SOURCE.md">OSS scope</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </p>
 
 <p align="center">
   <img src="frontend/public/landing-v2/media/hero-demo.png" alt="Survai product preview" width="920" />
+</p>
+
+<p align="center">
+  <img src="frontend/public/landing-v2/media/hero-demo.gif" alt="Survai product demo" width="720" />
 </p>
 
 ---
@@ -252,8 +257,9 @@ Production refuses weak JWT / bootstrap passwords and localhost public URLs. See
 | --- | --- |
 | [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md) | Full product brief (requirements, personas, trust model) |
 | [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) | MIT rationale, out-of-scope cut, governance |
+| [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Community standards (Contributor Covenant) |
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | Dashboard starter + model license notes |
-| [`status.md`](./status.md) / [`plan.md`](./plan.md) | Living engineering notes |
+| [`status.md`](./status.md) / [`plan.md`](./plan.md) | Public engineering notes (kept on purpose; not required to self-host) |
 | [`PRODUCT.md`](./PRODUCT.md) / [`DESIGN.md`](./DESIGN.md) | Short product / design pointers |
 
 ---

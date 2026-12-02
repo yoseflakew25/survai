@@ -16,6 +16,16 @@ contributor workflow in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 Third-party and model notices: [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
 
+## Engineering notes (`plan.md` / `status.md`)
+
+**Decision: keep them public.**
+
+They are living engineering / delivery notes, not product secrets and not
+required to self-host. They stay in the repo root so contributors can see
+what’s shipped vs soft. Treat them as historical context; prefer
+[`README.md`](./README.md) and [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md)
+for product truth.
+
 ## What the OSS cut includes
 
 - Full application source: `frontend/` (Next.js) + `backend/` (FastAPI)
@@ -23,6 +33,7 @@ Third-party and model notices: [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.
 - Org assistant, planner/builder/reviewer/report AI **orchestration code**
 - Deterministic analytics (metrics are computed in Python/SQL, not by the LLM)
 - MIT-licensed UI adaptations and local embedding **integration** (weights downloaded at runtime)
+- Public engineering notes: `plan.md`, `status.md`
 
 ## Out of scope (not shipped in this repo)
 
