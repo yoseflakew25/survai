@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import AsyncIterator
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Response, status
+from fastapi.responses import StreamingResponse
 
 from app.api.deps import (
     AnalyticsServiceDep,
@@ -15,6 +18,7 @@ from app.api.deps import (
     ReviewerServiceDep,
     SurveyServiceDep,
 )
+from app.core.exceptions import AppError
 from app.schemas.analytics import (
     AnalyticsQueryRequest,
     AnalyticsQueryResponse,
@@ -136,6 +140,47 @@ async def generate_survey(
 ) -> SurveyGenerateResponse:
     """Hard-replace sections/questions from the linked plan (BLD-01)."""
     return await surveys.generate(user=current_user, survey_id=survey_id)
+
+
+@router.post("/{survey_id}/generate/stream")
+async def generate_survey_stream(
+    survey_id: UUID,
+    current_user: CurrentUser,
+    surveys: SurveyServiceDep,
+) -> StreamingResponse:
+    """SSE status for builder agent + apply; final `done` is SurveyGenerateResponse."""
+
+    async def event_gen() -> AsyncIterator[str]:
+        try:
+            async for event, payload in surveys.iter_generate(
+                user=current_user, survey_id=survey_id
+            ):
+                if event == "done":
+                    assert isinstance(payload, SurveyGenerateResponse)
+                    data = payload.model_dump(mode="json")
+                else:
+                    data = payload
+                yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
+        except AppError as exc:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': exc.detail, 'status_code': exc.status_code})}\n\n"
+            )
+        except Exception:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': 'Survey generate stream failed'})}\n\n"
+            )
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post("/{survey_id}/publish", response_model=PublishResponse)

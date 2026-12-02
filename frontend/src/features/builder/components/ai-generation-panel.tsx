@@ -13,7 +13,7 @@ import {
 import { Icons } from '@/components/icons';
 import { toast } from '@/lib/toast';
 import type { Survey } from '../api/types';
-import { generateSurveyDraft } from '../api/service';
+import { generateSurveyDraftStream } from '../api/service';
 import { SurveyGenerationProgress } from './survey-generation-progress';
 import { useTranslations } from 'next-intl';
 
@@ -38,6 +38,8 @@ export function AIGenerationPanel({
   const tCommon = useTranslations('common');
   const [isGenerating, setIsGenerating] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [liveStage, setLiveStage] = useState<string | null>(null);
+  const [liveTool, setLiveTool] = useState<string | null>(null);
 
   const handleGenerate = useCallback(async () => {
     if (locked) {
@@ -55,14 +57,34 @@ export function AIGenerationPanel({
 
     setConfirmOpen(false);
     setIsGenerating(true);
+    setLiveStage('planning');
+    setLiveTool(null);
     try {
-      const survey = await generateSurveyDraft(surveyId);
+      const { survey, toolTrace } = await generateSurveyDraftStream(
+        surveyId,
+        {
+          onStatus: ({ stage, tool }) => {
+            setLiveStage(stage);
+            setLiveTool(tool ?? null);
+          }
+        }
+      );
       // Same survey id; sections/questions hard-replaced — no merge with prior draft.
       onApplied(survey);
+      const toolsUsed = toolTrace
+        .filter((entry) => entry.ok && entry.tool)
+        .map((entry) => entry.tool)
+        .filter(Boolean);
       toast.success(t('surveyRegenerated'), {
-        description: t('surveyRegeneratedDesc', {
-          count: survey.sections.length
-        })
+        description:
+          toolsUsed.length > 0
+            ? t('surveyRegeneratedWithTools', {
+                count: survey.sections.length,
+                tools: toolsUsed.join(', ')
+              })
+            : t('surveyRegeneratedDesc', {
+                count: survey.sections.length
+              })
       });
     } catch (err) {
       toast.error(t('generationFailed'), {
@@ -73,6 +95,8 @@ export function AIGenerationPanel({
       });
     } finally {
       setIsGenerating(false);
+      setLiveStage(null);
+      setLiveTool(null);
     }
   }, [surveyId, planId, onApplied, locked, t, tCommon]);
 
@@ -158,6 +182,8 @@ export function AIGenerationPanel({
           <SurveyGenerationProgress
             active={isGenerating}
             goalPreview={goalPreview}
+            liveStage={liveStage}
+            liveTool={liveTool}
           />
         </DialogContent>
       </Dialog>

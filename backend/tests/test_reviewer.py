@@ -97,16 +97,16 @@ async def test_review_run_latest_and_finding_status(
     )
 
     async def _fake_draft(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=draft,
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=10,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft,
     )
 
@@ -209,16 +209,16 @@ async def test_review_run_latest_and_finding_status(
 
     # Regenerating the survey must clear prior advisory reviews.
     async def _fake_draft_again(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=draft,
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=10,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft_again,
     )
     regen = await client.post(

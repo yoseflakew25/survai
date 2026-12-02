@@ -41,12 +41,21 @@ import type {
 
 const STARTER_KEYS = ['starter1', 'starter2', 'starter3'] as const;
 
-const STAGE_KEYS: Record<string, 'stageSaving' | 'stageRetrieving' | 'stagePlanning' | 'stageTools' | 'stageAnswering'> = {
+const STAGE_KEYS: Record<
+  string,
+  'stageSaving' | 'stageRetrieving' | 'stagePlanning' | 'stageTools' | 'stageAnswering'
+> = {
   saving: 'stageSaving',
   retrieving: 'stageRetrieving',
   planning: 'stagePlanning',
   tools: 'stageTools',
   answering: 'stageAnswering'
+};
+
+const TOOL_LABELS: Record<string, string> = {
+  get_survey_analytics_summary: 'analytics',
+  list_saved_views: 'saved views',
+  get_report: 'report'
 };
 
 function formatRelative(
@@ -101,7 +110,12 @@ export function AssistantWorkspace() {
   const locale = useLocale();
   const queryClient = useQueryClient();
 
-  const stageLabel = (stage: string | null) => {
+  const stageLabel = (stage: string | null, tool?: string | null) => {
+    if (stage === 'tools' && tool) {
+      return tAssistant('stageToolsNamed', {
+        tool: TOOL_LABELS[tool] ?? tool
+      });
+    }
     const key = stage ? STAGE_KEYS[stage] : undefined;
     return key ? tAssistant(key) : tAssistant('working');
   };
@@ -109,6 +123,7 @@ export function AssistantWorkspace() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [streamStage, setStreamStage] = useState<string | null>(null);
+  const [streamTool, setStreamTool] = useState<string | null>(null);
   const [streamDraft, setStreamDraft] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -245,7 +260,10 @@ export function AssistantWorkspace() {
         setInput('');
 
         const result = await sendMessageStream(threadId, content, {
-          onStatus: (stage) => setStreamStage(stage),
+          onStatus: ({ stage, tool }) => {
+            setStreamStage(stage);
+            setStreamTool(tool ?? null);
+          },
           onDelta: (text) => setStreamDraft((curr) => curr + text)
         });
         queryClient.setQueryData(
@@ -265,6 +283,7 @@ export function AssistantWorkspace() {
       } finally {
         setSending(false);
         setStreamStage(null);
+        setStreamTool(null);
         setStreamDraft('');
       }
     },
@@ -598,7 +617,9 @@ export function AssistantWorkspace() {
               <div
                 className='flex gap-2.5 animate-in fade-in duration-200'
                 aria-label={
-                  streamDraft ? tAssistant('isAnswering') : stageLabel(streamStage)
+                  streamDraft
+                    ? tAssistant('isAnswering')
+                    : stageLabel(streamStage, streamTool)
                 }
               >
                 <span
@@ -624,7 +645,7 @@ export function AssistantWorkspace() {
                           />
                         ))}
                       </span>
-                      <span>{stageLabel(streamStage)}</span>
+                      <span>{stageLabel(streamStage, streamTool)}</span>
                     </div>
                   )}
                 </div>

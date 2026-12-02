@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import AsyncIterator
 from uuid import UUID
 
 from fastapi import APIRouter, Response, status
+from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, ReportServiceDep
+from app.core.exceptions import AppError
 from app.jobs.queue import enqueue_job, jobs_enabled
 from app.schemas.jobs import JobAccepted
 from app.schemas.report import (
@@ -80,6 +84,48 @@ async def create_report(
     )
 
 
+@router.post("/surveys/{survey_id}/reports/stream")
+async def create_report_stream(
+    survey_id: UUID,
+    body: ReportCreateRequest,
+    current_user: CurrentUser,
+    reports: ReportServiceDep,
+) -> StreamingResponse:
+    """SSE status for report agent + apply; final `done` is ReportPublic."""
+
+    async def event_gen() -> AsyncIterator[str]:
+        try:
+            async for event, payload in reports.iter_create_report(
+                user=current_user, survey_id=survey_id, body=body
+            ):
+                if event == "done":
+                    assert isinstance(payload, ReportPublic)
+                    data = payload.model_dump(mode="json")
+                else:
+                    data = payload
+                yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
+        except AppError as exc:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': exc.detail, 'status_code': exc.status_code})}\n\n"
+            )
+        except Exception:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': 'Report generate stream failed'})}\n\n"
+            )
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @router.patch("/reports/{report_id}", response_model=ReportPublic)
 async def update_report(
     report_id: UUID,
@@ -126,6 +172,48 @@ async def post_report_chat(
     reports: ReportServiceDep,
 ) -> ReportChatResponse:
     return await reports.chat(user=current_user, report_id=report_id, body=body)
+
+
+@router.post("/reports/{report_id}/chat/stream")
+async def post_report_chat_stream(
+    report_id: UUID,
+    body: ReportChatRequest,
+    current_user: CurrentUser,
+    reports: ReportServiceDep,
+) -> StreamingResponse:
+    """SSE status for report chat agent; final `done` is ReportChatResponse."""
+
+    async def event_gen() -> AsyncIterator[str]:
+        try:
+            async for event, payload in reports.iter_chat(
+                user=current_user, report_id=report_id, body=body
+            ):
+                if event == "done":
+                    assert isinstance(payload, ReportChatResponse)
+                    data = payload.model_dump(mode="json")
+                else:
+                    data = payload
+                yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
+        except AppError as exc:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': exc.detail, 'status_code': exc.status_code})}\n\n"
+            )
+        except Exception:
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'detail': 'Report chat stream failed'})}\n\n"
+            )
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post(

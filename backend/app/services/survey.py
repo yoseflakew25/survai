@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import AsyncIterator
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.client import StructuredCallResult
 from app.ai.schemas import (
     DraftQuestion,
     DraftSection,
     SectionDraftOutput,
     SurveyDraftOutput,
 )
-from app.ai.services.builder import generate_survey_draft, regenerate_section
+from app.ai.services.builder import iter_generate_survey_draft, regenerate_section
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.core.rbac import require_org_editor
 from app.models.survey import Question, QuestionSource, QuestionType, Section, Survey, SurveyStatus
@@ -513,6 +515,21 @@ class SurveyService:
         self, *, user: User, survey_id: UUID
     ) -> SurveyGenerateResponse:
         """Hard-replace all sections/questions from the linked approved plan (BLD-01)."""
+        result: SurveyGenerateResponse | None = None
+        async for event, payload in self.iter_generate(
+            user=user, survey_id=survey_id
+        ):
+            if event == "done":
+                assert isinstance(payload, SurveyGenerateResponse)
+                result = payload
+        if result is None:
+            raise BadRequestError("Survey generate could not complete")
+        return result
+
+    async def iter_generate(
+        self, *, user: User, survey_id: UUID
+    ) -> AsyncIterator[tuple[str, Any]]:
+        """SSE-friendly generate: status stages then done(SurveyGenerateResponse)."""
         require_org_editor(user)
         survey = await self._get_owned(user, survey_id)
         _assert_questions_editable(survey)
@@ -529,36 +546,45 @@ class SurveyService:
         self._assert_plan_ready(plan)
 
         plan_payload = _plan_to_prompt_dict(plan)
-        # Prefer the survey's content language when regenerating questions.
         survey_lang = getattr(survey, "content_language", None)
         if survey_lang in {"en", "am"}:
             plan_payload["content_language"] = survey_lang
 
-        call = await generate_survey_draft(
+        yield ("status", {"stage": "planning"})
+        call: StructuredCallResult | None = None
+        async for event, payload in iter_generate_survey_draft(
             plan=plan_payload,
             user_id=user.id,
             session=self.session,
-        )
+            organization_id=user.organization_id,
+        ):
+            if event == "result":
+                assert isinstance(payload, StructuredCallResult)
+                call = payload
+            else:
+                yield (event, payload)
+
+        if call is None:
+            raise BadRequestError("Survey generate produced no draft")
         output = call.value
         assert isinstance(output, SurveyDraftOutput)
         _validate_draft_tree(output.sections)
 
+        yield ("status", {"stage": "applying"})
         meta = {
             "model": call.model,
             "prompt_version": call.prompt_version,
             "request_id": call.request_id,
             "latency_ms": call.latency_ms,
+            "tool_trace": call.tool_trace or [],
         }
 
-        survey_id = survey.id
-        # Hard replace — prior review findings reference deleted questions.
-        await self.review_reports.delete_for_survey(survey_id=survey_id)
-        await self.surveys.delete_all_sections(survey_id=survey_id)
+        owned_survey_id = survey.id
+        await self.review_reports.delete_for_survey(survey_id=owned_survey_id)
+        await self.surveys.delete_all_sections(survey_id=owned_survey_id)
 
-        # AI content starts at index 1 — identity section is forced at 0 after.
         for s_idx, draft_section in enumerate(output.sections):
             title = draft_section.title.strip()
-            # Skip AI-invented contact/identity sections; we inject our own.
             if title.lower() in {
                 "respondent details",
                 "contact details",
@@ -566,7 +592,7 @@ class SurveyService:
             }:
                 continue
             section = Section(
-                survey_id=survey_id,
+                survey_id=owned_survey_id,
                 title=title,
                 description=None,
                 order_index=s_idx + 1,
@@ -579,7 +605,7 @@ class SurveyService:
                     continue
                 self.session.add(
                     _build_question(
-                        survey_id=survey_id,
+                        survey_id=owned_survey_id,
                         section_id=section.id,
                         draft=draft_q,
                         order_index=q_idx,
@@ -587,18 +613,26 @@ class SurveyService:
                     )
                 )
 
-        await ensure_required_identity_fields(self.session, survey_id=survey_id)
+        await ensure_required_identity_fields(
+            self.session, survey_id=owned_survey_id
+        )
 
         await self.session.execute(
             Survey.__table__.update()
-            .where(Survey.id == survey_id)
+            .where(Survey.id == owned_survey_id)
             .values(status=SurveyStatus.draft.value)
         )
         await self.session.commit()
-        # Expire only the survey row — expire_all() would detach CurrentUser attrs.
         self.session.expire(survey)
-        public = await self.get_survey(user=user, survey_id=survey_id)
-        return SurveyGenerateResponse(survey=public, notes=output.notes)
+        public = await self.get_survey(user=user, survey_id=owned_survey_id)
+        yield (
+            "done",
+            SurveyGenerateResponse(
+                survey=public,
+                notes=output.notes,
+                tool_trace=call.tool_trace or [],
+            ),
+        )
 
     async def regenerate_section_ai(
         self, *, user: User, survey_id: UUID, section_id: UUID
@@ -642,6 +676,7 @@ class SurveyService:
             other_section_titles=other_titles,
             user_id=user.id,
             session=self.session,
+            organization_id=user.organization_id,
         )
         output = call.value
         assert isinstance(output, SectionDraftOutput)
@@ -654,6 +689,7 @@ class SurveyService:
             "prompt_version": call.prompt_version,
             "request_id": call.request_id,
             "latency_ms": call.latency_ms,
+            "tool_trace": call.tool_trace or [],
         }
 
         survey_id = survey.id
@@ -677,7 +713,11 @@ class SurveyService:
         self.session.expire(survey)
         self.session.expire(section)
         public = await self.get_survey(user=user, survey_id=survey_id)
-        return SurveyGenerateResponse(survey=public, notes=output.notes)
+        return SurveyGenerateResponse(
+            survey=public,
+            notes=output.notes,
+            tool_trace=call.tool_trace or [],
+        )
 
     # ---- Manual section CRUD (BLD-05–08) ----
 

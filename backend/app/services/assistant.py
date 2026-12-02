@@ -1,8 +1,7 @@
-"""Org assistant — threads + RAG retrieve + structured tool fetches."""
+"""Org assistant — threads + RAG retrieve + light structured tool-loop agent."""
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from collections.abc import AsyncIterator
@@ -12,11 +11,17 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.client import call_structured
+from app.ai.client import call_structured, iter_stream_structured
+from app.ai.harness import (
+    AgentLoopResult,
+    AgentStepDecision,
+    AgentToolRequest,
+    iter_tool_loop,
+)
 from app.ai.prompts import assistant_v1
 from app.ai.prompts.assistant_v1 import (
+    AssistantAgentStepOutput,
     AssistantAnswerOutput,
-    AssistantPlanOutput,
 )
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.core.i18n import content_language_instruction, normalize_locale
@@ -50,7 +55,28 @@ from app.services.knowledge_index import KnowledgeIndexService
 logger = logging.getLogger(__name__)
 
 _TITLE_MAX = 80
-_DELTA_CHUNK = 28
+_MAX_TOOL_STEPS = 3
+_TOOL_ANALYTICS = "get_survey_analytics_summary"
+_TOOL_SAVED_VIEWS = "list_saved_views"
+_TOOL_REPORT = "get_report"
+
+
+def _assistant_step_decision(step: AssistantAgentStepOutput) -> AgentStepDecision:
+    if step.action == "answer":
+        return AgentStepDecision(finish=True)
+    if step.tool is None:
+        return AgentStepDecision(finish=False, tool=None)
+    return AgentStepDecision(
+        finish=False,
+        tool=AgentToolRequest(
+            tool=step.tool,
+            args={
+                "survey_id": step.survey_id,
+                "report_id": step.report_id,
+            },
+            rationale=step.rationale,
+        ),
+    )
 
 
 def _require_org(user: User) -> UUID:
@@ -270,81 +296,175 @@ class AssistantService:
         ui_locale = normalize_locale(getattr(user, "ui_locale", None))
         reply_lang = content_language_instruction(ui_locale)
 
-        yield ("status", {"stage": "planning"})
-        plan_call = await call_structured(
-            feature="assistant_plan",
-            system=(
-                f"{assistant_v1.SYSTEM_PLAN.strip()}\n\n"
-                f"User UI locale guidance (for rationale phrasing):\n{reply_lang}"
-            ),
-            user=assistant_v1.build_plan_user_prompt(
-                question=question,
-                chunks=chunk_payload,
-                surveys=catalog,
-                history=history,
-                organization_profile=organization_profile,
-            ),
-            schema=AssistantPlanOutput,
-            user_id=user.id,
-            session=self.session,
-            input_meta={
-                "thread_id": str(thread.id),
-                "org_id": str(org_id),
-                "ui_locale": ui_locale,
-            },
-        )
-        plan = plan_call.value
-        assert isinstance(plan, AssistantPlanOutput)
+        allowed_survey_ids = {
+            s["id"] for s in catalog if isinstance(s.get("id"), str)
+        }
+        allowed_report_ids: set[str] = set()
+        for chunk in chunk_payload:
+            sid = chunk.get("survey_id")
+            if isinstance(sid, str) and sid:
+                allowed_survey_ids.add(sid)
+            if chunk.get("source_type") == "report":
+                rid = chunk.get("source_id")
+                if isinstance(rid, str) and rid:
+                    allowed_report_ids.add(rid)
 
-        yield ("status", {"stage": "tools"})
-        tool_payload, tool_trace = await self._run_tools(
-            user=user,
-            org_id=org_id,
-            plan=plan,
-            survey_catalog=catalog,
-            retrieved_survey_ids=[
-                c["survey_id"]
-                for c in chunk_payload
-                if c.get("survey_id")
-            ],
-        )
+        observations: dict[str, Any] = {
+            "list_surveys": catalog,
+            "analytics_summaries": [],
+            "saved_views": [],
+            "reports": [],
+        }
+        tool_trace: list[dict[str, Any]] = [
+            {"tool": "list_surveys", "ok": True, "count": len(catalog)}
+        ]
+        called: set[tuple[str, str]] = set()
+
+        async def decide_step(
+            step_n: int,
+            remaining: int,
+            obs: dict[str, Any],
+            trace: list[dict[str, Any]],
+        ) -> AgentStepDecision:
+            try:
+                step_call = await call_structured(
+                    feature="assistant_agent_step",
+                    system=(
+                        f"{assistant_v1.SYSTEM_AGENT_STEP.strip()}\n\n"
+                        f"User UI locale guidance (for rationale phrasing):\n{reply_lang}"
+                    ),
+                    user=assistant_v1.build_agent_step_user_prompt(
+                        question=question,
+                        chunks=chunk_payload,
+                        surveys=catalog,
+                        history=history,
+                        observations=obs,
+                        tool_trace=trace,
+                        allowed_ids={
+                            "survey_ids": sorted(allowed_survey_ids),
+                            "report_ids": sorted(allowed_report_ids),
+                        },
+                        remaining_tool_steps=remaining,
+                        organization_profile=organization_profile,
+                    ),
+                    schema=AssistantAgentStepOutput,
+                    user_id=user.id,
+                    session=self.session,
+                    input_meta={
+                        "thread_id": str(thread.id),
+                        "org_id": str(org_id),
+                        "ui_locale": ui_locale,
+                        "step": step_n,
+                    },
+                )
+            except BadRequestError:
+                logger.warning(
+                    "assistant agent step failed; answering without more tools "
+                    "thread_id=%s step=%s",
+                    thread.id,
+                    step_n,
+                )
+                return AgentStepDecision(finish=True)
+            step = step_call.value
+            assert isinstance(step, AssistantAgentStepOutput)
+            return _assistant_step_decision(step)
+
+        async def dispatch_tool(
+            req: AgentToolRequest,
+            step_n: int,
+            obs: dict[str, Any],
+            trace: list[dict[str, Any]],
+        ) -> None:
+            await self._dispatch_tool(
+                user=user,
+                org_id=org_id,
+                tool=req.tool,
+                survey_id=req.args.get("survey_id"),
+                report_id=req.args.get("report_id"),
+                allowed_survey_ids=allowed_survey_ids,
+                allowed_report_ids=allowed_report_ids,
+                observations=obs,
+                tool_trace=trace,
+                called=called,
+                step_n=step_n,
+            )
+
+        loop_result: AgentLoopResult | None = None
+        async for event, payload in iter_tool_loop(
+            max_steps=_MAX_TOOL_STEPS,
+            observations=observations,
+            tool_trace=tool_trace,
+            decide_step=decide_step,
+            dispatch_tool=dispatch_tool,
+        ):
+            if event == "done":
+                assert isinstance(payload, AgentLoopResult)
+                loop_result = payload
+            else:
+                yield (event, payload)
+        assert loop_result is not None
+        observations = loop_result.observations
+        tool_trace = loop_result.tool_trace
 
         yield ("status", {"stage": "answering"})
-        answer_call = await call_structured(
-            feature="assistant_answer",
-            system=(
-                f"{assistant_v1.SYSTEM_ANSWER.strip()}\n\n"
-                f"Reply language (UI locale):\n{reply_lang}\n"
-                "Keep grounded numbers and metric keys locale-invariant. "
-                "When quoting survey question text, keep the original content language."
-            ),
-            user=assistant_v1.build_answer_user_prompt(
-                question=question,
-                chunks=chunk_payload,
-                tool_payload=tool_payload,
-                history=history,
-                organization_profile=organization_profile,
-            ),
-            schema=AssistantAnswerOutput,
-            user_id=user.id,
-            session=self.session,
-            input_meta={
-                "thread_id": str(thread.id),
-                "org_id": str(org_id),
-                "ui_locale": ui_locale,
-            },
+        answer_system = (
+            f"{assistant_v1.SYSTEM_ANSWER.strip()}\n\n"
+            f"Reply language (UI locale):\n{reply_lang}\n"
+            "Keep grounded numbers and metric keys locale-invariant. "
+            "When quoting survey question text, keep the original content language."
         )
-        answer = answer_call.value
-        assert isinstance(answer, AssistantAnswerOutput)
+        answer_user = assistant_v1.build_answer_user_prompt(
+            question=question,
+            chunks=chunk_payload,
+            tool_payload=observations,
+            history=history,
+            organization_profile=organization_profile,
+        )
+        answer_meta = {
+            "thread_id": str(thread.id),
+            "org_id": str(org_id),
+            "ui_locale": ui_locale,
+        }
 
+        answer: AssistantAnswerOutput | None = None
+        if stream_deltas:
+            async for kind, payload in iter_stream_structured(
+                feature="assistant_answer",
+                system=answer_system,
+                user=answer_user,
+                schema=AssistantAnswerOutput,
+                stream_field="answer",
+                user_id=user.id,
+                session=self.session,
+                input_meta=answer_meta,
+            ):
+                if kind == "delta":
+                    text = payload if isinstance(payload, str) else str(payload)
+                    if text:
+                        yield ("delta", {"text": text})
+                elif kind == "result":
+                    value = getattr(payload, "value", None)
+                    assert isinstance(value, AssistantAnswerOutput)
+                    answer = value
+        else:
+            answer_call = await call_structured(
+                feature="assistant_answer",
+                system=answer_system,
+                user=answer_user,
+                schema=AssistantAnswerOutput,
+                user_id=user.id,
+                session=self.session,
+                input_meta=answer_meta,
+            )
+            value = answer_call.value
+            assert isinstance(value, AssistantAnswerOutput)
+            answer = value
+
+        assert answer is not None
         reply = (
             answer.answer.strip()
             or "I could not find enough grounded data to answer that."
         )
-        if stream_deltas and reply:
-            for i in range(0, len(reply), _DELTA_CHUNK):
-                yield ("delta", {"text": reply[i : i + _DELTA_CHUNK]})
-                await asyncio.sleep(0)
 
         citations = self._build_citations(
             answer=answer, chunks=chunk_payload, tool_trace=tool_trace
@@ -376,188 +496,370 @@ class AssistantService:
         stats = await self.knowledge.reindex_organization(organization_id=org_id)
         return KnowledgeReindexResponse(**stats)
 
-    async def _run_tools(
+    async def _dispatch_tool(
         self,
         *,
         user: User,
         org_id: UUID,
-        plan: AssistantPlanOutput,
-        survey_catalog: list[dict[str, Any]],
-        retrieved_survey_ids: list[str],
-    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-        trace: list[dict[str, Any]] = [
-            {"tool": "list_surveys", "ok": True, "count": len(survey_catalog)}
-        ]
-        analytics_out: list[dict[str, Any]] = []
-        saved_views_out: list[dict[str, Any]] = []
-        reports_out: list[dict[str, Any]] = []
-
-        survey_ids: list[UUID] = []
-        for raw in [*plan.survey_ids_for_analytics, *retrieved_survey_ids]:
-            try:
-                sid = UUID(str(raw))
-            except ValueError:
-                continue
-            if sid not in survey_ids:
-                survey_ids.append(sid)
-        survey_ids = survey_ids[:3]
-
-        saved_view_survey_ids: list[UUID] = []
-        for raw in [
-            *plan.survey_ids_for_saved_views,
-            *plan.survey_ids_for_analytics,
-            *retrieved_survey_ids,
-        ]:
-            try:
-                sid = UUID(str(raw))
-            except ValueError:
-                continue
-            if sid not in saved_view_survey_ids:
-                saved_view_survey_ids.append(sid)
-        saved_view_survey_ids = saved_view_survey_ids[:3]
-
-        for sid in survey_ids:
-            survey = await self.surveys.get_for_org_meta(
-                survey_id=sid, organization_id=org_id
+        tool: str,
+        survey_id: str | None,
+        report_id: str | None,
+        allowed_survey_ids: set[str],
+        allowed_report_ids: set[str],
+        observations: dict[str, Any],
+        tool_trace: list[dict[str, Any]],
+        called: set[tuple[str, str]],
+        step_n: int,
+    ) -> None:
+        if tool == _TOOL_ANALYTICS:
+            await self._tool_analytics_summary(
+                user=user,
+                org_id=org_id,
+                survey_id=survey_id,
+                allowed_survey_ids=allowed_survey_ids,
+                observations=observations,
+                tool_trace=tool_trace,
+                called=called,
+                step_n=step_n,
             )
-            if survey is None:
-                continue
-            try:
-                summary = await self.analytics.summary(user=user, survey_id=sid)
-                analytics_out.append(
-                    {
-                        "survey_id": str(sid),
-                        "title": survey.title,
-                        "response_count": summary.response_count,
-                        "completion_rate": summary.completion_rate,
-                        "metrics": [
-                            m.model_dump() for m in (summary.metrics or [])[:20]
-                        ],
-                    }
-                )
-                trace.append(
-                    {
-                        "tool": "get_survey_analytics_summary",
-                        "survey_id": str(sid),
-                        "ok": True,
-                    }
-                )
-            except Exception as exc:
-                trace.append(
-                    {
-                        "tool": "get_survey_analytics_summary",
-                        "survey_id": str(sid),
-                        "ok": False,
-                        "error": str(exc)[:200],
-                    }
-                )
-
-        for sid in saved_view_survey_ids:
-            survey = await self.surveys.get_for_org_meta(
-                survey_id=sid, organization_id=org_id
+            return
+        if tool == _TOOL_SAVED_VIEWS:
+            await self._tool_list_saved_views(
+                org_id=org_id,
+                survey_id=survey_id,
+                allowed_survey_ids=allowed_survey_ids,
+                observations=observations,
+                tool_trace=tool_trace,
+                called=called,
+                step_n=step_n,
             )
-            if survey is None:
-                continue
-            try:
-                rows = await self.saved.list_for_survey(survey_id=sid)
-                views = [
-                    {
-                        "id": str(row.id),
-                        "name": row.name,
-                        "filter_count": len(row.filters or []),
-                        "filters": list(row.filters or [])[:12],
-                        "chart_config": row.chart_config
-                        if isinstance(row.chart_config, dict)
-                        else None,
-                    }
-                    for row in rows[:12]
-                ]
-                saved_views_out.append(
-                    {
-                        "survey_id": str(sid),
-                        "title": survey.title,
-                        "views": views,
-                    }
-                )
-                trace.append(
-                    {
-                        "tool": "list_saved_views",
-                        "survey_id": str(sid),
-                        "ok": True,
-                        "count": len(views),
-                    }
-                )
-            except Exception as exc:
-                trace.append(
-                    {
-                        "tool": "list_saved_views",
-                        "survey_id": str(sid),
-                        "ok": False,
-                        "error": str(exc)[:200],
-                    }
-                )
-
-        report_ids: list[UUID] = []
-        for raw in plan.report_ids_to_open:
-            try:
-                rid = UUID(str(raw))
-            except ValueError:
-                continue
-            if rid not in report_ids:
-                report_ids.append(rid)
-
-        # Also open latest report for analytics surveys when planner omitted ids.
-        if not report_ids:
-            for sid in survey_ids[:2]:
-                latest = await self.reports.latest_for_survey(survey_id=sid)
-                if latest is not None:
-                    report_ids.append(latest.id)
-        report_ids = report_ids[:3]
-
-        for rid in report_ids:
-            report = await self.reports.get_for_org(
-                report_id=rid, organization_id=org_id
+            return
+        if tool == _TOOL_REPORT:
+            await self._tool_get_report(
+                org_id=org_id,
+                report_id=report_id,
+                allowed_report_ids=allowed_report_ids,
+                observations=observations,
+                tool_trace=tool_trace,
+                called=called,
+                step_n=step_n,
             )
-            if report is None:
-                continue
-            snap = report.metrics_snapshot if isinstance(report.metrics_snapshot, dict) else {}
-            sections = []
-            for sec in (report.sections or [])[:8]:
-                if not isinstance(sec, dict):
-                    continue
-                content = str(sec.get("content") or "")
-                sections.append(
-                    {
-                        "id": sec.get("id"),
-                        "title": sec.get("title"),
-                        "content": content[:500],
-                    }
-                )
-            reports_out.append(
+            return
+        tool_trace.append(
+            {
+                "tool": tool,
+                "ok": False,
+                "error": "unknown tool",
+                "step": step_n,
+            }
+        )
+
+    @staticmethod
+    def _parse_allowed_uuid(
+        raw: str | None, *, allowed: set[str]
+    ) -> UUID | None:
+        if not raw:
+            return None
+        text = str(raw).strip()
+        if text not in allowed:
+            return None
+        try:
+            return UUID(text)
+        except ValueError:
+            return None
+
+    async def _tool_analytics_summary(
+        self,
+        *,
+        user: User,
+        org_id: UUID,
+        survey_id: str | None,
+        allowed_survey_ids: set[str],
+        observations: dict[str, Any],
+        tool_trace: list[dict[str, Any]],
+        called: set[tuple[str, str]],
+        step_n: int,
+    ) -> None:
+        sid = self._parse_allowed_uuid(survey_id, allowed=allowed_survey_ids)
+        if sid is None:
+            tool_trace.append(
                 {
-                    "report_id": str(report.id),
-                    "survey_id": str(report.survey_id),
-                    "title": report.title,
-                    "sections": sections,
-                    "snapshot_response_count": snap.get("response_count"),
-                    "snapshot_metrics": (snap.get("metrics") or [])[:16],
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": survey_id,
+                    "ok": False,
+                    "error": "survey_id missing or not allowlisted",
+                    "step": step_n,
                 }
             )
-            trace.append(
+            return
+        key = (_TOOL_ANALYTICS, str(sid))
+        if key in called:
+            tool_trace.append(
                 {
-                    "tool": "get_report",
-                    "report_id": str(report.id),
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "duplicate tool call",
+                    "step": step_n,
+                }
+            )
+            return
+        if len(observations["analytics_summaries"]) >= 3:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "analytics cap reached",
+                    "step": step_n,
+                }
+            )
+            return
+        survey = await self.surveys.get_for_org_meta(
+            survey_id=sid, organization_id=org_id
+        )
+        if survey is None:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "survey not found",
+                    "step": step_n,
+                }
+            )
+            return
+        try:
+            summary = await self.analytics.summary(user=user, survey_id=sid)
+            observations["analytics_summaries"].append(
+                {
+                    "survey_id": str(sid),
+                    "title": survey.title,
+                    "response_count": summary.response_count,
+                    "completion_rate": summary.completion_rate,
+                    "metrics": [
+                        m.model_dump() for m in (summary.metrics or [])[:20]
+                    ],
+                }
+            )
+            called.add(key)
+            tool_trace.append(
+                {
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": str(sid),
                     "ok": True,
+                    "step": step_n,
+                }
+            )
+        except Exception as exc:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_ANALYTICS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": str(exc)[:200],
+                    "step": step_n,
                 }
             )
 
-        payload = {
-            "list_surveys": survey_catalog,
-            "analytics_summaries": analytics_out,
-            "saved_views": saved_views_out,
-            "reports": reports_out,
-        }
-        return payload, trace
+    async def _tool_list_saved_views(
+        self,
+        *,
+        org_id: UUID,
+        survey_id: str | None,
+        allowed_survey_ids: set[str],
+        observations: dict[str, Any],
+        tool_trace: list[dict[str, Any]],
+        called: set[tuple[str, str]],
+        step_n: int,
+    ) -> None:
+        sid = self._parse_allowed_uuid(survey_id, allowed=allowed_survey_ids)
+        if sid is None:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": survey_id,
+                    "ok": False,
+                    "error": "survey_id missing or not allowlisted",
+                    "step": step_n,
+                }
+            )
+            return
+        key = (_TOOL_SAVED_VIEWS, str(sid))
+        if key in called:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "duplicate tool call",
+                    "step": step_n,
+                }
+            )
+            return
+        if len(observations["saved_views"]) >= 3:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "saved_views cap reached",
+                    "step": step_n,
+                }
+            )
+            return
+        survey = await self.surveys.get_for_org_meta(
+            survey_id=sid, organization_id=org_id
+        )
+        if survey is None:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": "survey not found",
+                    "step": step_n,
+                }
+            )
+            return
+        try:
+            rows = await self.saved.list_for_survey(survey_id=sid)
+            views = [
+                {
+                    "id": str(row.id),
+                    "name": row.name,
+                    "filter_count": len(row.filters or []),
+                    "filters": list(row.filters or [])[:12],
+                    "chart_config": row.chart_config
+                    if isinstance(row.chart_config, dict)
+                    else None,
+                }
+                for row in rows[:12]
+            ]
+            observations["saved_views"].append(
+                {
+                    "survey_id": str(sid),
+                    "title": survey.title,
+                    "views": views,
+                }
+            )
+            called.add(key)
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": str(sid),
+                    "ok": True,
+                    "count": len(views),
+                    "step": step_n,
+                }
+            )
+        except Exception as exc:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_SAVED_VIEWS,
+                    "survey_id": str(sid),
+                    "ok": False,
+                    "error": str(exc)[:200],
+                    "step": step_n,
+                }
+            )
+
+    async def _tool_get_report(
+        self,
+        *,
+        org_id: UUID,
+        report_id: str | None,
+        allowed_report_ids: set[str],
+        observations: dict[str, Any],
+        tool_trace: list[dict[str, Any]],
+        called: set[tuple[str, str]],
+        step_n: int,
+    ) -> None:
+        rid = self._parse_allowed_uuid(report_id, allowed=allowed_report_ids)
+        if rid is None:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_REPORT,
+                    "report_id": report_id,
+                    "ok": False,
+                    "error": "report_id missing or not allowlisted",
+                    "step": step_n,
+                }
+            )
+            return
+        key = (_TOOL_REPORT, str(rid))
+        if key in called:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_REPORT,
+                    "report_id": str(rid),
+                    "ok": False,
+                    "error": "duplicate tool call",
+                    "step": step_n,
+                }
+            )
+            return
+        if len(observations["reports"]) >= 3:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_REPORT,
+                    "report_id": str(rid),
+                    "ok": False,
+                    "error": "reports cap reached",
+                    "step": step_n,
+                }
+            )
+            return
+        report = await self.reports.get_for_org(
+            report_id=rid, organization_id=org_id
+        )
+        if report is None:
+            tool_trace.append(
+                {
+                    "tool": _TOOL_REPORT,
+                    "report_id": str(rid),
+                    "ok": False,
+                    "error": "report not found",
+                    "step": step_n,
+                }
+            )
+            return
+        snap = (
+            report.metrics_snapshot
+            if isinstance(report.metrics_snapshot, dict)
+            else {}
+        )
+        sections = []
+        for sec in (report.sections or [])[:8]:
+            if not isinstance(sec, dict):
+                continue
+            content = str(sec.get("content") or "")
+            sections.append(
+                {
+                    "id": sec.get("id"),
+                    "title": sec.get("title"),
+                    "content": content[:500],
+                }
+            )
+        observations["reports"].append(
+            {
+                "report_id": str(report.id),
+                "survey_id": str(report.survey_id),
+                "title": report.title,
+                "sections": sections,
+                "snapshot_response_count": snap.get("response_count"),
+                "snapshot_metrics": (snap.get("metrics") or [])[:16],
+            }
+        )
+        called.add(key)
+        tool_trace.append(
+            {
+                "tool": _TOOL_REPORT,
+                "report_id": str(report.id),
+                "ok": True,
+                "step": step_n,
+            }
+        )
 
     @staticmethod
     def _build_citations(

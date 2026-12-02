@@ -152,8 +152,14 @@ export async function sendMessage(
 
 const STREAM_TIMEOUT_MS = 180_000;
 
+export type AssistantStreamStatus = {
+  stage: string;
+  step?: number;
+  tool?: string;
+};
+
 export type AssistantStreamHandlers = {
-  onStatus?: (stage: string) => void;
+  onStatus?: (status: AssistantStreamStatus) => void;
   onDelta?: (text: string) => void;
 };
 
@@ -199,8 +205,14 @@ export async function sendMessageStream(
       return;
     }
     if (event === 'status' && payload && typeof payload === 'object') {
-      const stage = (payload as { stage?: string }).stage;
-      if (stage) handlers.onStatus?.(stage);
+      const data = payload as { stage?: string; step?: number; tool?: string };
+      if (data.stage) {
+        handlers.onStatus?.({
+          stage: data.stage,
+          step: data.step,
+          tool: data.tool
+        });
+      }
     } else if (event === 'delta' && payload && typeof payload === 'object') {
       const text = (payload as { text?: string }).text;
       if (text) handlers.onDelta?.(text);

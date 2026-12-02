@@ -82,16 +82,16 @@ async def _seed_survey_with_questions(
     )
 
     async def _fake_draft(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=draft,
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=5,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft,
     )
 

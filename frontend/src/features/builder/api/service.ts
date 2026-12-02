@@ -20,7 +20,7 @@ import type {
   ValidationRules
 } from './types';
 
-const AI_TIMEOUT_MS = 120_000;
+const AI_TIMEOUT_MS = 180_000;
 
 type ApiQuestionOption = { id: string; label: string; value: string };
 
@@ -72,9 +72,24 @@ type ApiSurvey = {
   updated_at: string;
 };
 
+export type AgentToolTraceEntry = {
+  tool?: string | null;
+  ok?: boolean;
+  step?: number;
+  error?: string;
+  count?: number;
+};
+
 type ApiGenerateResponse = {
   survey: ApiSurvey;
   notes: string | null;
+  tool_trace?: AgentToolTraceEntry[] | null;
+};
+
+export type SurveyGenerateResult = {
+  survey: Survey;
+  notes: string | null;
+  toolTrace: AgentToolTraceEntry[];
 };
 
 async function readError(res: Response, fallback: string): Promise<never> {
@@ -573,24 +588,104 @@ export async function reorderQuestions(
 }
 
 /** Hard-replace all sections/questions from the linked plan (BLD-01). */
-export async function generateSurveyDraft(surveyId: string): Promise<Survey> {
+export async function generateSurveyDraft(
+  surveyId: string
+): Promise<SurveyGenerateResult> {
+  return generateSurveyDraftStream(surveyId);
+}
+
+export type BuilderStreamStatus = {
+  stage: string;
+  step?: number;
+  tool?: string;
+};
+
+export type BuilderStreamHandlers = {
+  onStatus?: (status: BuilderStreamStatus) => void;
+};
+
+/** SSE generate — live agent/apply status; resolves with final survey. */
+export async function generateSurveyDraftStream(
+  surveyId: string,
+  handlers: BuilderStreamHandlers = {}
+): Promise<SurveyGenerateResult> {
   const res = await apiFetch(
-    `/surveys/${surveyId}/generate`,
-    { method: 'POST' },
+    `/surveys/${surveyId}/generate/stream`,
+    {
+      method: 'POST',
+      headers: { Accept: 'text/event-stream' }
+    },
     AI_TIMEOUT_MS
   );
   if (!res.ok) {
     await readError(res, serviceMsg('builder', 'aiGenerateDraftFailed'));
   }
-  const payload = (await res.json()) as ApiGenerateResponse;
-  return mapSurvey(payload.survey);
+  if (!res.body) {
+    throw new Error(serviceMsg('builder', 'aiGenerateDraftFailed'));
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result: SurveyGenerateResult | null = null;
+  let streamError: string | null = null;
+
+  const consumeBlock = (block: string) => {
+    const lines = block.split('\n');
+    let event = 'message';
+    const dataLines: string[] = [];
+    for (const line of lines) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+    }
+    if (!dataLines.length) return;
+    let payload: unknown;
+    try {
+      payload = JSON.parse(dataLines.join('\n'));
+    } catch {
+      return;
+    }
+    if (event === 'status' && payload && typeof payload === 'object') {
+      const data = payload as BuilderStreamStatus;
+      if (data.stage) handlers.onStatus?.(data);
+    } else if (event === 'done' && payload && typeof payload === 'object') {
+      const data = payload as ApiGenerateResponse;
+      result = {
+        survey: mapSurvey(data.survey),
+        notes: data.notes ?? null,
+        toolTrace: data.tool_trace ?? []
+      };
+    } else if (event === 'error' && payload && typeof payload === 'object') {
+      streamError =
+        (payload as { detail?: string }).detail ||
+        serviceMsg('builder', 'aiGenerateDraftFailed');
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split('\n\n');
+    buffer = parts.pop() ?? '';
+    for (const block of parts) {
+      if (block.trim()) consumeBlock(block);
+    }
+  }
+  if (buffer.trim()) consumeBlock(buffer);
+
+  if (streamError) throw new Error(streamError);
+  if (!result) {
+    throw new Error(serviceMsg('builder', 'aiGenerateDraftFailed'));
+  }
+  return result;
 }
 
 /** Hard-replace one section's questions (BLD-02). */
 export async function regenerateSection(
   surveyId: string,
   sectionId: string
-): Promise<Survey> {
+): Promise<SurveyGenerateResult> {
   const res = await apiFetch(
     `/surveys/${surveyId}/sections/${sectionId}/regenerate`,
     { method: 'POST' },
@@ -600,5 +695,9 @@ export async function regenerateSection(
     await readError(res, serviceMsg('builder', 'aiRegenerateSectionFailed'));
   }
   const payload = (await res.json()) as ApiGenerateResponse;
-  return mapSurvey(payload.survey);
+  return {
+    survey: mapSurvey(payload.survey),
+    notes: payload.notes ?? null,
+    toolTrace: payload.tool_trace ?? []
+  };
 }

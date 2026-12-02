@@ -103,16 +103,16 @@ async def test_survey_from_plan_generate_and_section_regen(
     )
 
     async def _fake_draft(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=draft,
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=20,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft,
     )
 
@@ -250,16 +250,16 @@ async def test_from_plan_reuses_same_survey_id(
     drafts = iter([draft_a, draft_b])
 
     async def _fake_draft(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=next(drafts),
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=5,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft,
     )
 
@@ -349,16 +349,16 @@ async def test_generate_hard_replaces_prior_sections(
     )
 
     async def _fake_draft(**kwargs):  # noqa: ANN003
-        return StructuredCallResult(
+        yield ("result", StructuredCallResult(
             value=replacement,
             model="gemini-test",
             prompt_version="builder_v1",
             request_id=str(uuid4()),
             latency_ms=5,
-        )
+        ))
 
     monkeypatch.setattr(
-        "app.services.survey.generate_survey_draft",
+        "app.services.survey.iter_generate_survey_draft",
         _fake_draft,
     )
 
@@ -374,3 +374,75 @@ async def test_generate_hard_replaces_prior_sections(
     assert survey["sections"][0]["title"] == "Respondent details"
     assert survey["sections"][1]["title"] == "NEW_SECTION_ONLY"
     assert survey["sections"][1]["questions"][0]["prompt_text"] == "NEW_QUESTION_ONLY"
+
+
+@pytest.mark.asyncio
+async def test_generate_stream_sse(
+    client: AsyncClient, fixed_otp: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = await _register_and_verify(
+        client,
+        email="genstream@example.com",
+        password="SecurePass1!",
+        code=fixed_otp,
+    )
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    plan_id = await _seed_plan(client, headers)
+
+    created = await client.post(
+        "/api/v1/surveys/from-plan",
+        headers=headers,
+        json={"plan_id": plan_id, "title": "Stream Survey", "generate": False},
+    )
+    assert created.status_code == 201, created.text
+    survey_id = created.json()["survey"]["id"]
+
+    draft = SurveyDraftOutput(
+        sections=[
+            DraftSection(
+                title="Streamed section",
+                questions=[
+                    DraftQuestion(
+                        prompt_text="Streamed Q?",
+                        type="short_text",
+                        options=[],
+                        is_required=False,
+                        help_text="",
+                    )
+                ],
+            )
+        ],
+        notes="",
+    )
+
+    async def _fake_iter(**kwargs):  # noqa: ANN003
+        yield ("status", {"stage": "planning"})
+        yield ("status", {"stage": "generating"})
+        yield (
+            "result",
+            StructuredCallResult(
+                value=draft,
+                model="gemini-test",
+                prompt_version="builder_v1",
+                request_id=str(uuid4()),
+                latency_ms=5,
+                tool_trace=[],
+            ),
+        )
+
+    monkeypatch.setattr(
+        "app.services.survey.iter_generate_survey_draft",
+        _fake_iter,
+    )
+
+    res = await client.post(
+        f"/api/v1/surveys/{survey_id}/generate/stream",
+        headers=headers,
+    )
+    assert res.status_code == 200, res.text
+    assert "text/event-stream" in res.headers.get("content-type", "")
+    body = res.text
+    assert "event: status" in body
+    assert "applying" in body or "generating" in body or "planning" in body
+    assert "event: done" in body
+    assert "Streamed section" in body

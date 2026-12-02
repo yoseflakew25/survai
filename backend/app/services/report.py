@@ -8,6 +8,7 @@ import io
 import logging
 import re
 import zipfile
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -21,7 +22,12 @@ from app.ai.reconciliation import (
     ungrounded_numbers_in_text,
 )
 from app.ai.schemas import ReportGenerationOutput, ReportSectionAI
-from app.ai.services.report import answer_report_chat, generate_report
+from app.ai.client import StructuredCallResult
+from app.ai.services.report import (
+    generate_report,
+    iter_answer_report_chat,
+    iter_generate_report,
+)
 from app.analytics.engine import (
     distribution_question_ids,
     percent_distribution,
@@ -161,6 +167,21 @@ class ReportService:
     async def create_report(
         self, *, user: User, survey_id: UUID, body: ReportCreateRequest
     ) -> ReportPublic:
+        result: ReportPublic | None = None
+        async for event, payload in self.iter_create_report(
+            user=user, survey_id=survey_id, body=body
+        ):
+            if event == "done":
+                assert isinstance(payload, ReportPublic)
+                result = payload
+        if result is None:
+            raise BadRequestError("Report generate could not complete")
+        return result
+
+    async def iter_create_report(
+        self, *, user: User, survey_id: UUID, body: ReportCreateRequest
+    ) -> AsyncIterator[tuple[str, Any]]:
+        """SSE-friendly report generate: status stages then done(ReportPublic)."""
         require_org_editor(user)
         from app.core.feature_flags import assert_org_flag
 
@@ -171,6 +192,7 @@ class ReportService:
         if survey.current_version_id is None:
             raise BadRequestError("Publish the survey and collect responses first.")
 
+        yield ("status", {"stage": "preparing"})
         snapshot = await self._build_metrics_snapshot(
             user=user,
             survey_id=survey.id,
@@ -198,27 +220,37 @@ class ReportService:
         if isinstance(snapshot, dict) and "content_language" not in snapshot:
             snapshot = {**snapshot, "content_language": content_language}
 
-        call = await generate_report(
+        yield ("status", {"stage": "planning"})
+        call: StructuredCallResult | None = None
+        async for event, payload in iter_generate_report(
             survey_title=survey.title,
             audience=audience,
             snapshot=snapshot,
             user_id=user.id,
             session=self.session,
             content_language=content_language,
-        )
+            survey_id=survey.id,
+            user=user,
+        ):
+            if event == "result":
+                assert isinstance(payload, StructuredCallResult)
+                call = payload
+            else:
+                yield (event, payload)
+
+        if call is None:
+            raise BadRequestError("Report generate produced no draft")
         output = call.value
         assert isinstance(output, ReportGenerationOutput)
 
+        yield ("status", {"stage": "applying"})
         metrics = list(snapshot.get("metrics") or [])
         violations = reconcile_report(output, metrics)
         if violations:
             logger.warning("Report reconciliation violations: %s", violations[:5])
-            # One retry with feedback is handled loosely by stripping ungrounded
-            # claims rather than a second full Gemini call (keeps latency bounded).
             output = strip_ungrounded_statements(output, metrics)
 
         sections = _output_to_sections(output)
-        # Freeze snapshot at generation — never mutate later (§9).
         report = Report(
             survey_id=survey.id,
             survey_version_id=survey.current_version_id,
@@ -235,6 +267,7 @@ class ReportService:
                 "latency_ms": call.latency_ms,
                 "reconciliation_stripped": bool(violations),
                 "survey_version_id": str(survey.current_version_id),
+                "tool_trace": call.tool_trace or [],
             },
         )
         self.session.add(report)
@@ -272,9 +305,10 @@ class ReportService:
                 "knowledge index on report failed survey=%s", survey.id
             )
 
-        return await self._to_public_with_integrity(
+        public = await self._to_public_with_integrity(
             report, survey_title=survey.title, survey=survey, user=user
         )
+        yield ("done", public)
 
     async def update_report(
         self, *, user: User, report_id: UUID, body: ReportUpdateRequest
@@ -347,6 +381,8 @@ class ReportService:
             user_id=user.id,
             session=self.session,
             content_language=content_language,
+            survey_id=survey.id,
+            user=user,
         )
         output = call.value
         assert isinstance(output, ReportGenerationOutput)
@@ -369,6 +405,7 @@ class ReportService:
             "section_id": section_id,
             "model": call.model,
             "request_id": call.request_id,
+            "tool_trace": call.tool_trace or [],
         }
         report.ai_generation_meta = meta
         # metrics_snapshot intentionally unchanged — §9 / RPT-05.
@@ -381,6 +418,21 @@ class ReportService:
     async def chat(
         self, *, user: User, report_id: UUID, body: ReportChatRequest
     ) -> ReportChatResponse:
+        result: ReportChatResponse | None = None
+        async for event, payload in self.iter_chat(
+            user=user, report_id=report_id, body=body
+        ):
+            if event == "done":
+                assert isinstance(payload, ReportChatResponse)
+                result = payload
+        if result is None:
+            raise BadRequestError("Report chat could not complete")
+        return result
+
+    async def iter_chat(
+        self, *, user: User, report_id: UUID, body: ReportChatRequest
+    ) -> AsyncIterator[tuple[str, Any]]:
+        """SSE-friendly chat: status stages then done(ReportChatResponse)."""
         require_org_editor(user)
         org_id = _require_org(user)
         report = await self.reports.get_for_org(
@@ -393,7 +445,6 @@ class ReportService:
         if not question:
             raise BadRequestError("Message cannot be empty.")
 
-        # Only recent turns for the prompt — full thread still returned to the UI.
         prior = await self.chats.list_for_report(report_id=report.id)
         history = [
             {"role": m.role, "content": m.content}
@@ -401,6 +452,7 @@ class ReportService:
             if m.content
         ]
 
+        yield ("status", {"stage": "saving"})
         user_msg = ReportChatMessage(
             report_id=report.id,
             role="user",
@@ -410,7 +462,9 @@ class ReportService:
         self.session.add(user_msg)
         await self.session.flush()
 
-        call = await answer_report_chat(
+        yield ("status", {"stage": "planning"})
+        call: StructuredCallResult | None = None
+        async for event, payload in iter_answer_report_chat(
             question=question,
             sections=list(report.sections or []),
             snapshot=report.metrics_snapshot or {},
@@ -418,7 +472,17 @@ class ReportService:
             user_id=user.id,
             session=self.session,
             ui_locale=getattr(user, "ui_locale", None),
-        )
+            survey_id=report.survey_id,
+            user=user,
+        ):
+            if event == "result":
+                assert isinstance(payload, StructuredCallResult)
+                call = payload
+            else:
+                yield (event, payload)
+
+        if call is None:
+            raise BadRequestError("Report chat produced no answer")
         chat_out = call.value
         metrics = list((report.metrics_snapshot or {}).get("metrics") or [])
         violations = reconcile_chat(chat_out, metrics)
@@ -449,13 +513,16 @@ class ReportService:
         self.session.add(assistant)
         await self.session.commit()
 
-        # Avoid a second full-history query — stitch from what we already have.
-        return ReportChatResponse(
-            messages=[
-                *[self._chat_public(m) for m in prior],
-                self._chat_public(user_msg),
-                self._chat_public(assistant),
-            ]
+        yield (
+            "done",
+            ReportChatResponse(
+                messages=[
+                    *[self._chat_public(m) for m in prior],
+                    self._chat_public(user_msg),
+                    self._chat_public(assistant),
+                ],
+                tool_trace=call.tool_trace or [],
+            ),
         )
 
     async def chat_history(

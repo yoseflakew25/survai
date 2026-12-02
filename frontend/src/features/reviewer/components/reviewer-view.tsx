@@ -472,7 +472,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
       const next = await run(
         'regenerate-survey',
         async () => {
-          const draft = await generateSurveyDraft(surveyId);
+          const { survey: draft } = await generateSurveyDraft(surveyId);
           // Hard-replace cache — same survey id, no merge with prior sections.
           queryClient.setQueryData(surveyKeys.detail(surveyId), draft);
           await queryClient.invalidateQueries({

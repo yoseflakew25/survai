@@ -414,7 +414,7 @@ export function PlanEditor({ plan, onPlanUpdate, surveyId }: PlanEditorProps) {
 
         // Existing survey (hub Plan tab): generate in place. Else create from plan.
         const survey = surveyId
-          ? await generateSurveyDraft(surveyId)
+          ? (await generateSurveyDraft(surveyId)).survey
           : await createSurveyFromPlan(
               localPlan.id,
               displaySurveyTitle(researchGoal) || tSurveys('untitledSurvey')

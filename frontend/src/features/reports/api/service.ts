@@ -208,15 +208,85 @@ async function pollJobResult<T extends object>(
   throw new Error(serviceMsg('reports', timedOutKey));
 }
 
+export type ReportStreamStatus = {
+  stage: string;
+  step?: number;
+  tool?: string;
+};
+
+export type ReportStreamHandlers = {
+  onStatus?: (status: ReportStreamStatus) => void;
+};
+
+async function consumeReportSse<T>(
+  res: Response,
+  handlers: ReportStreamHandlers,
+  mapDone: (payload: unknown) => T,
+  failedKey: string
+): Promise<T> {
+  if (!res.body) {
+    throw new Error(serviceMsg('reports', failedKey));
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result: T | null = null;
+  let streamError: string | null = null;
+
+  const consumeBlock = (block: string) => {
+    const lines = block.split('\n');
+    let event = 'message';
+    const dataLines: string[] = [];
+    for (const line of lines) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+    }
+    if (!dataLines.length) return;
+    let payload: unknown;
+    try {
+      payload = JSON.parse(dataLines.join('\n'));
+    } catch {
+      return;
+    }
+    if (event === 'status' && payload && typeof payload === 'object') {
+      const data = payload as ReportStreamStatus;
+      if (data.stage) handlers.onStatus?.(data);
+    } else if (event === 'done') {
+      result = mapDone(payload);
+    } else if (event === 'error' && payload && typeof payload === 'object') {
+      streamError =
+        (payload as { detail?: string }).detail ||
+        serviceMsg('reports', failedKey);
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split('\n\n');
+    buffer = parts.pop() ?? '';
+    for (const block of parts) {
+      if (block.trim()) consumeBlock(block);
+    }
+  }
+  if (buffer.trim()) consumeBlock(buffer);
+  if (streamError) throw new Error(streamError);
+  if (result == null) throw new Error(serviceMsg('reports', failedKey));
+  return result;
+}
+
 export async function generateReport(
   surveyId: string,
   audience: ReportAudience = 'internal',
-  savedAnalysisId?: string | null
+  savedAnalysisId?: string | null,
+  handlers: ReportStreamHandlers = {}
 ): Promise<SurveyReport> {
   const res = await apiFetch(
-    `/surveys/${surveyId}/reports`,
+    `/surveys/${surveyId}/reports/stream`,
     {
       method: 'POST',
+      headers: { Accept: 'text/event-stream' },
       body: JSON.stringify({
         audience,
         ...(savedAnalysisId
@@ -226,19 +296,15 @@ export async function generateReport(
     },
     AI_TIMEOUT_MS
   );
-  if (res.status === 202) {
-    const accepted = (await res.json()) as { job_id: string };
-    const report = await pollJobResult<ApiReport>(
-      accepted.job_id,
-      'jobReportGenerationFailed',
-      'jobReportGenerationTimedOut'
-    );
-    return mapReport(report);
-  }
   if (!res.ok) {
     await readError(res, serviceMsg('reports', 'couldNotGenerateReport'));
   }
-  return mapReport((await res.json()) as ApiReport);
+  return consumeReportSse(
+    res,
+    handlers,
+    (payload) => mapReport(payload as ApiReport),
+    'couldNotGenerateReport'
+  );
 }
 
 export async function updateReport(
@@ -303,23 +369,44 @@ export async function getReportChat(
   return (data.messages ?? []).map(mapChat);
 }
 
+export type ReportChatSendResult = {
+  messages: ReportChatMessage[];
+  toolTrace: { tool?: string | null; ok?: boolean; step?: number }[];
+};
+
 export async function sendReportChat(
   reportId: string,
-  message: string
-): Promise<ReportChatMessage[]> {
-  // Chat answers are short — don't wait the full report-gen ceiling.
-  const CHAT_TIMEOUT_MS = 45_000;
+  message: string,
+  handlers: ReportStreamHandlers = {}
+): Promise<ReportChatSendResult> {
+  const CHAT_TIMEOUT_MS = 90_000;
   const res = await apiFetch(
-    `/reports/${reportId}/chat`,
+    `/reports/${reportId}/chat/stream`,
     {
       method: 'POST',
+      headers: { Accept: 'text/event-stream' },
       body: JSON.stringify({ message })
     },
     CHAT_TIMEOUT_MS
   );
   if (!res.ok) await readError(res, serviceMsg('reports', 'chatFailedDesc'));
-  const data = (await res.json()) as { messages: ApiChatMessage[] };
-  return (data.messages ?? []).map(mapChat);
+  return consumeReportSse(
+    res,
+    handlers,
+    (payload) => {
+      const data = payload as {
+        messages: ApiChatMessage[];
+        tool_trace?:
+          | { tool?: string | null; ok?: boolean; step?: number }[]
+          | null;
+      };
+      return {
+        messages: (data.messages ?? []).map(mapChat),
+        toolTrace: data.tool_trace ?? []
+      };
+    },
+    'chatFailedDesc'
+  );
 }
 
 export async function exportReport(

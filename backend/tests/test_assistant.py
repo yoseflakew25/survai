@@ -9,7 +9,10 @@ from uuid import uuid4
 import pytest
 from httpx import AsyncClient
 
-from app.ai.prompts.assistant_v1 import AssistantAnswerOutput, AssistantPlanOutput
+from app.ai.prompts.assistant_v1 import (
+    AssistantAgentStepOutput,
+    AssistantAnswerOutput,
+)
 from app.core.security import hash_password
 from app.models.assistant import KnowledgeSourceType, OrgKnowledgeChunk
 from app.models.organization import Organization
@@ -200,8 +203,54 @@ async def test_thread_crud_and_org_isolation(
     assert hits == []
 
 
+def _answer(text: str = "Health pulse covers clinic wait times.") -> AssistantAnswerOutput:
+    return AssistantAnswerOutput(
+        answer=text,
+        confidence="partial",
+        citation_chunk_ids=[],
+        metric_refs=[],
+    )
+
+
+def test_assistant_agent_step_coerces_tool_name_in_action() -> None:
+    """Nova often puts the tool name in `action` instead of call_tool."""
+    step = AssistantAgentStepOutput.model_validate(
+        {
+            "action": "get_survey_analytics_summary",
+            "tool": "get_survey_analytics_summary",
+            "survey_id": "a0e93060-a769-4aac-9211-e867b771a568",
+            "rationale": "need metrics",
+        }
+    )
+    assert step.action == "call_tool"
+    assert step.tool == "get_survey_analytics_summary"
+    assert step.survey_id == "a0e93060-a769-4aac-9211-e867b771a568"
+
+    finish = AssistantAgentStepOutput.model_validate({"action": "finish"})
+    assert finish.action == "answer"
+
+
+def _step_answer() -> AssistantAgentStepOutput:
+    return AssistantAgentStepOutput(action="answer", rationale="enough context")
+
+
+def _step_tool(
+    *,
+    tool: str = "get_survey_analytics_summary",
+    survey_id: str | None = None,
+    report_id: str | None = None,
+) -> AssistantAgentStepOutput:
+    return AssistantAgentStepOutput(
+        action="call_tool",
+        tool=tool,  # type: ignore[arg-type]
+        survey_id=survey_id,
+        report_id=report_id,
+        rationale="need metrics",
+    )
+
+
 @pytest.mark.asyncio
-async def test_send_message_happy_path(
+async def test_send_message_happy_path_zero_tools(
     client: AsyncClient, session, monkeypatch
 ) -> None:
     user = await _org_user(session, email="chat@example.com")
@@ -241,25 +290,14 @@ async def test_send_message_happy_path(
         "app.services.knowledge_index.embed_texts", fake_embed
     )
 
-    plan = AssistantPlanOutput(
-        survey_ids_for_analytics=[],
-        report_ids_to_open=[],
-        rationale="qualitative",
-    )
-    answer = AssistantAnswerOutput(
-        answer="Health pulse covers clinic wait times.",
-        confidence="partial",
-        citation_chunk_ids=[],
-        metric_refs=[],
-    )
-
-    calls = {"n": 0}
+    features: list[str] = []
 
     async def fake_structured(**kwargs):
-        calls["n"] += 1
         feature = kwargs.get("feature")
-        value = plan if feature == "assistant_plan" else answer
-        return SimpleNamespace(value=value)
+        features.append(feature)
+        if feature == "assistant_agent_step":
+            return SimpleNamespace(value=_step_answer())
+        return SimpleNamespace(value=_answer())
 
     monkeypatch.setattr(
         "app.services.assistant.call_structured", fake_structured
@@ -285,7 +323,9 @@ async def test_send_message_happy_path(
     assert body["messages"][0]["role"] == "user"
     assert body["messages"][1]["role"] == "assistant"
     assert "clinic" in body["messages"][1]["content"].lower()
-    assert calls["n"] == 2
+    assert features == ["assistant_agent_step", "assistant_answer"]
+    trace = body["messages"][1].get("tool_trace") or []
+    assert any(t.get("tool") == "list_surveys" for t in trace)
 
     msgs = await client.get(
         f"/api/v1/assistant/threads/{thread_id}/messages",
@@ -293,6 +333,235 @@ async def test_send_message_happy_path(
     )
     assert msgs.status_code == 200
     assert len(msgs.json()["messages"]) == 2
+
+
+@pytest.mark.asyncio
+async def test_send_message_one_tool_then_answer(
+    client: AsyncClient, session, monkeypatch
+) -> None:
+    user = await _org_user(session, email="tool1@example.com")
+    headers = await _login(client, "tool1@example.com")
+
+    survey = Survey(
+        created_by=user.id,
+        organization_id=user.organization_id,
+        title="Health pulse",
+        description="Clinic wait times",
+        status=SurveyStatus.published.value,
+        anonymous_collection=False,
+    )
+    session.add(survey)
+    await session.flush()
+    session.add(
+        OrgKnowledgeChunk(
+            organization_id=user.organization_id,
+            source_type=KnowledgeSourceType.survey.value,
+            source_id=survey.id,
+            survey_id=survey.id,
+            title="Health pulse",
+            body="Status: published Description: Clinic wait times",
+            embedding=[1.0, 0.0, 0.0],
+            content_hash="hash-tool1",
+        )
+    )
+    await session.commit()
+    await session.refresh(survey)
+
+    async def fake_embed(
+        texts: list[str], *, task_type: str = "RETRIEVAL_DOCUMENT"
+    ) -> list[list[float]]:
+        del task_type
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(
+        "app.services.knowledge_index.embed_texts", fake_embed
+    )
+
+    summary = SimpleNamespace(
+        response_count=12,
+        completion_rate=0.8,
+        metrics=[],
+    )
+    monkeypatch.setattr(
+        "app.services.assistant.AnalyticsService.summary",
+        AsyncMock(return_value=summary),
+    )
+
+    step_calls = {"n": 0}
+    features: list[str] = []
+
+    async def fake_structured(**kwargs):
+        feature = kwargs.get("feature")
+        features.append(feature)
+        if feature == "assistant_agent_step":
+            step_calls["n"] += 1
+            if step_calls["n"] == 1:
+                return SimpleNamespace(
+                    value=_step_tool(survey_id=str(survey.id))
+                )
+            return SimpleNamespace(value=_step_answer())
+        return SimpleNamespace(
+            value=_answer("12 completed responses for Health pulse.")
+        )
+
+    monkeypatch.setattr(
+        "app.services.assistant.call_structured", fake_structured
+    )
+
+    thread = await client.post(
+        "/api/v1/assistant/threads", headers=headers, json={}
+    )
+    thread_id = thread.json()["id"]
+    sent = await client.post(
+        f"/api/v1/assistant/threads/{thread_id}/messages",
+        headers=headers,
+        json={"content": "How many responses?"},
+    )
+    assert sent.status_code == 200, sent.text
+    assert features == [
+        "assistant_agent_step",
+        "assistant_agent_step",
+        "assistant_answer",
+    ]
+    trace = sent.json()["messages"][1].get("tool_trace") or []
+    assert any(
+        t.get("tool") == "get_survey_analytics_summary" and t.get("ok")
+        for t in trace
+    )
+
+
+@pytest.mark.asyncio
+async def test_send_message_max_steps_then_forced_answer(
+    client: AsyncClient, session, monkeypatch
+) -> None:
+    user = await _org_user(session, email="maxsteps@example.com")
+    headers = await _login(client, "maxsteps@example.com")
+
+    survey = Survey(
+        created_by=user.id,
+        organization_id=user.organization_id,
+        title="Max steps survey",
+        description="Loop test",
+        status=SurveyStatus.published.value,
+        anonymous_collection=False,
+    )
+    session.add(survey)
+    await session.commit()
+    await session.refresh(survey)
+
+    async def fake_embed(
+        texts: list[str], *, task_type: str = "RETRIEVAL_DOCUMENT"
+    ) -> list[list[float]]:
+        del task_type
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(
+        "app.services.knowledge_index.embed_texts", fake_embed
+    )
+    monkeypatch.setattr(
+        "app.services.assistant.AnalyticsService.summary",
+        AsyncMock(
+            return_value=SimpleNamespace(
+                response_count=1, completion_rate=1.0, metrics=[]
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        "app.services.assistant.SavedAnalysisRepository.list_for_survey",
+        AsyncMock(return_value=[]),
+    )
+
+    features: list[str] = []
+
+    async def fake_structured(**kwargs):
+        feature = kwargs.get("feature")
+        features.append(feature)
+        if feature == "assistant_agent_step":
+            # Always request tools; host stops at 3 then answers.
+            n = sum(1 for f in features if f == "assistant_agent_step")
+            if n == 1:
+                tool = "get_survey_analytics_summary"
+            elif n == 2:
+                tool = "list_saved_views"
+            else:
+                tool = "get_survey_analytics_summary"
+            return SimpleNamespace(
+                value=_step_tool(tool=tool, survey_id=str(survey.id))
+            )
+        return SimpleNamespace(value=_answer("Forced after max tool steps."))
+
+    monkeypatch.setattr(
+        "app.services.assistant.call_structured", fake_structured
+    )
+
+    thread = await client.post(
+        "/api/v1/assistant/threads", headers=headers, json={}
+    )
+    thread_id = thread.json()["id"]
+    sent = await client.post(
+        f"/api/v1/assistant/threads/{thread_id}/messages",
+        headers=headers,
+        json={"content": "Keep fetching"},
+    )
+    assert sent.status_code == 200, sent.text
+    assert features.count("assistant_agent_step") == 3
+    assert features[-1] == "assistant_answer"
+    assert "Forced after max" in sent.json()["messages"][1]["content"]
+
+
+@pytest.mark.asyncio
+async def test_send_message_rejects_invalid_tool_ids(
+    client: AsyncClient, session, monkeypatch
+) -> None:
+    await _org_user(session, email="badid@example.com")
+    headers = await _login(client, "badid@example.com")
+
+    async def fake_embed(
+        texts: list[str], *, task_type: str = "RETRIEVAL_DOCUMENT"
+    ) -> list[list[float]]:
+        del task_type
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(
+        "app.services.knowledge_index.embed_texts", fake_embed
+    )
+
+    fake_id = str(uuid4())
+    step_calls = {"n": 0}
+
+    async def fake_structured(**kwargs):
+        feature = kwargs.get("feature")
+        if feature == "assistant_agent_step":
+            step_calls["n"] += 1
+            if step_calls["n"] == 1:
+                return SimpleNamespace(
+                    value=_step_tool(survey_id=fake_id)
+                )
+            return SimpleNamespace(value=_step_answer())
+        return SimpleNamespace(value=_answer("No grounded metrics available."))
+
+    monkeypatch.setattr(
+        "app.services.assistant.call_structured", fake_structured
+    )
+
+    thread = await client.post(
+        "/api/v1/assistant/threads", headers=headers, json={}
+    )
+    thread_id = thread.json()["id"]
+    sent = await client.post(
+        f"/api/v1/assistant/threads/{thread_id}/messages",
+        headers=headers,
+        json={"content": "Invented survey?"},
+    )
+    assert sent.status_code == 200, sent.text
+    trace = sent.json()["messages"][1].get("tool_trace") or []
+    failed = [
+        t
+        for t in trace
+        if t.get("tool") == "get_survey_analytics_summary" and not t.get("ok")
+    ]
+    assert failed
+    assert "allowlisted" in (failed[0].get("error") or "")
 
 
 @pytest.mark.asyncio
@@ -312,25 +581,32 @@ async def test_send_message_stream_sse(
         "app.services.knowledge_index.embed_texts", fake_embed
     )
 
-    plan = AssistantPlanOutput(
-        survey_ids_for_analytics=[],
-        report_ids_to_open=[],
-        rationale="none",
-    )
-    answer = AssistantAnswerOutput(
-        answer="Streaming reply about surveys.",
-        confidence="partial",
-        citation_chunk_ids=[],
-        metric_refs=[],
-    )
-
     async def fake_structured(**kwargs):
         feature = kwargs.get("feature")
-        value = plan if feature == "assistant_plan" else answer
-        return SimpleNamespace(value=value)
+        if feature == "assistant_agent_step":
+            return SimpleNamespace(value=_step_answer())
+        return SimpleNamespace(
+            value=_answer("Streaming reply about surveys.")
+        )
+
+    async def fake_stream_structured(**kwargs):
+        assert kwargs.get("feature") == "assistant_answer"
+        assert kwargs.get("stream_field") == "answer"
+        yield ("delta", "Streaming ")
+        yield ("delta", "reply about surveys.")
+        yield (
+            "result",
+            SimpleNamespace(
+                value=_answer("Streaming reply about surveys.")
+            ),
+        )
 
     monkeypatch.setattr(
         "app.services.assistant.call_structured", fake_structured
+    )
+    monkeypatch.setattr(
+        "app.services.assistant.iter_stream_structured",
+        fake_stream_structured,
     )
 
     thread = await client.post(
@@ -348,7 +624,7 @@ async def test_send_message_stream_sse(
     assert "text/event-stream" in res.headers.get("content-type", "")
     body = res.text
     assert "event: status" in body
-    assert "event: delta" in body or "event: done" in body
+    assert "event: delta" in body
     assert "event: done" in body
     assert "Streaming reply" in body
 

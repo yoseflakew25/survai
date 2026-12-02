@@ -25,11 +25,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.prompts import (
     assistant_v1,
+    builder_agent_v1,
     builder_v1,
     chat_v1,
     cso_profile_extract_v1,
     planner_interview_v1,
     planner_v1,
+    report_agent_v1,
     report_v1,
     reviewer_v1,
 )
@@ -57,7 +59,11 @@ _FEATURE_PROMPT_VERSIONS: dict[str, str] = {
     "report": report_v1.PROMPT_VERSION,
     "report_chat": chat_v1.PROMPT_VERSION,
     "assistant_plan": assistant_v1.PROMPT_VERSION,
+    "assistant_agent_step": assistant_v1.PROMPT_VERSION,
     "assistant_answer": assistant_v1.PROMPT_VERSION,
+    "builder_agent_step": builder_agent_v1.PROMPT_VERSION,
+    "report_agent_step": report_agent_v1.PROMPT_VERSION,
+    "report_chat_agent_step": report_agent_v1.PROMPT_VERSION,
     "cso_profile_extract": cso_profile_extract_v1.PROMPT_VERSION,
 }
 
@@ -76,7 +82,11 @@ def _max_tokens_for(feature: str) -> int:
     if feature == "planner_interview":
         # Keep interview turns short — Amharic models otherwise loop.
         return 512
-    if feature.startswith("assistant") or feature == "cso_profile_extract":
+    if (
+        feature.startswith("assistant")
+        or feature.endswith("_agent_step")
+        or feature == "cso_profile_extract"
+    ):
         return 768
     if feature == "report_chat":
         return _CHAT_MAX_OUTPUT_TOKENS
@@ -90,7 +100,15 @@ def _temperature_for(feature: str) -> float:
         return 0.2
     if feature == "planner_interview":
         return 0.2
-    if feature in ("assistant_plan", "assistant_answer", "cso_profile_extract"):
+    if feature in (
+        "assistant_plan",
+        "assistant_agent_step",
+        "assistant_answer",
+        "builder_agent_step",
+        "report_agent_step",
+        "report_chat_agent_step",
+        "cso_profile_extract",
+    ):
         return 0.25
     return 0.4
 
@@ -102,6 +120,7 @@ class StructuredCallResult:
     prompt_version: str
     request_id: str
     latency_ms: int
+    tool_trace: list[dict[str, Any]] | None = None
 
 
 def _gemini_client() -> genai.Client:
@@ -136,7 +155,11 @@ def _cfa_model_for(feature: str) -> str:
         "report": settings.cfa_sandbox_model_report,
         "report_chat": settings.cfa_sandbox_model_chat,
         "assistant_plan": settings.cfa_sandbox_model_assistant,
+        "assistant_agent_step": settings.cfa_sandbox_model_assistant,
         "assistant_answer": settings.cfa_sandbox_model_assistant,
+        "builder_agent_step": settings.cfa_sandbox_model_builder,
+        "report_agent_step": settings.cfa_sandbox_model_report,
+        "report_chat_agent_step": settings.cfa_sandbox_model_chat,
         "cso_profile_extract": settings.cfa_sandbox_model_assistant,
     }
     return mapping.get(feature, settings.cfa_sandbox_model_planner)
@@ -153,7 +176,11 @@ def _gemini_model_for(feature: str) -> str:
         "report": settings.gemini_model_report,
         "report_chat": settings.gemini_model_chat,
         "assistant_plan": settings.gemini_model_assistant,
+        "assistant_agent_step": settings.gemini_model_assistant,
         "assistant_answer": settings.gemini_model_assistant,
+        "builder_agent_step": settings.gemini_model_builder,
+        "report_agent_step": settings.gemini_model_report,
+        "report_chat_agent_step": settings.gemini_model_chat,
         "cso_profile_extract": settings.gemini_model_assistant,
     }
     return mapping.get(feature, settings.gemini_model_planner)
@@ -308,7 +335,11 @@ def _gemini_gen_config(
     elif feature in (
         "report_chat",
         "assistant_plan",
+        "assistant_agent_step",
         "assistant_answer",
+        "builder_agent_step",
+        "report_agent_step",
+        "report_chat_agent_step",
         "planner_interview",
     ):
         gen_config_kwargs["max_output_tokens"] = _max_tokens_for(feature)
@@ -627,7 +658,7 @@ async def call_structured(
                     tokens_output=tokens_out,
                     latency_ms=latency_ms,
                     status="schema_validation_failed",
-                    error_message=str(exc)[:2000],
+                    error_message=_schema_error_message(exc, raw),
                 )
                 last_error = exc
                 logger.warning(
@@ -636,6 +667,8 @@ async def call_structured(
                     labeled,
                     attempt,
                 )
+                if attempt % max_attempts == 0:
+                    model_idx += 1
                 continue
 
             await _write_log(
@@ -799,7 +832,7 @@ async def iter_stream_structured(
                     tokens_output=tokens_out,
                     latency_ms=latency_ms,
                     status="schema_validation_failed",
-                    error_message=str(exc)[:2000],
+                    error_message=_schema_error_message(exc, raw),
                 )
                 last_error = exc
                 logger.warning(
@@ -808,6 +841,8 @@ async def iter_stream_structured(
                     labeled,
                     attempt,
                 )
+                if attempt % max_attempts == 0:
+                    model_idx += 1
                 continue
 
             await _write_log(
@@ -871,6 +906,11 @@ async def iter_stream_structured(
                 model_idx += 1
 
     raise BadRequestError(_user_message_for_ai_error(feature, last_error)) from last_error
+
+
+def _schema_error_message(exc: ValidationError, raw: str) -> str:
+    snippet = (raw or "").replace("\n", " ")[:400]
+    return f"{exc}\nraw={snippet}"[:2000]
 
 
 def _is_capacity_ai_error(exc: BaseException) -> bool:

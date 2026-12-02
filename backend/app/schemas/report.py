@@ -86,6 +86,7 @@ class ReportChatRequest(BaseModel):
 
 class ReportChatResponse(BaseModel):
     messages: list[ReportChatMessagePublic]
+    tool_trace: list[Any] | None = None
 
 
 class ExportPublic(BaseModel):

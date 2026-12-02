@@ -168,3 +168,4 @@ class QuestionReorder(BaseModel):
 class SurveyGenerateResponse(BaseModel):
     survey: SurveyPublic
     notes: str | None = None
+    tool_trace: list[Any] | None = None

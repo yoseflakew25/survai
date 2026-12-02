@@ -163,6 +163,8 @@ export function ReportView({ surveyId }: ReportViewProps) {
     activeId === 'generate-report' || activeId === 'regenerate-report';
   const [chatInput, setChatInput] = useState('');
   const [isReplying, setIsReplying] = useState(false);
+  const [chatStage, setChatStage] = useState<string | null>(null);
+  const [chatTool, setChatTool] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
@@ -346,6 +348,8 @@ export function ReportView({ surveyId }: ReportViewProps) {
       if (!message || isReplying || !report) return;
       setChatInput('');
       setIsReplying(true);
+      setChatStage('planning');
+      setChatTool(null);
 
       const optimistic: ReportChatMessage = {
         id: `optimistic-${Date.now()}`,
@@ -365,7 +369,12 @@ export function ReportView({ surveyId }: ReportViewProps) {
       ]);
 
       try {
-        const messages = await sendReportChat(report.id, message);
+        const { messages } = await sendReportChat(report.id, message, {
+          onStatus: ({ stage, tool }) => {
+            setChatStage(stage);
+            setChatTool(tool ?? null);
+          }
+        });
         queryClient.setQueryData(reportKeys.chat(report.id), messages);
       } catch (err) {
         queryClient.setQueryData(reportKeys.chat(report.id), previous);
@@ -375,6 +384,8 @@ export function ReportView({ surveyId }: ReportViewProps) {
         });
       } finally {
         setIsReplying(false);
+        setChatStage(null);
+        setChatTool(null);
       }
     },
     [chatInput, isReplying, queryClient, report, t]
@@ -974,17 +985,30 @@ export function ReportView({ surveyId }: ReportViewProps) {
                   >
                     <Icons.sparkles className='size-3' />
                   </div>
-                  <div className='flex items-center gap-1.5 rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2'>
-                    {[0, 1, 2].map((dot) => (
-                      <span
-                        key={dot}
-                        className='size-1.5 animate-bounce rounded-full bg-muted-foreground/50'
-                        style={{
-                          animationDelay: `${dot * 140}ms`,
-                          animationDuration: '900ms'
-                        }}
-                      />
-                    ))}
+                  <div className='flex flex-col gap-1 rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2'>
+                    <div className='flex items-center gap-1.5'>
+                      {[0, 1, 2].map((dot) => (
+                        <span
+                          key={dot}
+                          className='size-1.5 animate-bounce rounded-full bg-muted-foreground/50'
+                          style={{
+                            animationDelay: `${dot * 140}ms`,
+                            animationDuration: '900ms'
+                          }}
+                        />
+                      ))}
+                    </div>
+                    {chatStage ? (
+                      <p className='text-[10px] leading-tight text-muted-foreground'>
+                        {chatStage === 'tools' && chatTool
+                          ? t('chatStageTool', { tool: chatTool })
+                          : chatStage === 'answering'
+                            ? t('chatStageAnswering')
+                            : chatStage === 'saving'
+                              ? t('chatStageSaving')
+                              : t('chatStagePlanning')}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               ) : null}
