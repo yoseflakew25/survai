@@ -1,12 +1,12 @@
 <h1 align="center">Survai</h1>
 
 <p align="center">
-  <strong>Open-source AI survey lifecycle for M&amp;E and CSO teams</strong>
+  <strong>Design smarter surveys. Generate better insights. Make better decisions.</strong>
 </p>
 
 <p align="center">
-  Plan → Build → Review → Collect → Analyze → Report<br />
-  Deterministic metrics. Optional LLM assistance. Self-hostable.
+  An open-source, AI-assisted platform that takes an organization from<br />
+  <em>“We need to learn something”</em> to <em>“Here are reliable findings we can act on.”</em>
 </p>
 
 <p align="center">
@@ -17,38 +17,118 @@
 </p>
 
 <p align="center">
+  <a href="#what-is-survai">What is Survai</a> ·
+  <a href="#the-lifecycle">Lifecycle</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#features">Features</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#configuration">Config</a> ·
   <a href="OPEN_SOURCE.md">OSS scope</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="SECURITY.md">Security</a>
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 <p align="center">
-  <img src="frontend/public/landing-v2/media/hero-demo.png" alt="Survai landing preview" width="920" />
+  <img src="frontend/public/landing-v2/media/hero-demo.png" alt="Survai product preview" width="920" />
 </p>
 
 ---
 
-## Why Survai
+## What is Survai
 
-CSOs and M&E teams still bounce between Word docs, Kobo/ODK, spreadsheets, and donor report templates. Survai keeps the full lifecycle in one workspace:
+Survai is an **end-to-end survey lifecycle workspace** for monitoring & evaluation (M&E) teams, civil society organizations (CSOs), researchers, and program staff.
 
-| Stage | What you get |
+Most teams still split the work across Word docs (planning), a form tool (collection), spreadsheets (analysis), and another document (donor report). That handoff is slow, error-prone, and hard to trust when leadership asks “what should we do next?”
+
+Survai keeps that path in **one product**:
+
+1. Turn a research goal into a structured plan  
+2. Build and review a questionnaire with human control  
+3. Collect responses on the web  
+4. Compute statistics deterministically  
+5. Generate grounded narrative reports — and ask follow-up questions  
+
+It was shaped with Ethiopian civil society partners (including DICDO via Code for Africa) and is designed to scale beyond a single organization. The public repo ships the **application**; it does not ship partner respondent data or hosted AI credentials ([`OPEN_SOURCE.md`](./OPEN_SOURCE.md)).
+
+### The problem it solves
+
+| Friction | What happens today |
 | --- | --- |
-| **Plan** | Research goal → structured survey plan |
-| **Build** | AI-assisted questionnaire with full human edit control |
-| **Review** | Design-quality checks before publish |
-| **Collect** | Public web collection (`/s/...`) |
-| **Analyze** | Deterministic stats, filters, saved views |
-| **Report** | Narrative reports + chat grounded in computed metrics |
-| **Assistant** | Org knowledge-base chat across surveys, reports, and reviews |
+| **Planning** | Questions get written before objective, audience, and decisions are clear |
+| **Question quality** | Leading, ambiguous, or double-barreled items hurt data quality |
+| **Fragmentation** | Create → collect → analyze → report live in separate tools |
+| **Analysis effort** | Cleaning, filtering, and cross-tabs eat hours in spreadsheets |
+| **Reporting effort** | Turning numbers into a clear report is manual and repetitive |
+| **Trust gap** | Generative AI that invents percentages makes M&E outputs unsafe |
 
-**Core rule:** AI drafts language; Python/SQL owns the numbers. Metrics are never invented by the model.
+### How Survai is different
 
-Pilot context (DICDO / Code for Africa) informed the product — see [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md). Real partner data is **not** in this repo ([`OPEN_SOURCE.md`](./OPEN_SOURCE.md)).
+> **Use AI where judgment, language, synthesis, and drafting help.  
+> Use deterministic software where exact calculations, integrity, filtering, and reproducibility matter.**
+
+| Survai does | Survai does not |
+| --- | --- |
+| Draft plans, questions, reviews, and report prose with an LLM | Invent counts, rates, means, or cross-tabs inside the model |
+| Let humans edit, reject, or accept every AI draft before publish/report | Autonomously publish surveys or ship donor reports without review |
+| Ground report/assistant answers in computed metrics + retrieved org knowledge | Treat the LLM as the analytics engine |
+| Run fully self-hosted (Next.js + FastAPI + Postgres) | Require a proprietary SaaS lock-in to use the codebase |
+
+**Numerical integrity is the north star:** 0% statistical numerical hallucinations — every figure in a report or chat must come from the analytics engine (or an explicit “insufficient data” answer).
+
+### Who it’s for
+
+| Persona | They care about | Survai helps with |
+| --- | --- | --- |
+| **Program / M&E officer** | Reliable data, fast analysis, donor-ready outputs | Planner → builder → analytics → reports |
+| **Field / enumerator** | Clear, fast collection on phone or laptop | Public collection links (`/s/...`) |
+| **Research / policy user** | Method quality and useful comparisons | Planner, reviewer, analytics |
+| **Program manager / executive** | Quick understanding and decisions | Report generator + report chat |
+
+Broader audience: CSOs, NGOs, research groups, and policy teams that need trustworthy survey workflows — not a chatbot that “guesses” statistics.
+
+---
+
+## The lifecycle
+
+```text
+Define goal → Plan → Build → Review → Publish → Collect → Analyze → Report → Ask
+```
+
+| Stage | Module | What you get | AI role |
+| --- | --- | --- | --- |
+| **Plan** | Survey Planner | Objectives, research questions, audience, proposed sections | Draft / refine the plan from natural language |
+| **Build** | Survey Builder | Sections, question types, branching, versions | First draft from the plan; full manual edit always available |
+| **Review** | Survey Reviewer | Flags for wording, bias risk, structure, burden | Suggests rewrites with explanations — humans decide |
+| **Collect** | Collection | Responsive web survey for respondents | Not required for core collection |
+| **Analyze** | Statistics & analysis | Counts, rates, distributions, filters, saved views | **None for core math** — Python/SQL only |
+| **Report** | Report generator + chat | Structured narrative + follow-up Q&A | Prose grounded in injected metrics + selected evidence |
+| **Assist** | Org Assistant | Cross-survey workspace chat | RAG over indexed knowledge + tools for live metrics / reports |
+
+### A typical journey
+
+1. **Define** — Staff describe what they want to learn and which decision the survey should support.  
+2. **Plan** — Planner proposes objectives, research questions, respondents, and sections; humans edit.  
+3. **Build** — Builder generates a draft questionnaire (or start blank); staff edit structure and logic.  
+4. **Review** — Reviewer flags quality issues before anything goes live.  
+5. **Publish** — Share a collection link; configure anonymous vs identified response settings.  
+6. **Collect** — Respondents submit through a simple web flow.  
+7. **Analyze** — The platform computes reproducible stats, charts, filters, and saved views.  
+8. **Report** — Generator writes a structured report from validated metrics (not invented numbers).  
+9. **Ask** — Chat with a report, or open **Org Assistant** to ask across surveys, reviews, and reports with retrieval + allowlisted tools.
+
+### Org Assistant (knowledge-base chat)
+
+Beyond a single survey, Survai indexes organization knowledge (surveys, reports, reviews, org profile) and lets staff ask questions in natural language. The assistant:
+
+- Retrieves relevant chunks (local embeddings via FastEmbed)  
+- May call structured tools for live analytics, saved views, or report payloads  
+- Answers with citations / metric refs when data exists — or says data is insufficient  
+
+This is a **light tool-loop agent** on top of a shared harness — not an unconstrained “agent that can do anything.”
+
+### What Survai is not (by design)
+
+- Not a full offline mobile ODK/Kobo replacement  
+- Not a panel recruiter or complex sampling/weighting suite  
+- Not autonomous decision-making without human review  
+- Not a replacement for specialist statisticians on advanced causal studies  
 
 ---
 
@@ -75,7 +155,7 @@ bun run dev
 | API docs | http://localhost:8000/docs |
 | Health | http://localhost:8000/api/v1/health |
 
-Bootstrap admin credentials come from `FIRST_SUPERUSER_*` in `backend/.env` (defaults are local-only placeholders).
+Bootstrap admin credentials come from `FIRST_SUPERUSER_*` in `backend/.env` (local placeholders only).
 
 ### API without Docker for the app process
 
@@ -94,18 +174,18 @@ More detail: [`backend/README.md`](./backend/README.md) · [`frontend/README.md`
 
 ---
 
-## Features
+## Platform capabilities
 
-- **Org workspaces** — seats, invites, feature flags, JWT + httpOnly cookies (email OTP + optional Google sign-in)
-- **Survey builder** — sections, question types, branching, versioning
-- **Collection** — respondent-facing flow; anonymous or identified modes
-- **Analytics** — counts, rates, distributions, comparisons; saved analysis views
-- **Reports** — generate + stream progress; chat over report metrics
-- **Org assistant** — RAG over indexed surveys/reports/reviews + light tool loop (analytics / saved views / reports)
-- **i18n** — UI locale support for org users
-- **Optional jobs** — Redis/ARQ for long report work; inline fallback when Redis is unset
+- **Org workspaces** — seats, invites, feature flags; JWT + httpOnly cookies; email OTP + optional Google sign-in  
+- **Survey builder** — sections, question types, conditional branching, versioning  
+- **Collection** — public respondent flow; anonymous or identified modes  
+- **Analytics** — deterministic counts/rates/distributions/comparisons; saved analysis views  
+- **Reports** — streaming generation; chat grounded in metrics snapshots  
+- **Org assistant** — RAG + light tools across the org knowledge index  
+- **i18n** — UI locale support for org users  
+- **Jobs** — optional Redis/ARQ for long report work; inline fallback when Redis is unset  
 
-AI is **optional**. Without `CFA_SANDBOX_API_KEY` / `GEMINI_API_KEY`, CRUD and analytics still run; LLM routes return clear errors.
+**AI is optional.** Without `CFA_SANDBOX_API_KEY` / `GEMINI_API_KEY`, CRUD and analytics still run; LLM routes fail clearly until you add a key.
 
 ---
 
@@ -128,7 +208,7 @@ flowchart LR
 | API | FastAPI, SQLAlchemy 2 async, Alembic, Pydantic v2 |
 | Data | PostgreSQL 16 |
 | AI | `backend/app/ai/client.py` — CfA sandbox primary, Gemini backup |
-| Embeddings | FastEmbed · `BAAI/bge-small-en-v1.5` (runtime download; MIT model card) |
+| Embeddings | FastEmbed · `BAAI/bge-small-en-v1.5` (runtime download) |
 
 ```
 survai/
@@ -140,13 +220,13 @@ survai/
 └── SECURITY.md
 ```
 
-Invariant: **responses → analytics metrics → optional LLM narrative** — never the reverse for numbers.
+**Invariant:** responses → analytics metrics → optional LLM narrative — never the reverse for numbers.
 
 ---
 
 ## Configuration
 
-Templates (copy, never commit secrets):
+Templates (copy; never commit secrets):
 
 - [`backend/.env.example`](./backend/.env.example)
 - [`backend/.env.production.example`](./backend/.env.production.example)
@@ -170,27 +250,24 @@ Production refuses weak JWT / bootstrap passwords and localhost public URLs. See
 
 | Doc | Contents |
 | --- | --- |
-| [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md) | Full product brief (personas, requirements, trust model) |
+| [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md) | Full product brief (requirements, personas, trust model) |
 | [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) | MIT rationale, out-of-scope cut, governance |
-| [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | Kiranism starter + model license notes |
-| [`status.md`](./status.md) / [`plan.md`](./plan.md) | Living engineering notes (not required to self-host) |
+| [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | Dashboard starter + model license notes |
+| [`status.md`](./status.md) / [`plan.md`](./plan.md) | Living engineering notes |
 | [`PRODUCT.md`](./PRODUCT.md) / [`DESIGN.md`](./DESIGN.md) | Short product / design pointers |
 
 ---
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md). Bug / feature templates live under [`.github/ISSUE_TEMPLATE`](./.github/ISSUE_TEMPLATE).
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md). Issue templates: [`.github/ISSUE_TEMPLATE`](./.github/ISSUE_TEMPLATE).
 
 ```bash
-# Backend tests
 cd backend && .venv/bin/python -m pytest -q
-
-# Frontend checks
 cd frontend && bun run typecheck && bun run lint
 ```
 
-Security issues: **private report only** — [`SECURITY.md`](./SECURITY.md).
+Security reports: **private only** — [`SECURITY.md`](./SECURITY.md).
 
 ---
 
