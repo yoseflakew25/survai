@@ -9,6 +9,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.agent_run import persist_agent_run
 from app.ai.client import StructuredCallResult, call_structured
 from app.ai.harness import (
     AgentLoopResult,
@@ -214,14 +215,23 @@ async def iter_builder_tools(
         tool_trace=tool_trace,
         decide_step=decide_step,
         dispatch_tool=dispatch_tool,
+        surface="builder",
     ):
         if event == "done":
             assert isinstance(payload, AgentLoopResult)
+            if payload.run is not None:
+                await persist_agent_run(
+                    session,
+                    run=payload.run,
+                    user_id=user_id,
+                    extra_meta={"org_id": str(organization_id)},
+                )
             yield (
                 "done",
                 {
                     "observations": payload.observations,
                     "tool_trace": payload.tool_trace,
+                    "agent_run": payload.run.summary() if payload.run else None,
                 },
             )
         else:

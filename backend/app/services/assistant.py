@@ -11,6 +11,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.agent_run import persist_agent_run
 from app.ai.client import call_structured, iter_stream_structured
 from app.ai.harness import (
     AgentLoopResult,
@@ -396,6 +397,7 @@ class AssistantService:
             tool_trace=tool_trace,
             decide_step=decide_step,
             dispatch_tool=dispatch_tool,
+            surface="assistant",
         ):
             if event == "done":
                 assert isinstance(payload, AgentLoopResult)
@@ -405,6 +407,15 @@ class AssistantService:
         assert loop_result is not None
         observations = loop_result.observations
         tool_trace = loop_result.tool_trace
+        agent_run_id: str | None = None
+        if loop_result.run is not None:
+            agent_run_id = loop_result.run.run_id
+            await persist_agent_run(
+                self.session,
+                run=loop_result.run,
+                user_id=user.id,
+                extra_meta={"thread_id": str(thread.id), "org_id": str(org_id)},
+            )
 
         yield ("status", {"stage": "answering"})
         answer_system = (
@@ -424,6 +435,7 @@ class AssistantService:
             "thread_id": str(thread.id),
             "org_id": str(org_id),
             "ui_locale": ui_locale,
+            "agent_run_id": agent_run_id,
         }
 
         answer: AssistantAnswerOutput | None = None
