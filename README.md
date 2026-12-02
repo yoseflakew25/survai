@@ -22,11 +22,30 @@
 </p>
 
 <p align="center">
-  <a href="#1-executive-summary">Product</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#getting-started">Self-host</a> ·
   <a href="#11-technical-architecture">Architecture</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#20-glossary">Glossary</a>
+  <a href="#1-executive-summary">Product</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
 </p>
+
+---
+
+## Quick start
+
+```bash
+# API + Postgres
+cd backend && cp .env.example .env && docker compose up --build
+
+# App (separate terminal)
+cd frontend && cp .env.example .env.local && bun install && bun run dev
+```
+
+- App: http://localhost:3000  
+- API docs: http://localhost:8000/docs  
+
+Optional AI keys go in `backend/.env` (`CFA_SANDBOX_API_KEY` and/or `GEMINI_API_KEY`). Full setup: [Getting started](#getting-started). Contributors: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
@@ -35,10 +54,11 @@
 | Field | Value |
 | --- | --- |
 | **Product** | Survai |
-| **License** | MIT — see [`LICENSE`](./LICENSE) and [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) |
+| **License** | MIT — [`LICENSE`](./LICENSE), [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) |
 | **Pilot partners** | Code for Africa (CfA); Dire Integrated Community Development Organization (DICDO) |
 | **Engineering status** | Plan→Reports + Org Assistant live — see `status.md` |
 | **Repo** | Full-stack monorepo (`frontend/` + `backend/`) |
+| **Community** | [`CONTRIBUTING.md`](./CONTRIBUTING.md) · [`SECURITY.md`](./SECURITY.md) |
 
 This README is the **canonical product + engineering brief**: product requirements, trust model, and how to run the codebase. Living implementation notes: `status.md` / `plan.md` (internal planning history; not required to self-host).
 
@@ -46,6 +66,7 @@ This README is the **canonical product + engineering brief**: product requiremen
 
 ## Table of contents
 
+- [Quick start](#quick-start)
 1. [Executive summary](#1-executive-summary)
 2. [Product context & validation](#2-product-context--validation)
 3. [Problem definition](#3-problem-definition)
@@ -69,6 +90,7 @@ This README is the **canonical product + engineering brief**: product requiremen
 - [Getting started](#getting-started)
 - [Repository structure](#repository-structure)
 - [Canonical product language](#appendix-b--canonical-product-language)
+- [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [License](./LICENSE)
 
 ---
 
