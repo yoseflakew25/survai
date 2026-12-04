@@ -15,7 +15,7 @@ const fontSans = IBM_Plex_Sans({
   display: 'swap'
 });
 
-/** Condensed display — landing hero headline only. */
+/** Condensed display — landing hero / footer / auth showcase. */
 const fontCondensed = IBM_Plex_Sans_Condensed({
   subsets: ['latin'],
   weight: ['600', '700'],

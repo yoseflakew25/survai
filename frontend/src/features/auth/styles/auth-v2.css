@@ -14,7 +14,8 @@
   --hh: 60px;
   --sans: var(--font-sans);
   --mono: var(--font-mono);
-  --display: var(--font-plex-condensed), var(--font-sans);
+  --display: var(--font-plex-condensed), var(--font-plex-sans), var(--font-noto-ethiopic),
+    sans-serif;
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --destructive: #c23b3b;
 
@@ -276,12 +277,13 @@
 
 .auth-showcase-wordmark {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--font-plex-condensed), var(--font-plex-sans), sans-serif;
   font-size: clamp(56px, 9vw, 120px);
   font-weight: 700;
-  line-height: 0.78;
-  letter-spacing: -0.06em;
-  text-transform: lowercase;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  font-synthesis: none;
 }
 
 .auth-showcase-wordmark .ai {

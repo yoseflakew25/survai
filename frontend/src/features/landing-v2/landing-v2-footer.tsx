@@ -92,21 +92,18 @@ export function LandingV2Footer() {
         </div>
 
         <p className='ftr-bot-wordmark' aria-label='survai'>
-          {Array.from('survai').map((letter, index) => (
+          {Array.from('SURVAI').map((letter, index) => (
             <span
               key={`${letter}-${index}`}
               className={`ftr-letter${index >= 4 ? ' is-mint' : ''}`}
               style={{ '--i': index } as CSSProperties}
             >
-              <span className='ftr-letter-clip'>
-                <span className='ftr-letter-stack' aria-hidden='true'>
-                  <span className='ftr-letter-face'>{letter}</span>
-                  <span className='ftr-letter-face ftr-letter-face-alt'>{letter}</span>
-                </span>
-                <span className='ftr-letter-sr'>{letter}</span>
+              <span className='ftr-letter-ghost' aria-hidden='true'>
+                {letter}
               </span>
-              <span className='ftr-letter-col' aria-hidden='true' />
-              <span className='ftr-letter-tick' aria-hidden='true' />
+              <span className='ftr-letter-face' aria-hidden='true'>
+                {letter}
+              </span>
             </span>
           ))}
         </p>

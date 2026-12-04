@@ -30,8 +30,8 @@ export function AuthShowcase() {
         </ol>
 
         <p className='auth-showcase-wordmark'>
-          <span>surv</span>
-          <span className='ai'>ai</span>
+          <span>SURV</span>
+          <span className='ai'>AI</span>
         </p>
       </div>
     </aside>
