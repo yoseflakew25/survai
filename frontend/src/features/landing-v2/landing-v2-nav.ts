@@ -28,3 +28,11 @@ export const LANDING_HEADER_NAV: LandingSectionId[] = [
   'principles',
   'faq'
 ];
+
+/** Bottom hero nav (ACRONYM-style chrome while at top of page). */
+export const LANDING_HERO_NAV: LandingSectionId[] = [
+  'lifecycle',
+  'about',
+  'trust',
+  'faq'
+];

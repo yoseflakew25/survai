@@ -1,4 +1,8 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import {
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Condensed
+} from 'next/font/google';
 import localFont from 'next/font/local';
 
 import { cn } from '@/lib/utils';
@@ -8,6 +12,14 @@ const fontSans = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: 'variable',
   variable: '--font-plex-sans',
+  display: 'swap'
+});
+
+/** Condensed display — landing hero headline only. */
+const fontCondensed = IBM_Plex_Sans_Condensed({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-plex-condensed',
   display: 'swap'
 });
 
@@ -37,6 +49,7 @@ const fontEthiopic = localFont({
 
 export const fontVariables = cn(
   fontSans.variable,
+  fontCondensed.variable,
   fontMono.variable,
   fontEthiopic.variable
 );

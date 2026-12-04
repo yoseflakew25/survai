@@ -92,10 +92,15 @@ function AcceptInviteFallback() {
 
 export default function AcceptInvitePage() {
   const t = useTranslations('team');
+  const tAuth = useTranslations('auth');
 
   return (
     <AuthShell>
       <div className='auth-head'>
+        <p className='auth-step-eyebrow'>
+          <i />
+          {tAuth('kickerInvite')}
+        </p>
         <h1 className='auth-title'>{t('acceptInviteHeading')}</h1>
         <p className='auth-subtitle'>{t('acceptInviteBody')}</p>
       </div>

@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { ComponentProps } from 'react';
-import { SurvaiLockup } from '@/components/survai-logo';
+import type { ComponentProps, CSSProperties } from 'react';
 
 function SignUpLink({ className, children, ...rest }: Omit<ComponentProps<typeof Link>, 'href'>) {
   return (
@@ -30,50 +29,39 @@ export function LandingV2Footer() {
 
   return (
     <footer className='ftr' id='get-started'>
-      <div className='ftr-top cell-grey'>
+      <div className='ftr-top cell-mint'>
         <div className='ftr-close-copy'>
+          <p className='label section-kicker ftr-close-kicker'>
+            <i />
+            {t('nav.getStarted')}
+          </p>
           <h2 className='ftr-close'>{t('cta.title')}</h2>
           <div className='ftr-close-actions'>
-            <SignUpLink className='btn-dark'>
-              <span className='roll'>
-                <span>{t('cta.create')}</span>
-                <span>{t('cta.create')}</span>
-              </span>
+            <SignUpLink className='hero-nav-cta ftr-close-cta'>
+              <span>{t('cta.create')}</span>
               <svg className='arr' viewBox='0 0 16 16' aria-hidden='true'>
                 <path d='M1 8h13M9 3l5 5-5 5' />
               </svg>
             </SignUpLink>
-            <Link className='mono-link' href='/dashboard/overview'>
-              <span className='roll'>
-                <span>{t('cta.dashboard')}</span>
-                <span>{t('cta.dashboard')}</span>
-              </span>
-              <svg className='arr' viewBox='0 0 16 16' aria-hidden='true'>
-                <path d='M1 8h13M9 3l5 5-5 5' />
-              </svg>
+            <Link className='ftr-close-secondary' href='/dashboard/overview'>
+              {t('cta.dashboard')}
             </Link>
           </div>
         </div>
 
         <div className='ftr-top-side'>
           <nav className='ftr-nav' aria-label='Footer'>
-            <a href='#lifecycle'>
-              <span className='roll'>
-                <span>{t('nav.lifecycle')}</span>
-                <span>{t('nav.lifecycle')}</span>
-              </span>
+            <a href='#lifecycle' className='ftr-nav-link'>
+              <i />
+              <span>{t('nav.lifecycle')}</span>
             </a>
-            <a href='#about'>
-              <span className='roll'>
-                <span>{t('nav.about')}</span>
-                <span>{t('nav.about')}</span>
-              </span>
+            <a href='#about' className='ftr-nav-link'>
+              <i />
+              <span>{t('nav.about')}</span>
             </a>
-            <a href='#faq'>
-              <span className='roll'>
-                <span>{t('nav.faq')}</span>
-                <span>{t('nav.faq')}</span>
-              </span>
+            <a href='#faq' className='ftr-nav-link'>
+              <i />
+              <span>{t('nav.faq')}</span>
             </a>
           </nav>
           <a
@@ -92,29 +80,41 @@ export function LandingV2Footer() {
         </div>
       </div>
 
-      <div className='ftr-bot'>
-        <div className='ftr-brand cell-dark'>
-          <div className='ftr-brand-main'>
-            <SurvaiLockup className='ftr-lockup-svg' onDark />
-            <p className='ftr-tagline'>{t('footer.tagline')}</p>
-          </div>
-          <div className='ftr-legal'>
-            <span>{t('footer.copyright', { year })}</span>
-            <span>{t('footer.shaped')}</span>
-          </div>
+      <div className='ftr-bot cell-dark'>
+        <div className='ftr-bot-grid' aria-hidden='true' />
+
+        <div className='ftr-bot-meta'>
+          <p className='ftr-bot-note'>
+            <i />
+            {t('footer.ctaNote')}
+          </p>
+          <p className='ftr-bot-shaped'>{t('footer.shaped')}</p>
         </div>
-        <SignUpLink className='ftr-cta cell-mint' id='footer-contact'>
-          <div className='ftr-cta-top'>
-            <p className='ftr-cta-kicker'>{t('nav.getStarted')}</p>
-            <p className='ftr-cta-title'>{t('cta.create')}</p>
-          </div>
-          <div className='ftr-cta-bot'>
-            <p className='ftr-cta-note'>{t('footer.ctaNote')}</p>
-            <svg className='big-arrow' viewBox='0 0 120 120' aria-hidden='true'>
-              <path d='M1 119L119 1M1 1h118v118' />
-            </svg>
-          </div>
-        </SignUpLink>
+
+        <p className='ftr-bot-wordmark' aria-label='survai'>
+          {Array.from('survai').map((letter, index) => (
+            <span
+              key={`${letter}-${index}`}
+              className={`ftr-letter${index >= 4 ? ' is-mint' : ''}`}
+              style={{ '--i': index } as CSSProperties}
+            >
+              <span className='ftr-letter-clip'>
+                <span className='ftr-letter-stack' aria-hidden='true'>
+                  <span className='ftr-letter-face'>{letter}</span>
+                  <span className='ftr-letter-face ftr-letter-face-alt'>{letter}</span>
+                </span>
+                <span className='ftr-letter-sr'>{letter}</span>
+              </span>
+              <span className='ftr-letter-col' aria-hidden='true' />
+              <span className='ftr-letter-tick' aria-hidden='true' />
+            </span>
+          ))}
+        </p>
+
+        <div className='ftr-bot-rail'>
+          <p className='ftr-tagline'>{t('footer.tagline')}</p>
+          <span className='ftr-legal'>{t('footer.copyright', { year })}</span>
+        </div>
       </div>
     </footer>
   );

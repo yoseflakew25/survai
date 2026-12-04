@@ -264,6 +264,28 @@ export function useLandingV2Effects(rootRef: RefObject<HTMLDivElement | null>, o
     });
     if (document.fonts?.ready) void document.fonts.ready.then(() => tone.refreshAll());
 
+    const hero = q<HTMLElement>('.hero');
+    let heroIo: IntersectionObserver | undefined;
+    let onHeroScrollFallback: (() => void) | undefined;
+    const setScrolled = (scrolled: boolean) => {
+      root.classList.toggle('is-scrolled', scrolled);
+    };
+    if (hero && 'IntersectionObserver' in window) {
+      heroIo = new IntersectionObserver(
+        ([entry]) => {
+          // Leave hero when less than ~55% of it remains in view.
+          setScrolled(!entry.isIntersecting || entry.intersectionRatio < 0.55);
+        },
+        { threshold: [0, 0.55, 1] }
+      );
+      heroIo.observe(hero);
+    } else {
+      onHeroScrollFallback = () =>
+        setScrolled(window.scrollY > window.innerHeight * 0.45);
+      onHeroScrollFallback();
+      window.addEventListener('scroll', onHeroScrollFallback, { passive: true });
+    }
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && menuOpenRef.current) opts.setMenuOpen(false);
     };
@@ -273,6 +295,10 @@ export function useLandingV2Effects(rootRef: RefObject<HTMLDivElement | null>, o
       clearInterval(clockIv);
       if (clockAltIv) clearInterval(clockAltIv);
       io?.disconnect();
+      heroIo?.disconnect();
+      if (onHeroScrollFallback) {
+        window.removeEventListener('scroll', onHeroScrollFallback);
+      }
       teamCleanups.forEach((fn) => fn());
       pp?.removeEventListener('click', onPrev);
       pn?.removeEventListener('click', onNext);

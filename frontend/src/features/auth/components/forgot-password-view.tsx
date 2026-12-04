@@ -160,7 +160,7 @@ export default function ForgotPasswordViewPage() {
     <AuthShell>
       <div className='auth-head'>
         <p className='auth-step-eyebrow'>
-          <span className='auth-step-dot' aria-hidden='true' />
+          <i />
           <span>{done ? '02 / 02' : step === 'otp' ? '02 / 02' : '01 / 02'}</span>
         </p>
         <h1 className='auth-title'>

@@ -205,8 +205,12 @@
     "resetFailed": "Reset failed",
     "resendResetInbox": "Check your inbox for a new reset code.",
     "devCode": "Dev code",
-    "showcaseEyebrow": "Survey Copilot · M&E ready",
-    "showcaseHeadline": "From first question to final report\nwithout inventing a single number.",
+    "kickerSignIn": "Sign in",
+    "kickerSignUp": "Get started",
+    "kickerVerify": "Verify",
+    "kickerInvite": "Invite",
+    "showcaseEyebrow": "Survey lifecycle",
+    "showcaseHeadline": "Design smarter surveys\nGenerate better insights.",
     "showcasePlan": "Plan",
     "showcasePlanMeta": "Research design drafted with AI",
     "showcaseQuestions": "questions",
@@ -1890,6 +1894,7 @@
       "aria": "Survey workflow stages"
     },
     "hero": {
+      "aria": "Survai introduction",
       "badgeName": "Survai",
       "badgeTagline": "For CSOs",
       "welcomeTo": "Welcome to",
@@ -1898,9 +1903,12 @@
       "title": "All your survey work,",
       "titleLine2": "in one platform.",
       "subtitle": "Run the survey and hand donors a report that still matches the raw responses.",
+      "line1": "Design smarter surveys",
+      "line2": "Generate better insights",
       "panelTitle1": "Design smarter surveys.",
       "panelTitle2": "Make better decisions.",
       "panelBody": "From research goal to donor-ready report — plan, build, collect, analyze, and write in one place. AI helps you draft; you stay in control of every finding.",
+      "scrollCue": "[ Scroll to discover ]",
       "planPrompt": "What do you need to learn — and decide?",
       "planStart": "Start planning",
       "placeholder": "e.g. What changed after last year’s training?",
@@ -2209,7 +2217,7 @@
       "word": "Ask"
     },
     "cta": {
-      "title": "Ready to run your\nnext survey in one place?",
+      "title": "Ready to run your next survey\nin one place?",
       "subtitle": "Free account to plan and collect. Open the dashboard if your team is already in the field.",
       "create": "Create account",
       "dashboard": "Open dashboard"

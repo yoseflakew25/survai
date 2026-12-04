@@ -95,6 +95,10 @@ export default function SignInViewPage() {
   return (
     <AuthShell>
       <div className='auth-head'>
+        <p className='auth-step-eyebrow'>
+          <i />
+          {t('kickerSignIn')}
+        </p>
         <h1 className='auth-title'>{t('signInTitle')}</h1>
         <p className='auth-subtitle'>{t('signInSubtitle')}</p>
       </div>

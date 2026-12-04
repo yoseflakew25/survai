@@ -158,6 +158,10 @@ export default function SignUpViewPage() {
   return (
     <AuthShell>
       <div className='auth-head'>
+        <p className='auth-step-eyebrow'>
+          <i />
+          {step === 'otp' ? t('kickerVerify') : t('kickerSignUp')}
+        </p>
         <h1 className='auth-title'>{step === 'otp' ? t('verifyEmailTitle') : t('signUpTitle')}</h1>
         <p className='auth-subtitle'>
           {step === 'otp' ? t('otpSentTo', { email: pendingEmail }) : t('signUpBody')}

@@ -10,9 +10,13 @@ export function AuthShowcase() {
 
   return (
     <aside className='auth-showcase' aria-hidden='true'>
+      <div className='auth-showcase-grid' />
       <div className='auth-showcase-inner'>
         <div>
-          <p className='auth-showcase-eyebrow'>{tAuth('showcaseEyebrow')}</p>
+          <p className='auth-showcase-eyebrow'>
+            <i />
+            {tAuth('showcaseEyebrow')}
+          </p>
           <p className='auth-showcase-headline'>{tAuth('showcaseHeadline')}</p>
         </div>
 
@@ -25,7 +29,7 @@ export function AuthShowcase() {
           ))}
         </ol>
 
-        <p className='auth-showcase-wordmark' aria-hidden='true'>
+        <p className='auth-showcase-wordmark'>
           <span>surv</span>
           <span className='ai'>ai</span>
         </p>

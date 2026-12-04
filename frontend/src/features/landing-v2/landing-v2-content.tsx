@@ -6,15 +6,15 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type ComponentProps, type ReactNode } from 'react';
 import { SurvaiLogo } from '@/components/survai-logo';
 import { LandingV2Footer } from '@/features/landing-v2/landing-v2-footer';
-import { HeroWorkflowStage } from '@/features/landing-v2/hero-workflow-stage';
-import { LandingCtaSplit } from '@/features/landing-v2/landing-v2-cta-split';
 import {
   LANDING_HEADER_NAV,
+  LANDING_HERO_NAV,
   LANDING_NAV
 } from '@/features/landing-v2/landing-v2-nav';
 import { LandingNavLinks } from '@/features/landing-v2/landing-v2-nav-links';
 import { LandingLanguageSwitcher } from '@/features/landing-v2/landing-v2-language-switcher';
 import { LandingSectionHead } from '@/features/landing-v2/landing-v2-section-head';
+import { cn } from '@/lib/utils';
 
 type Props = {
   menuOpen: boolean;
@@ -46,91 +46,21 @@ const HEADER_NAV = LANDING_NAV.filter((item) =>
   (LANDING_HEADER_NAV as readonly string[]).includes(item.id)
 );
 
+const HERO_NAV = LANDING_NAV.filter((item) =>
+  (LANDING_HERO_NAV as readonly string[]).includes(item.id)
+);
+
 const CtaArrow = () => (
   <svg className='arr' viewBox='0 0 16 16' aria-hidden='true'>
     <path d='M1 8h13M9 3l5 5-5 5' />
   </svg>
 );
 
-const WORKFLOW_ART: Record<(typeof STAGE_IDS)[number], string> = {
-  plan: 'art-plan',
-  build: 'art-build',
-  review: 'art-build',
-  collect: 'art-collect',
-  analyze: 'art-analyze',
-  report: 'art-report'
-};
-
-function WorkflowArt({ id }: { id: (typeof STAGE_IDS)[number] }) {
-  if (id === 'plan') {
-    return (
-      <svg viewBox='0 0 180 180' className={`art ${WORKFLOW_ART[id]}`}>
-        <circle cx='90' cy='90' r='88' className='dash' />
-        <g className='spin'>
-          <ellipse cx='90' cy='90' rx='30' ry='45' />
-          <ellipse cx='90' cy='90' rx='45' ry='30' />
-          <ellipse cx='90' cy='90' rx='60' ry='20' />
-          <ellipse cx='90' cy='90' rx='20' ry='60' />
-          <ellipse cx='90' cy='90' rx='75' ry='10' />
-          <ellipse cx='90' cy='90' rx='10' ry='75' />
-        </g>
-      </svg>
-    );
-  }
-  if (id === 'build' || id === 'review') {
-    return (
-      <svg viewBox='0 0 180 180' className={`art ${WORKFLOW_ART[id]}`}>
-        <rect x='1' y='1' width='178' height='178' className='dash' />
-        <g className='stack'>
-          <rect x='30' y='28' width='120' height='22' rx='3' />
-          <rect x='30' y='62' width='96' height='22' rx='3' />
-          <rect x='30' y='96' width='120' height='22' rx='3' />
-          <rect x='30' y='130' width='70' height='22' rx='3' />
-        </g>
-        <path d='M18 39h6M18 73h6M18 107h6M18 141h6' />
-      </svg>
-    );
-  }
-  if (id === 'collect') {
-    return (
-      <svg viewBox='0 0 180 180' className={`art ${WORKFLOW_ART[id]}`}>
-        <circle cx='90' cy='90' r='88' />
-        <g className='rays' />
-        <circle cx='90' cy='90' r='4' className='fill' />
-        <circle cx='90' cy='90' r='10' />
-      </svg>
-    );
-  }
-  if (id === 'analyze') {
-    return (
-      <svg viewBox='0 0 180 180' className={`art ${WORKFLOW_ART[id]}`}>
-        <circle cx='90' cy='90' r='88' className='dash' />
-        <g className='bars'>
-          <rect x='42' y='100' width='14' height='40' />
-          <rect x='62' y='80' width='14' height='60' />
-          <rect x='82' y='60' width='14' height='80' />
-          <rect x='102' y='88' width='14' height='52' />
-          <rect x='122' y='48' width='14' height='92' />
-        </g>
-        <path d='M34 140h112' />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox='0 0 180 180' className={`art ${WORKFLOW_ART[id]}`}>
-      <circle cx='90' cy='90' r='80' className='dash' />
-      <circle cx='90' cy='90' r='86' className='dash' />
-      <rect x='58' y='44' width='64' height='92' rx='2' />
-      <path className='ln' d='M68 60h44M68 72h44M68 84h30M68 104h44M68 116h22' />
-      <g className='orbit'>
-        <rect x='166' y='86' width='7' height='7' className='fill' />
-      </g>
-      <g className='orbit o2'>
-        <rect x='7' y='86' width='7' height='7' className='fill' />
-      </g>
-    </svg>
-  );
-}
+const ScrollDownArrow = () => (
+  <svg className='hero-scroll-arrow' viewBox='0 0 48 48' aria-hidden='true'>
+    <path d='M24 6v30M10 26l14 14 14-14' />
+  </svg>
+);
 
 export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props) {
   const t = useTranslations('landing');
@@ -199,45 +129,70 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
       </div>
 
       <main id='main'>
-        <section className='hero' data-scene>
-          <div className='cell cell-mint hero-brand-strip'>
-            <div className='hero-brand-inner'>
-              <div className='hero-brand-top'>
-                <h1 className='hero-headline'>
-                  <span className='hero-headline-mask'>
-                    <span className='hero-headline-line'>{t('hero.panelTitle1')}</span>
-                  </span>
-                  <span className='hero-headline-mask'>
-                    <span className='hero-headline-line'>{t('hero.panelTitle2')}</span>
-                  </span>
-                </h1>
-                <p className='hero-box-desc fade'>{t('hero.panelBody')}</p>
-              </div>
-              <LandingCtaSplit
-                className='hero-cta-split fade'
-                primary={
-                  <SignUpLink className='btn-dark'>
-                    <span className='roll'>
-                      <span>{t('nav.createAccount')}</span>
-                      <span>{t('nav.createAccount')}</span>
-                    </span>
+        <section className='hero' data-scene aria-label={t('hero.aria')}>
+          <div className='hero-grid' aria-hidden='true' />
+
+          <a className='hero-corner-mark' href='#top' aria-label={t('nav.home')}>
+            <SurvaiLogo className='hero-corner-logo' />
+          </a>
+
+          <div className='hero-stage'>
+            <h1 className='hero-headline'>
+              <span className='hero-headline-mask'>
+                <span className='hero-headline-line'>{t('hero.line1')}</span>
+              </span>
+              <span className='hero-headline-mask'>
+                <span className='hero-headline-line'>{t('hero.line2')}</span>
+              </span>
+            </h1>
+
+            <div className='hero-bottom fade'>
+              <nav className='hero-nav' aria-label={t('nav.sections')}>
+                <div className='hero-nav-links'>
+                  {HERO_NAV.map((item) => {
+                    const labelKey = `nav.${item.id}` as
+                      | 'nav.lifecycle'
+                      | 'nav.about'
+                      | 'nav.trust'
+                      | 'nav.faq';
+                    return (
+                      <a key={item.id} href={item.href} className='hero-nav-link'>
+                        <i />
+                        <span>{t(labelKey)}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+                <div className='hero-nav-actions'>
+                  <button
+                    className='hero-nav-menu'
+                    type='button'
+                    aria-expanded={menuOpen}
+                    aria-controls='menu'
+                    onClick={onMenuToggle}
+                  >
+                    {menuOpen ? t('nav.menuClose') : t('nav.menu')}
+                  </button>
+                  <SignUpLink className='hero-nav-cta'>
+                    <span>{t('nav.createAccount')}</span>
                     <CtaArrow />
                   </SignUpLink>
-                }
-                secondary={
-                  <a className='mono-link landing-cta-secondary' href='#lifecycle'>
-                    <span className='roll'>
-                      <span>{t('hero.seeHow')}</span>
-                      <span>{t('hero.seeHow')}</span>
-                    </span>
-                    <CtaArrow />
-                  </a>
-                }
-              />
+                </div>
+              </nav>
+
+              <div className='hero-scroll'>
+                <a className='hero-scroll-label' href='#about'>
+                  {t('hero.scrollCue')}
+                </a>
+                <a
+                  className='hero-scroll-btn'
+                  href='#about'
+                  aria-label={t('hero.scrollCue')}
+                >
+                  <ScrollDownArrow />
+                </a>
+              </div>
             </div>
-          </div>
-          <div className='cell hero-media-cell-wrap'>
-            <HeroWorkflowStage />
           </div>
         </section>
 
@@ -310,7 +265,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
         </section>
 
         <section className='work' id='lifecycle'>
-          <div className='work-left cell-dark'>
+          <div className='work-left cell-mint'>
             <div className='work-sticky'>
               <div className='work-intro'>
                 <p className='label section-kicker'>
@@ -335,7 +290,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
               </div>
             </div>
           </div>
-          <ol className='work-list cell-dark'>
+          <ol className='work-list cell-white'>
             {STAGE_IDS.map((id, index) => (
               <li className='svc' key={id}>
                 <div className='svc-top'>
@@ -348,9 +303,6 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
                   <p className='svc-desc'>{t(`lifecycle.steps.${id}.body`)}</p>
                 </div>
                 <div className='svc-panel'>
-                  <div className='svc-art' aria-hidden='true'>
-                    <WorkflowArt id={id} />
-                  </div>
                   <ul className='svc-tags'>
                     <li className='svc-tag-eyebrow'>{t(`lifecycle.steps.${id}.eyebrow`)}</li>
                     <li>{t(`lifecycle.steps.${id}.line1`)}</li>
@@ -371,10 +323,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
           />
           <ol className='why-grid rel-pillars'>
             {TRUST_IDS.map((id, index) => (
-              <li
-                key={id}
-                className={`why-card rel-pillar ${index === 1 ? 'cell-mint' : 'cell-grey'}`}
-              >
+              <li key={id} className='why-card rel-pillar cell-white'>
                 <span className='rel-pillar-num' aria-hidden='true'>
                   {String(index + 1).padStart(2, '0')}
                 </span>
@@ -393,10 +342,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
           />
           <ol className='audience-grid'>
             {PRINCIPLE_IDS.map((id, index) => (
-              <li
-                key={id}
-                className={`audience-card ${index % 2 === 0 ? 'cell-mint' : 'cell-grey'}`}
-              >
+              <li key={id} className='audience-card cell-white'>
                 <span className='audience-num' aria-hidden='true'>
                   {String(index + 1).padStart(2, '0')}
                 </span>
@@ -414,8 +360,8 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
             body={t('collect.subtitle')}
           />
           <ol className='audience-grid collect-grid'>
-            {COLLECT_BEATS.map((id, index) => (
-              <li key={id} className={`audience-card ${index % 2 === 0 ? 'cell-mint' : 'cell-grey'}`}>
+            {COLLECT_BEATS.map((id) => (
+              <li key={id} className='audience-card cell-white'>
                 <span className='audience-tag'>{t(`collect.beats.${id}.hint`)}</span>
                 <h3 className='landing-card-title audience-card-title'>{t(`collect.beats.${id}.label`)}</h3>
                 <p className='audience-card-body'>{t(`collect.beats.${id}.detail`)}</p>
@@ -432,10 +378,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
           />
           <ul className='audience-grid'>
             {AUDIENCE_IDS.map((id, index) => (
-              <li
-                key={id}
-                className={`audience-card ${index % 2 === 0 ? 'cell-mint' : 'cell-grey'}`}
-              >
+              <li key={id} className='audience-card cell-white'>
                 <span className='audience-num' aria-hidden='true'>
                   {AUDIENCE_LETTERS[index]}
                 </span>
@@ -459,7 +402,7 @@ export function LandingV2Content({ menuOpen, onMenuToggle, onMenuClose }: Props)
               return (
                 <div
                   key={id}
-                  className={`faq-item${open ? ' is-open' : ''}${index % 2 === 0 ? ' cell-grey' : ''}`}
+                  className={cn('faq-item', open && 'is-open')}
                 >
                   <button
                     type='button'
