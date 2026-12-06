@@ -240,7 +240,7 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
             subtitle={t('responseSummarySubtitle')}
             badge={
               summary.surveyVersionId ? (
-                <Badge className='rounded-full border border-foreground/20 bg-card/70 font-mono text-xs text-foreground'>
+                <Badge className='rounded-lg border border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'>
                   {t('versionChip', {
                     id: summary.surveyVersionId.slice(0, 8)
                   })}
@@ -395,7 +395,7 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
             <SurvaiPanelBody className='space-y-2'>
               <Button
                 variant='outline'
-                className='h-10 w-full rounded-xl'
+                className='h-10 w-full rounded-lg'
                 disabled={exporting}
                 onClick={() => void handleExportCsv()}
               >
@@ -476,7 +476,7 @@ export function AnalyticsDashboardSkeleton() {
 
         {/* Sidebar */}
         <div className='space-y-6'>
-          <Skeleton className='h-56 w-full rounded-xl' />
+          <Skeleton className='h-56 w-full rounded-lg' />
           <Skeleton className='h-64 w-full rounded-lg' />
         </div>
       </div>

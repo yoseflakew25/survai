@@ -48,9 +48,9 @@ export function SortableSectionItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,border-color]',
+        'group overflow-hidden rounded-lg border border-border bg-card transition-[box-shadow,border-color]',
         isDragging && 'opacity-95 shadow-md ring-1 ring-border',
-        isExpanded && 'border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] shadow-sm'
+        isExpanded && 'border-foreground/30'
       )}
     >
       <div className='flex items-center gap-1.5 px-2 py-2 sm:gap-2 sm:px-2.5'>
@@ -137,7 +137,7 @@ export function SortableSectionItem({
             {t('rationale')}
           </label>
           {disabled ? (
-            <p className='border-border bg-card min-h-[4rem] rounded-xl border px-2.5 py-2 text-sm leading-relaxed text-foreground'>
+            <p className='border-border bg-card min-h-[4rem] rounded-lg border px-2.5 py-2 text-sm leading-relaxed text-foreground'>
               {section.rationale.trim() || t('rationalePlaceholder')}
             </p>
           ) : (
@@ -147,7 +147,7 @@ export function SortableSectionItem({
               onChange={(e) => onUpdate('rationale', e.target.value)}
               placeholder={t('rationalePlaceholder')}
               rows={2}
-              className='border-border bg-card min-h-[4rem] resize-none rounded-xl text-sm text-foreground'
+              className='border-border bg-card min-h-[4rem] resize-none rounded-lg text-sm text-foreground'
             />
           )}
           {!disabled && !section.rationale.trim() ? (

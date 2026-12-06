@@ -16,7 +16,8 @@ import { Icons } from '@/components/icons';
 import {
   SurvaiPanel,
   SurvaiPanelBody,
-  SurvaiPanelHeader
+  SurvaiPanelHeader,
+  dialogHeaderSoftClass
 } from '@/components/survai-panel';
 import { cn } from '@/lib/utils';
 
@@ -61,10 +62,10 @@ function ActionTile({
       disabled={disabled}
       aria-label={`${label} — ${hint}`}
       className={cn(
-        'group relative flex flex-col items-start gap-2 rounded-xl border px-3 py-2.5 text-left transition-all',
+        'group relative flex flex-col items-start gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors',
         'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         active && !disabled
-          ? 'border-border bg-card shadow-sm hover:border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] hover:bg-brand-soft/40 active:scale-[0.98]'
+          ? 'border-foreground/20 bg-card hover:border-foreground/35 hover:bg-brand-wash/60'
           : 'border-transparent bg-transparent',
         disabled && 'cursor-not-allowed opacity-45'
       )}
@@ -72,10 +73,10 @@ function ActionTile({
       <div className='flex w-full items-center justify-between gap-2'>
         <span
           className={cn(
-            'flex size-7 items-center justify-center rounded-lg transition-colors',
+            'flex size-7 items-center justify-center rounded-lg border transition-colors',
             active && !disabled
-              ? 'bg-muted text-foreground group-hover:bg-brand-soft'
-              : 'bg-muted/60 text-muted-foreground'
+              ? 'border-foreground/20 bg-brand text-brand-foreground'
+              : 'border-foreground/10 bg-muted/60 text-muted-foreground'
           )}
         >
           {icon}
@@ -91,9 +92,7 @@ function ActionTile({
         >
           {label}
         </p>
-        <p className='text-muted-foreground  text-[11px] leading-snug'>
-          {hint}
-        </p>
+        <p className='text-[11px] leading-snug text-muted-foreground'>{hint}</p>
       </div>
     </button>
   );
@@ -126,7 +125,7 @@ export function PlanQuickActions({
           title={t('editingLocked')}
           subtitle={t('questionsAlreadyGenerated')}
           badge={
-            <span className='inline-flex items-center gap-1.5 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground'>
+            <span className='inline-flex items-center gap-1.5 rounded-lg border border-foreground/20 bg-brand px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'>
               {t('readOnly')}
             </span>
           }
@@ -135,13 +134,13 @@ export function PlanQuickActions({
           <p className='text-sm leading-relaxed text-foreground'>
             {t('lockedImmutable')}
           </p>
-          <ul className='text-muted-foreground space-y-1.5 text-xs leading-relaxed'>
+          <ul className='space-y-1.5 text-xs leading-relaxed text-muted-foreground'>
             <li className='flex gap-2'>
-              <Icons.circleCheck className=' size-3.5 shrink-0 text-primary' />
+              <Icons.circleCheck className='size-3.5 shrink-0 text-primary' />
               {t('lockedSourceOfTruth')}
             </li>
             <li className='flex gap-2'>
-              <Icons.review className=' size-3.5 shrink-0 text-primary' />
+              <Icons.review className='size-3.5 shrink-0 text-primary' />
               {t('lockedChangeOnReview')}
             </li>
           </ul>
@@ -160,17 +159,17 @@ export function PlanQuickActions({
           badge={
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold',
+                'inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
                 hasUnsavedChanges
-                  ? 'bg-brand-soft text-foreground'
-                  : 'bg-muted text-muted-foreground'
+                  ? 'border-foreground/20 bg-brand text-brand-foreground'
+                  : 'border-foreground/15 bg-muted text-muted-foreground'
               )}
             >
               <span
                 className={cn(
                   'size-1.5 rounded-full',
                   hasUnsavedChanges
-                    ? 'bg-brand-strong animate-pulse'
+                    ? 'animate-pulse bg-brand-foreground'
                     : 'bg-muted-foreground/40'
                 )}
               />
@@ -180,7 +179,7 @@ export function PlanQuickActions({
         />
 
         <SurvaiPanelBody compact className='space-y-2.5'>
-          <div className='bg-muted/35 grid grid-cols-2 gap-1 rounded-2xl p-1'>
+          <div className='grid grid-cols-2 gap-1 rounded-lg border border-foreground/15 bg-muted/35 p-1'>
             <ActionTile
               label={t('undo')}
               hint={
@@ -214,20 +213,20 @@ export function PlanQuickActions({
             onClick={onSave}
             disabled={isSaving || !hasUnsavedChanges}
             className={cn(
-              'group flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all',
+              'group flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left transition-colors',
               'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
               hasUnsavedChanges
-                ? 'border-border bg-card shadow-sm hover:border-[color-mix(in_srgb,var(--brand)_50%,var(--border))] hover:bg-brand-soft/30 active:scale-[0.99]'
+                ? 'border-foreground/20 bg-card hover:border-foreground/35 hover:bg-brand-wash/60'
                 : 'border-transparent bg-muted/30 opacity-70',
               (isSaving || !hasUnsavedChanges) && 'cursor-not-allowed'
             )}
           >
             <span
               className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                'flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
                 hasUnsavedChanges
-                  ? 'bg-foreground text-background'
-                  : 'bg-muted text-muted-foreground'
+                  ? 'border-foreground/20 bg-brand text-brand-foreground'
+                  : 'border-foreground/10 bg-muted text-muted-foreground'
               )}
             >
               {isSaving ? (
@@ -237,14 +236,14 @@ export function PlanQuickActions({
               )}
             </span>
             <span className='min-w-0 flex-1'>
-              <span className='text-foreground block text-sm font-semibold tracking-tight'>
+              <span className='block text-sm font-semibold tracking-tight text-foreground'>
                 {isSaving
                   ? tCommon('saving')
                   : hasUnsavedChanges
                     ? t('saveProgress')
                     : t('allChangesSaved')}
               </span>
-              <span className='text-muted-foreground  block text-[11px] leading-snug'>
+              <span className='block text-[11px] leading-snug text-muted-foreground'>
                 {hasUnsavedChanges
                   ? t('saveProgressHint')
                   : t('upToDateHint')}
@@ -258,15 +257,15 @@ export function PlanQuickActions({
             onClick={() => setConfirmRegen(true)}
             disabled={isGenerating || !canRegenerate}
             className={cn(
-              'group relative w-full overflow-hidden rounded-xl border text-left transition-all',
+              'group relative w-full overflow-hidden rounded-lg border text-left transition-colors',
               'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
               canRegenerate && !isGenerating
-                ? 'border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft/50 shadow-sm hover:bg-brand-soft active:scale-[0.99]'
-                : 'border-border bg-muted/25 cursor-not-allowed opacity-55'
+                ? 'border-foreground/25 bg-brand-soft/50 hover:bg-brand-wash'
+                : 'cursor-not-allowed border-foreground/15 bg-muted/25 opacity-55'
             )}
           >
             <div className='flex items-start gap-3 px-3 py-3'>
-              <span className='bg-brand text-brand-foreground flex size-9 shrink-0 items-center justify-center rounded-xl shadow-sm'>
+              <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
                 {isGenerating ? (
                   <Icons.spinner className='size-4 animate-spin' />
                 ) : (
@@ -274,28 +273,30 @@ export function PlanQuickActions({
                 )}
               </span>
               <span className='min-w-0 flex-1 pt-0.5'>
-                <span className='text-foreground block text-sm font-semibold tracking-tight'>
+                <span className='block text-sm font-semibold tracking-tight text-foreground'>
                   {isGenerating ? t('regenerating') : t('regenerate')}
                 </span>
-                <span className='text-muted-foreground  block text-[11px] leading-snug'>
+                <span className='block text-[11px] leading-snug text-muted-foreground'>
                   {canRegenerate
                     ? t('regenerateHint')
                     : t('regenerateNeedsGoal')}
                 </span>
               </span>
-              <Icons.arrowRight className='text-foreground/50  size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-disabled:translate-x-0' />
+              <Icons.arrowRight className='size-4 shrink-0 text-foreground/50 transition-transform group-hover:translate-x-0.5 group-disabled:translate-x-0' />
             </div>
           </button>
         </SurvaiPanelBody>
       </SurvaiPanel>
 
       <Dialog open={confirmRegen} onOpenChange={setConfirmRegen}>
-        <DialogContent className='sm:max-w-md gap-0 overflow-hidden p-0'>
-          <DialogHeader className='border-b border-border bg-brand-soft px-5 py-4 text-foreground'>
-            <DialogTitle>{t('regenerateConfirmTitle')}</DialogTitle>
+        <DialogContent className='gap-0 overflow-hidden p-0 sm:max-w-md'>
+          <DialogHeader className={dialogHeaderSoftClass}>
+            <DialogTitle className='font-display text-lg font-bold uppercase tracking-[-0.03em]'>
+              {t('regenerateConfirmTitle')}
+            </DialogTitle>
           </DialogHeader>
           <div className='px-4 pt-4 pb-2'>
-            <p className='text-muted-foreground text-sm leading-relaxed'>
+            <p className='text-sm leading-relaxed text-muted-foreground'>
               {t('regenerateConfirmBody')}
             </p>
           </div>
@@ -304,12 +305,14 @@ export function PlanQuickActions({
             <Button
               type='button'
               variant='outline'
+              className='rounded-lg'
               onClick={() => setConfirmRegen(false)}
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type='button'
+              className='rounded-lg'
               onClick={() => {
                 setConfirmRegen(false);
                 onRegenerate();

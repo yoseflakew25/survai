@@ -56,7 +56,7 @@ export function CollectionQr({ url, className }: CollectionQrProps) {
         className
       )}
     >
-      <div className='shrink-0 rounded-none border border-foreground/15 bg-background p-1.5'>
+      <div className='shrink-0 rounded-lg border border-foreground/15 bg-background p-1.5'>
         <Image
           src={previewSrc}
           alt={t('qrImageAlt')}
@@ -82,7 +82,7 @@ export function CollectionQr({ url, className }: CollectionQrProps) {
           size='sm'
           onClick={() => void handleDownload()}
           disabled={isDownloading}
-          className='h-9 rounded-none'
+          className='h-9 rounded-lg'
         >
           {isDownloading ? (
             <Icons.spinner className='mr-1.5 size-3.5 animate-spin' />

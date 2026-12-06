@@ -1,4 +1,4 @@
-/* Public collect — ink / mint editorial (auth / landing sibling). */
+/* Public collect — soft mint / ink respondent experience */
 
 .collect-v2-root {
   --ink: #232323;
@@ -6,31 +6,35 @@
   --mint: #a1ffcb;
   --mint-strong: #0f9f5c;
   --survai-mint-strong: var(--mint-strong);
-  --line: #232323;
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
   --muted: color-mix(in srgb, var(--ink) 55%, transparent);
-  --wash: color-mix(in srgb, var(--mint) 72%, var(--paper));
+  --wash: color-mix(in srgb, var(--mint) 48%, var(--paper));
   --destructive: #c23b3b;
   --sans: var(--font-sans);
   --mono: var(--font-mono);
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
-  --hh: 56px;
+  --hh: 60px;
+  --radius: 0.875rem;
+  --radius-sm: 0.625rem;
+  --radius-lg: 1.125rem;
 
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   background:
     radial-gradient(
-      ellipse 80% 40% at 50% 0%,
-      color-mix(in srgb, var(--mint) 28%, transparent),
-      transparent 70%
+      ellipse 90% 48% at 50% -8%,
+      color-mix(in srgb, var(--mint) 42%, transparent),
+      transparent 72%
     ),
-    radial-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in srgb, var(--ink) 5.5%, transparent) 1px, transparent 1px),
     var(--paper);
-  background-size: auto, 18px 18px, auto;
+  background-size: auto, 20px 20px, auto;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.02em;
   font-weight: 450;
   -webkit-font-smoothing: antialiased;
@@ -40,7 +44,6 @@
 .collect-v2-root *,
 .collect-v2-root *::before,
 .collect-v2-root *::after {
-  border-radius: 0 !important;
   box-shadow: none !important;
 }
 
@@ -52,7 +55,7 @@
 .collect-v2-root
   :focus-visible:not(.collect-input):not(.collect-choice):not(.collect-btn):not(
     .collect-rating
-  ) {
+  ):not(.collect-select):not(.collect-textarea) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -67,26 +70,46 @@
   justify-content: space-between;
   gap: 16px;
   height: var(--hh);
-  padding: 0 20px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(8px);
+  padding: 0 22px;
+  border-bottom: none;
+  background: color-mix(in srgb, var(--mint) 38%, var(--paper));
+  backdrop-filter: blur(10px);
 }
 
 .collect-hdr-aside {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .collect-hdr-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+
+.collect-hdr-progress-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background:
+    conic-gradient(
+      var(--ink) calc(var(--progress, 0) * 1%),
+      color-mix(in srgb, var(--ink) 14%, transparent) 0
+    );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
 }
 
 .collect-hdr-lang {
@@ -96,28 +119,34 @@
   text-transform: uppercase;
 }
 
+.collect-hdr-lang button,
+.collect-hdr-lang [data-slot='button'] {
+  border-radius: var(--radius-sm) !important;
+}
+
 .collect-track {
   position: sticky;
   top: var(--hh);
   z-index: 29;
-  height: 3px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  height: 1px;
+  background: var(--line);
 }
 
 .collect-track > span {
   display: block;
   height: 100%;
-  background: var(--ink);
-  transition: width 0.45s var(--ease);
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--mint-strong) 55%, var(--ink)));
+  transition: width 0.5s var(--ease);
 }
 
 /* ---- Main ---- */
 .collect-main {
   width: 100%;
-  max-width: 46rem;
+  max-width: 56rem;
   margin: 0 auto;
   flex: 1;
-  padding: 28px 20px 48px;
+  padding: 32px 24px 56px;
 }
 
 /* ---- Hero ---- */
@@ -125,39 +154,33 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  background: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--mint) 55%, var(--paper));
   color: var(--ink);
-  padding: 26px 24px 20px;
+  padding: 28px 26px 24px;
+  animation: collect-rise 0.55s var(--ease) both;
 }
 
 .collect-hero::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -20% -10% auto;
+  height: 70%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--ink) 12%, transparent) 1px,
-      transparent 1px
+  opacity: 0.55;
+  background:
+    radial-gradient(
+      circle at 18% 30%,
+      color-mix(in srgb, var(--paper) 70%, transparent),
+      transparent 42%
     ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--ink) 12%, transparent) 1px,
-      transparent 1px
+    radial-gradient(
+      circle at 88% 10%,
+      color-mix(in srgb, var(--mint) 80%, transparent),
+      transparent 38%
     );
-  background-size: 22px 22px;
-  mask-image: linear-gradient(115deg, transparent, #000 14%, #000 86%, transparent);
-  -webkit-mask-image: linear-gradient(
-    115deg,
-    transparent,
-    #000 14%,
-    #000 86%,
-    transparent
-  );
 }
 
 .collect-hero > * {
@@ -166,31 +189,31 @@
 }
 
 .collect-hero-kicker {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink) 65%, transparent);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .collect-hero-title {
   margin: 0;
-  font-size: clamp(1.55rem, 3.4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.12;
+  font-size: clamp(1.7rem, 4vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
   text-wrap: balance;
 }
 
 .collect-hero-desc {
-  margin: 10px 0 0;
-  max-width: 44ch;
-  font-size: 0.9375rem;
-  line-height: 1.45;
+  margin: 12px 0 0;
+  max-width: 40ch;
+  font-size: 0.98rem;
+  line-height: 1.5;
   letter-spacing: -0.015em;
-  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 .collect-hero-meta {
@@ -198,20 +221,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .collect-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -219,7 +243,7 @@
 .collect-chip svg {
   width: 12px;
   height: 12px;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .collect-required-hint {
@@ -228,19 +252,19 @@
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
 }
 
 .collect-required-hint b {
-  color: var(--ink);
+  color: var(--destructive);
   font-weight: 700;
 }
 
 .collect-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 18px 0 0;
+  gap: 8px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -249,15 +273,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
 }
 
 .collect-steps li.is-done {
@@ -270,25 +300,27 @@
   background: var(--paper);
   border-color: var(--ink);
   color: var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 1px;
+  transform: scale(1.08);
+  outline: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  outline-offset: 2px;
 }
 
 /* ---- Section frame ---- */
 .collect-frame {
-  margin-top: 14px;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  background: var(--paper);
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
   overflow: hidden;
-  animation: collect-rise 0.55s var(--ease) both;
+  animation: collect-rise 0.6s var(--ease) 0.05s both;
 }
 
 .collect-section-head {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  padding: 18px 20px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
   background: var(--wash);
 }
 
@@ -296,10 +328,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--paper);
   font-family: var(--mono);
@@ -315,23 +348,24 @@
 
 .collect-section-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   line-height: 1.2;
 }
 
 .collect-section-desc {
-  margin: 5px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--muted);
 }
 
 .collect-section-stat {
   flex-shrink: 0;
-  padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   background: var(--paper);
   font-family: var(--mono);
   font-size: 11px;
@@ -345,24 +379,24 @@
 .collect-questions {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 16px;
 }
 
 /* ---- Question ---- */
 .collect-q {
-  scroll-margin-top: 96px;
-  padding: 22px 22px 24px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  transition: background 0.25s var(--ease);
-}
-
-.collect-q:last-child {
-  border-bottom: 0;
+  scroll-margin-top: 104px;
+  padding: 20px 18px 18px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--paper);
+  transition:
+    background 0.28s var(--ease),
+    transform 0.28s var(--ease);
 }
 
 .collect-q.is-answered {
-  background: color-mix(in srgb, var(--mint) 8%, var(--paper));
+  background: color-mix(in srgb, var(--mint) 10%, var(--paper));
 }
 
 .collect-q.is-error {
@@ -371,35 +405,41 @@
 
 .collect-q-head {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 14px;
 }
 
 .collect-q-num {
-  display: block;
-  width: 2ch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
-  border: 0;
-  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   font-family: var(--mono);
-  font-size: 0.875rem;
-  font-weight: 550;
+  font-size: 0.75rem;
+  font-weight: 650;
   letter-spacing: 0.02em;
-  line-height: 1.35;
-  color: color-mix(in srgb, var(--ink) 48%, transparent);
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
 .collect-q.is-answered .collect-q-num {
-  color: var(--mint-strong);
+  background: color-mix(in srgb, var(--mint) 55%, var(--paper));
+  color: var(--ink);
 }
 
 .collect-q-prompt {
   margin: 0;
-  font-size: 1.02rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  padding-top: 4px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   line-height: 1.35;
 }
 
@@ -413,8 +453,9 @@
   margin-left: 8px;
   display: inline-flex;
   align-items: center;
-  padding: 2px 6px;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 550;
@@ -425,22 +466,22 @@
 }
 
 .collect-q-help {
-  margin: 6px 0 0;
-  font-size: 0.8125rem;
+  margin: 7px 0 0;
+  font-size: 0.84rem;
   line-height: 1.45;
   color: var(--muted);
 }
 
 .collect-q-body {
-  padding-left: calc(2ch + 14px);
+  padding-left: calc(2rem + 12px);
 }
 
 .collect-q-error {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 10px 0 0;
-  font-size: 0.8125rem;
+  margin: 12px 0 0;
+  font-size: 0.84rem;
   font-weight: 550;
   color: var(--destructive);
 }
@@ -457,8 +498,9 @@
 .collect-textarea {
   width: 100%;
   min-width: 0;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 42%, transparent);
-  background: color-mix(in srgb, var(--ink) 2.5%, var(--paper));
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 2%, var(--paper));
   color: var(--ink);
   font: inherit;
   font-size: 0.9875rem;
@@ -471,13 +513,13 @@
 
 .collect-input,
 .collect-select {
-  height: 52px;
-  padding: 0 16px;
+  height: 50px;
+  padding: 0 15px;
 }
 
 .collect-textarea {
   min-height: 8rem;
-  padding: 14px 16px;
+  padding: 14px 15px;
   resize: none;
   line-height: 1.5;
 }
@@ -490,7 +532,7 @@
 .collect-input:hover,
 .collect-textarea:hover,
 .collect-select:hover {
-  border-color: color-mix(in srgb, var(--ink) 62%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 48%, transparent);
   background: var(--paper);
 }
 
@@ -502,7 +544,7 @@
 .collect-select:focus-visible {
   outline: none;
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--mint) 16%, var(--paper));
+  background: color-mix(in srgb, var(--mint) 18%, var(--paper));
 }
 
 .collect-input[aria-invalid='true'],
@@ -520,7 +562,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: 7px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -573,9 +615,10 @@
   width: 100%;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 36%, transparent);
-  background: color-mix(in srgb, var(--ink) 2%, var(--paper));
+  padding: 14px 15px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 1.5%, var(--paper));
   color: var(--ink);
   font: inherit;
   font-size: 0.9875rem;
@@ -590,12 +633,12 @@
 
 .collect-choice:hover {
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--mint) 12%, var(--paper));
+  background: color-mix(in srgb, var(--mint) 14%, var(--paper));
 }
 
 .collect-choice[aria-checked='true'] {
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--mint) 30%, var(--paper));
+  background: color-mix(in srgb, var(--mint) 36%, var(--paper));
   font-weight: 575;
 }
 
@@ -606,11 +649,15 @@
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  border: 2px solid color-mix(in srgb, var(--ink) 48%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 42%, transparent);
+  border-radius: 4px;
+  transition:
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease);
 }
 
 .collect-choice[role='radio'] .collect-choice-mark {
-  border-radius: 0;
+  border-radius: 999px;
 }
 
 .collect-choice[aria-checked='true'] .collect-choice-mark {
@@ -623,6 +670,7 @@
   content: '';
   width: 6px;
   height: 6px;
+  border-radius: 999px;
   background: var(--paper);
 }
 
@@ -633,7 +681,7 @@
 
 .collect-rating-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .collect-rating {
@@ -642,8 +690,9 @@
   align-items: center;
   justify-content: center;
   height: 52px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 36%, transparent);
-  background: color-mix(in srgb, var(--ink) 2%, var(--paper));
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 1.5%, var(--paper));
   color: var(--ink);
   font-family: var(--mono);
   font-size: 15px;
@@ -652,18 +701,20 @@
   transition:
     border-color 0.2s var(--ease),
     background 0.2s var(--ease),
-    color 0.2s var(--ease);
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .collect-rating:hover {
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--mint) 14%, var(--paper));
+  background: color-mix(in srgb, var(--mint) 16%, var(--paper));
 }
 
 .collect-rating[aria-checked='true'] {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--mint);
+  transform: translateY(-1px);
 }
 
 .collect-rating-labels {
@@ -686,16 +737,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 16px 18px;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  background: color-mix(in srgb, var(--mint) 12%, var(--paper));
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mint) 16%, var(--paper));
 }
 
 .collect-progress-block {
   display: none;
-  min-width: 7.5rem;
+  min-width: 8rem;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .collect-progress {
@@ -710,13 +761,16 @@
 
 .collect-progress-bar {
   width: 100%;
-  height: 3px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .collect-progress-bar > span {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: var(--ink);
   transition: width 0.45s var(--ease);
 }
@@ -733,11 +787,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 7.5rem;
+  gap: 7px;
+  min-width: 7.75rem;
   height: 46px;
   padding: 0 18px;
-  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--mono);
@@ -798,8 +853,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin: 22px 0 0;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0 8px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -820,40 +876,38 @@
   justify-content: center;
   flex: 1;
   width: 100%;
-  max-width: 28rem;
+  max-width: 36rem;
   margin: 0 auto;
-  padding: 40px 20px;
+  padding: 48px 24px;
 }
 
 .collect-done-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  background: var(--mint);
-  padding: 40px 28px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--mint) 58%, var(--paper));
+  padding: 44px 28px 34px;
   text-align: center;
+  animation: collect-rise 0.55s var(--ease) both;
 }
 
 .collect-done-hero::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -30% auto auto 50%;
+  width: 140%;
+  height: 70%;
+  translate: -50% 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.28;
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--ink) 12%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--ink) 12%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 24px 24px;
+  opacity: 0.65;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--paper) 75%, transparent),
+    transparent 62%
+  );
 }
 
 .collect-done-hero > * {
@@ -865,10 +919,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 20px;
-  padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  margin: 0 0 22px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
@@ -877,8 +932,9 @@
 }
 
 .collect-done-kicker i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
   background: var(--ink);
   animation: collect-pulse 1.8s var(--ease) infinite;
 }
@@ -887,32 +943,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 20px;
-  border: 1px solid var(--line);
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 22px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
   background: var(--ink);
   color: var(--mint);
+  animation: collect-pop 0.55s var(--ease) 0.12s both;
 }
 
 .collect-done-mark svg {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 .collect-done-title {
   margin: 0;
-  font-size: clamp(1.5rem, 3vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.65rem, 3.4vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
 }
 
 .collect-done-copy {
-  margin: 10px auto 0;
+  margin: 12px auto 0;
   max-width: 34ch;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 .collect-done-copy strong {
@@ -925,13 +983,16 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 26px;
 }
 
 .collect-done-panel {
-  margin-top: 12px;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--paper);
+  overflow: hidden;
+  animation: collect-rise 0.6s var(--ease) 0.08s both;
 }
 
 .collect-done-panel-body {
@@ -945,10 +1006,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: var(--wash);
   color: var(--ink);
 }
@@ -960,15 +1022,15 @@
 
 .collect-done-panel-title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 0.98rem;
   font-weight: 650;
   letter-spacing: -0.025em;
 }
 
 .collect-done-panel-copy {
-  margin: 4px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  margin: 5px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -980,7 +1042,7 @@
 .collect-done-panel-action .collect-btn {
   width: 100%;
   background: var(--mint);
-  border-color: var(--line);
+  border-color: var(--line-strong);
 }
 
 .collect-done-panel-action .collect-btn::before {
@@ -992,7 +1054,7 @@
 }
 
 .collect-powered {
-  margin-top: 28px;
+  margin-top: 30px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -1012,12 +1074,13 @@
 
 /* ---- Skeleton ---- */
 .collect-skel {
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--ink) 10%, transparent);
   animation: collect-pulse 1.6s var(--ease) infinite;
 }
 
 .collect-skel-lg {
-  height: 28px;
+  height: 30px;
   width: 72%;
   max-width: 320px;
 }
@@ -1044,16 +1107,28 @@
 }
 
 .collect-skel-input {
-  height: 52px;
+  height: 50px;
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 @keyframes collect-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes collect-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
   }
   to {
     opacity: 1;
@@ -1079,6 +1154,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .collect-frame,
+  .collect-hero,
+  .collect-done-hero,
+  .collect-done-panel,
+  .collect-done-mark,
   .collect-done-kicker i,
   .collect-btn::before,
   .collect-btn .spin,
@@ -1096,22 +1175,30 @@
 
 @media (max-width: 639px) {
   .collect-main {
-    padding: 18px 14px 36px;
+    padding: 20px 14px 40px;
   }
 
   .collect-hero,
   .collect-section-head {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .collect-questions {
+    padding: 12px;
+    gap: 10px;
   }
 
   .collect-q {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding: 16px 14px 14px;
+  }
+
+  .collect-hdr {
+    padding: 0 14px;
   }
 
   .collect-hdr-progress {
-    display: none;
+    padding: 6px 10px;
   }
 
   .collect-required-hint {
@@ -1121,6 +1208,10 @@
 
   .collect-q-body {
     padding-left: 0;
+  }
+
+  .collect-q-head {
+    gap: 10px;
   }
 
   .collect-nav {

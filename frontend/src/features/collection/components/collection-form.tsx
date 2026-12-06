@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties
+} from 'react';
 import { Icons } from '@/components/icons';
 import { SurvaiLogo } from '@/components/survai-logo';
 import { toast } from '@/lib/toast';
@@ -262,10 +269,15 @@ export function CollectionForm({ survey }: CollectionFormProps) {
   return (
     <div className='collect-v2-root' lang={locale}>
       <header className='collect-hdr'>
-        <SurvaiLogo />
+        <SurvaiLogo className='text-[1.35rem]' />
         <div className='collect-hdr-aside'>
-          <span className='collect-hdr-progress' aria-live='polite'>
-            {t('progress')}: {sectionProgress}%
+          <span
+            className='collect-hdr-progress'
+            aria-live='polite'
+            style={{ '--progress': sectionProgress } as CSSProperties}
+          >
+            <i className='collect-hdr-progress-ring' aria-hidden='true' />
+            {sectionProgress}%
           </span>
           <div className='collect-hdr-lang'>
             <LanguageSwitcher />
@@ -296,10 +308,6 @@ export function CollectionForm({ survey }: CollectionFormProps) {
           {description ? <p className='collect-hero-desc'>{description}</p> : null}
 
           <div className='collect-hero-meta'>
-            <span className='collect-chip'>
-              <Icons.forms />
-              {t('sectionsCount', { count: sections.length })}
-            </span>
             <span className='collect-chip'>
               <Icons.check />
               {t('questionsCount', { count: totalQuestions })}
@@ -343,6 +351,9 @@ export function CollectionForm({ survey }: CollectionFormProps) {
 
         <div ref={scrollAnchorRef} className='collect-frame'>
           <div className='collect-section-head'>
+            <span className='collect-section-index' aria-hidden='true'>
+              {String(currentSectionIndex + 1).padStart(2, '0')}
+            </span>
             <div className='collect-section-copy'>
               <h2 className='collect-section-title'>{currentSection.title}</h2>
               {currentSection.description ? (

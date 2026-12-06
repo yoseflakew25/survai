@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -15,6 +14,11 @@ import { toast } from '@/lib/toast';
 import { TextField } from '@/components/forms/fields/text-field';
 import { SelectField } from '@/components/forms/fields/select-field';
 import { SubmitButton } from '@/components/forms/submit-button';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader
+} from '@/components/survai-panel';
 
 type AdvancedFormValues = {
   username: string;
@@ -123,19 +127,19 @@ export default function AdvancedFormPatterns() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className='text-2xl font-bold'>Team Registration</CardTitle>
-        <p className='text-muted-foreground'>
-          Demonstrates linked fields, nested objects, dynamic arrays, and dependent selects.
-        </p>
-      </CardHeader>
-      <CardContent>
+    <SurvaiPanel>
+      <SurvaiPanelHeader
+        title='Team Registration'
+        subtitle='Demonstrates linked fields, nested objects, dynamic arrays, and dependent selects.'
+      />
+      <SurvaiPanelBody>
         <FormProvider {...form}>
           <form className='space-y-6' onSubmit={form.handleSubmit(onSubmit)}>
             <div className='space-y-1'>
-              <h3 className='text-lg font-semibold'>Account</h3>
-              <p className='text-muted-foreground text-sm'>Linked fields + Zod refinements</p>
+              <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                Account
+              </h3>
+              <p className='text-sm text-muted-foreground'>Linked fields + Zod refinements</p>
             </div>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -166,8 +170,10 @@ export default function AdvancedFormPatterns() {
             <Separator />
 
             <div className='space-y-1'>
-              <h3 className='text-lg font-semibold'>Team Info</h3>
-              <p className='text-muted-foreground text-sm'>Nested objects with dot-notation paths</p>
+              <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                Team Info
+              </h3>
+              <p className='text-sm text-muted-foreground'>Nested objects with dot-notation paths</p>
             </div>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -191,8 +197,10 @@ export default function AdvancedFormPatterns() {
             <Separator />
 
             <div className='space-y-1'>
-              <h3 className='text-lg font-semibold'>Members</h3>
-              <p className='text-muted-foreground text-sm'>Dynamic array rows with add / remove</p>
+              <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                Members
+              </h3>
+              <p className='text-sm text-muted-foreground'>Dynamic array rows with add / remove</p>
             </div>
 
             <div className='space-y-3'>
@@ -253,7 +261,11 @@ export default function AdvancedFormPatterns() {
                   {members
                     .filter((m) => m.name)
                     .map((m, idx) => (
-                      <Badge key={idx} variant='secondary'>
+                      <Badge
+                        key={idx}
+                        variant='secondary'
+                        className='rounded-lg border border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'
+                      >
                         {m.name}
                         {m.role ? ` (${m.role})` : ''}
                       </Badge>
@@ -265,8 +277,10 @@ export default function AdvancedFormPatterns() {
             <Separator />
 
             <div className='space-y-1'>
-              <h3 className='text-lg font-semibold'>Preferences</h3>
-              <p className='text-muted-foreground text-sm'>
+              <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                Preferences
+              </h3>
+              <p className='text-sm text-muted-foreground'>
                 Dependent select — country resets state
               </p>
             </div>
@@ -298,7 +312,7 @@ export default function AdvancedFormPatterns() {
             </div>
           </form>
         </FormProvider>
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }

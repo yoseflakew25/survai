@@ -103,7 +103,12 @@ a:hover .roll span,button:hover .roll span{transform:translateY(-100%)}
 .landing-v2-root.is-menu-open:not(.is-scrolled) .menu{inset:var(--hh) 0 0 0}
 .hdr-left{display:flex;align-items:center;min-width:0;padding-left:20px}
 .hdr-logo{display:inline-flex;align-items:center;height:60px;flex:none;background:transparent;color:inherit}
-.hdr-wordmark{font-size:clamp(1.55rem,2.4vw,2rem)!important;font-weight:700}
+.hdr-wordmark{
+  font-size:clamp(1.55rem,2.4vw,2rem)!important;
+  font-weight:700!important;
+  letter-spacing:-.045em!important;
+  text-transform:uppercase!important;
+}
 .clock-roll{margin-left:80px;height:14px;overflow:hidden;font-size:14px;line-height:14px;letter-spacing:-.04em;font-weight:400;font-variant-numeric:tabular-nums}
 .clock-track{display:flex;flex-direction:column;transition:transform .9s var(--ease)}
 .clock-track.alt{transform:translateY(-14px)}
@@ -166,6 +171,9 @@ a:hover .roll span,button:hover .roll span{transform:translateY(-100%)}
 }
 .hero-corner-logo{
   font-size:clamp(1.35rem,2vw,1.75rem)!important;
+  font-weight:700!important;
+  letter-spacing:-.045em!important;
+  text-transform:uppercase!important;
 }
 .hero-stage{
   position:relative;

@@ -7,8 +7,13 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <PageContainer>
-      <AiChatDemo />
+    <PageContainer
+      pageTitle='AI Chat'
+      pageDescription='Scripted streaming chat demo powered by useChat.'
+    >
+      <div className='relative min-h-[32rem] flex-1'>
+        <AiChatDemo />
+      </div>
     </PageContainer>
   );
 }

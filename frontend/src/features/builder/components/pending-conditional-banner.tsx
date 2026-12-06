@@ -28,7 +28,7 @@ export function PendingConditionalBanner({
 
   return (
     <div
-      className='space-y-2 rounded-xl border border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] bg-brand-soft/60 p-3'
+      className='space-y-2 rounded-lg border border-foreground/20 bg-brand-soft/60 p-3'
       role='status'
     >
       <div className='flex items-start gap-2'>

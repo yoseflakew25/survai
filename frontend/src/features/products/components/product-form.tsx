@@ -4,7 +4,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { LoadingButton } from '@/components/ui/loading-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { TextField } from '@/components/forms/fields/text-field';
 import { TextareaField } from '@/components/forms/fields/textarea-field';
@@ -18,6 +17,13 @@ import { toast } from '@/lib/toast';
 import { createProductMutation, updateProductMutation } from '../api/mutations';
 import type { Product } from '../api/types';
 import type { z } from 'zod';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader,
+  brandCtaClass,
+  quietActionClass
+} from '@/components/survai-panel';
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
@@ -82,11 +88,9 @@ export default function ProductForm({
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Card className='mx-auto w-full max-w-3xl'>
-      <CardHeader>
-        <CardTitle className='text-left text-2xl font-bold'>{pageTitle}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <SurvaiPanel className='mx-auto w-full max-w-3xl'>
+      <SurvaiPanelHeader title={pageTitle} />
+      <SurvaiPanelBody>
         <FormProvider {...form}>
           <form className='space-y-8' onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
@@ -99,7 +103,12 @@ export default function ProductForm({
               />
 
               <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-                <TextField name='name' label='Product Name' required placeholder='Enter product name' />
+                <TextField
+                  name='name'
+                  label='Product Name'
+                  required
+                  placeholder='Enter product name'
+                />
 
                 <SelectField
                   name='category'
@@ -131,16 +140,21 @@ export default function ProductForm({
             </FieldGroup>
 
             <div className='flex justify-end gap-2'>
-              <Button type='button' variant='outline' onClick={() => router.back()}>
+              <Button
+                type='button'
+                variant='outline'
+                className={quietActionClass}
+                onClick={() => router.back()}
+              >
                 Cancel
               </Button>
-              <LoadingButton loading={isPending} type='submit'>
+              <LoadingButton loading={isPending} type='submit' className={brandCtaClass}>
                 {isEdit ? 'Update Product' : 'Add Product'}
               </LoadingButton>
             </div>
           </form>
         </FormProvider>
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }

@@ -32,7 +32,7 @@ function PlanDetailContent({ planId, surveyId }: { planId: string; surveyId?: st
     const reviewHref = surveyId ? `/dashboard/surveys/${surveyId}/review` : '/dashboard/surveys';
     return (
       <div className='mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-16 text-center'>
-        <div className='bg-brand-soft flex size-12 items-center justify-center rounded-2xl'>
+        <div className='flex size-12 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
           <Icons.plan className='size-5 text-foreground' />
         </div>
         <div className='space-y-1.5'>
@@ -49,7 +49,7 @@ function PlanDetailContent({ planId, surveyId }: { planId: string; surveyId?: st
               aria-label={surveyId ? t('goToReviewAria') : t('backToSurveysAria')}
             />
           }
-          className='h-10 rounded-xl border border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand px-4 font-semibold text-brand-foreground'
+          className='h-10 rounded-lg border border-foreground/20 bg-brand px-4 font-semibold text-brand-foreground'
         >
           {surveyId ? t('goToReview') : t('backToSurveys')}
           <Icons.arrowRight className='ml-1.5 size-4' />
@@ -73,13 +73,13 @@ export function PlanDetailSkeleton() {
   return (
     <div className='grid gap-4 lg:grid-cols-12'>
       <div className='space-y-4 lg:col-span-6 xl:col-span-7'>
-        <Skeleton className='h-40 w-full rounded-none' />
-        <Skeleton className='h-72 w-full rounded-none' />
+        <Skeleton className='h-40 w-full rounded-lg' />
+        <Skeleton className='h-72 w-full rounded-lg' />
       </div>
       <div className='space-y-4 lg:col-span-6 xl:col-span-5'>
-        <Skeleton className='h-32 w-full rounded-none' />
-        <Skeleton className='h-48 w-full rounded-none' />
-        <Skeleton className='h-32 w-full rounded-none' />
+        <Skeleton className='h-32 w-full rounded-lg' />
+        <Skeleton className='h-48 w-full rounded-lg' />
+        <Skeleton className='h-32 w-full rounded-lg' />
       </div>
     </div>
   );

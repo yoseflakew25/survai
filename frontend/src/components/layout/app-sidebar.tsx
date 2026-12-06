@@ -113,7 +113,7 @@ export default function AppSidebar() {
         {filteredGroups.map((group, groupIndex) => (
           <SidebarGroup
             key={group.label || `group-${groupIndex}`}
-            className={cn(groupIndex > 0 && 'mt-1 border-t border-foreground/[0.08] pt-3')}
+            className={cn(groupIndex > 0 && 'mt-1 border-t border-foreground/15 pt-3')}
           >
 
             <SidebarMenu>
@@ -173,12 +173,12 @@ export default function AppSidebar() {
                 />
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className='w-60 rounded-none border-foreground/20'
+                className='w-60 rounded-lg border-foreground/20'
                 side={isMobile ? 'top' : 'right'}
                 align='end'
                 sideOffset={8}
               >
-                <div className='flex items-center gap-2.5 border-b border-foreground/[0.08] bg-brand-soft/35 p-2.5'>
+                <div className='flex items-center gap-2.5 border-b border-foreground/20 bg-brand-wash p-2.5'>
                   <SidebarUserAvatar name={user?.fullName} fallback='U' size='md' />
                   <div className='min-w-0 flex-1 text-left leading-tight'>
                     <span className='block truncate text-sm font-semibold tracking-tight text-foreground'>
@@ -193,7 +193,7 @@ export default function AppSidebar() {
                 <DropdownMenuGroup className='pt-1'>
                   {owner ? (
                     <DropdownMenuItem
-                      className='rounded-none'
+                      className='rounded-lg'
                       onClick={() => router.push('/dashboard/profile')}
                     >
                       <Icons.account className='mr-2 size-4 text-muted-foreground' />
@@ -202,7 +202,7 @@ export default function AppSidebar() {
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem
-                    className='rounded-none'
+                    className='rounded-lg'
                     onClick={() => router.push('/dashboard/security')}
                   >
                     <Icons.lock className='mr-2 size-4 text-muted-foreground' />
@@ -213,7 +213,7 @@ export default function AppSidebar() {
 
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className='rounded-none'
+                    className='rounded-lg'
                     disabled={isLoggingOut}
                     variant='destructive'
                     onClick={() => {

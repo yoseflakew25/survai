@@ -24,7 +24,7 @@ function CollectionViewContent({ versionId }: { versionId: string }) {
     return (
       <div className='collect-v2-root'>
         <header className='collect-hdr'>
-          <SurvaiLogo />
+          <SurvaiLogo className='text-[1.35rem]' />
         </header>
         <main className='collect-done'>
           <div className='collect-done-panel' style={{ marginTop: 0 }}>
@@ -58,7 +58,7 @@ export function CollectionLoading() {
   return (
     <div className='collect-v2-root'>
       <header className='collect-hdr'>
-        <SurvaiLogo />
+        <SurvaiLogo className='text-[1.35rem]' />
       </header>
       <div className='collect-track' aria-hidden='true'>
         <span style={{ width: '12%' }} />
@@ -76,6 +76,9 @@ export function CollectionLoading() {
 
         <div className='collect-frame'>
           <div className='collect-section-head'>
+            <span className='collect-section-index' aria-hidden='true'>
+              01
+            </span>
             <div className='collect-section-copy' style={{ flex: 1 }}>
               <div className='collect-skel' style={{ height: 16, width: '55%' }} />
               <div className='collect-skel collect-skel-xs' />

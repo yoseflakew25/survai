@@ -277,7 +277,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
             />
             <SurvaiPanelBody compact className='space-y-3'>
               {(responseQuota != null || stats.closesAt || survey.closesAt) && (
-                <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-none border border-border bg-muted/25 px-3 py-2 text-sm'>
+                <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-muted/25 px-3 py-2 text-sm'>
                   <p className='font-semibold tabular-nums'>{quotaLabel}</p>
                   {(stats.closesAt || survey.closesAt) && (
                     <p className='text-muted-foreground text-xs'>
@@ -293,8 +293,8 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
 
               {!isLive ? (
                 <div className='space-y-3'>
-                  <div className='rounded-none border border-dashed border-border bg-muted/20 px-4 py-6 text-center'>
-                    <div className='mx-auto mb-2 flex size-10 items-center justify-center rounded-none border border-border bg-background text-muted-foreground'>
+                  <div className='rounded-lg border border-dashed border-border bg-muted/20 px-4 py-6 text-center'>
+                    <div className='mx-auto mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground'>
                       <Icons.collect className='size-4' />
                     </div>
                     <p className='mb-0.5 text-sm font-semibold tracking-tight'>
@@ -331,10 +331,10 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                 </div>
               ) : (
                 <>
-                  <div className='flex items-center gap-2.5 rounded-none border border-border bg-muted/25 px-3 py-2'>
+                  <div className='flex items-center gap-2.5 rounded-lg border border-border bg-muted/25 px-3 py-2'>
                     <span
                       className={cn(
-                        'flex size-7 shrink-0 items-center justify-center rounded-none border border-foreground/15',
+                        'flex size-7 shrink-0 items-center justify-center rounded-lg border border-foreground/15',
                         isPublished
                           ? 'bg-foreground text-background'
                           : 'bg-background text-muted-foreground'
@@ -373,7 +373,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                           onClick={() => void handleCopyLink()}
                           disabled={!collectionUrl}
                           className={cn(
-                            'h-9 shrink-0 rounded-none px-3 font-semibold sm:min-w-[6.5rem]',
+                            'h-9 shrink-0 rounded-lg px-3 font-semibold sm:min-w-[6.5rem]',
                             copied
                               ? 'border border-foreground bg-foreground text-background hover:bg-foreground/90'
                               : 'border border-border bg-card text-foreground hover:bg-muted/50'
@@ -403,7 +403,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                           type='button'
                           variant='outline'
                           size='sm'
-                          className='h-8 rounded-none px-2.5 text-xs'
+                          className='h-8 rounded-lg px-2.5 text-xs'
                           onClick={handlePrintShareSheet}
                         >
                           <Icons.page className='mr-1 size-3.5' />
@@ -465,7 +465,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                   type='button'
                   onClick={() => void handleSaveSettings()}
                   disabled={savingSettings}
-                  className='h-9 w-full rounded-none sm:w-auto sm:min-w-[10rem]'
+                  className='h-9 w-full rounded-lg sm:w-auto sm:min-w-[10rem]'
                 >
                   {savingSettings ? (
                     <Icons.spinner className='mr-2 size-4 animate-spin' />
@@ -517,7 +517,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                 >
                   <Button
                     variant='outline'
-                    className='h-9 w-full justify-start rounded-none px-3 text-sm'
+                    className='h-9 w-full justify-start rounded-lg px-3 text-sm'
                   >
                     <Icons.openInNew className='mr-2 size-3.5' />
                     {t('previewSurvey')}
@@ -527,7 +527,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
               {isPublished && canEdit ? (
                 <Button
                   variant='outline'
-                  className='h-9 w-full justify-start rounded-none text-destructive hover:text-destructive'
+                  className='h-9 w-full justify-start rounded-lg text-destructive hover:text-destructive'
                   onClick={() => void handleClose()}
                   disabled={isClosing}
                 >

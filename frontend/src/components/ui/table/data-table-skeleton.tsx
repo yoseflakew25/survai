@@ -41,16 +41,16 @@ export function DataTableSkeleton({
         <div className='flex flex-1 items-center gap-2'>
           {filterCount > 0
             ? Array.from({ length: filterCount }).map((_, i) => (
-                <Skeleton key={i} className='h-9 w-40 rounded-none' />
+                <Skeleton key={i} className='h-9 w-40 rounded-lg' />
               ))
             : null}
         </div>
         {withViewOptions ? (
-          <Skeleton className='ml-auto hidden h-9 w-[4.5rem] rounded-none lg:flex' />
+          <Skeleton className='ml-auto hidden h-9 w-[4.5rem] rounded-lg lg:flex' />
         ) : null}
       </div>
 
-      <div className='overflow-hidden rounded-none border border-foreground/15 bg-card shadow-none'>
+      <div className='overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-none'>
         <Table>
           <TableHeader className='border-b border-foreground/20 bg-brand-wash'>
             {Array.from({ length: 1 }).map((_, i) => (
@@ -94,11 +94,11 @@ export function DataTableSkeleton({
           <div className='flex w-full items-center justify-between gap-3 border-t border-border px-3 py-2'>
             <Skeleton className='h-5 w-24 rounded' />
             <div className='flex items-center gap-2'>
-              <Skeleton className='hidden h-8 w-14 rounded-none sm:block' />
-              <Skeleton className='h-5 w-20 rounded-none' />
-              <Skeleton className='size-8 rounded-none' />
-              <Skeleton className='size-8 rounded-none' />
-              <Skeleton className='hidden size-8 rounded-none lg:block' />
+              <Skeleton className='hidden h-8 w-14 rounded-lg sm:block' />
+              <Skeleton className='h-5 w-20 rounded-lg' />
+              <Skeleton className='size-8 rounded-lg' />
+              <Skeleton className='size-8 rounded-lg' />
+              <Skeleton className='hidden size-8 rounded-lg lg:block' />
             </div>
           </div>
         ) : null}

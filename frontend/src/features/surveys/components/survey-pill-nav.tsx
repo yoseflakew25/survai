@@ -42,7 +42,7 @@ export function SurveyPillNav({ surveyId }: { surveyId: string }) {
       <nav
         aria-label={t('workflowAria')}
         className={cn(
-          'flex items-center gap-0 overflow-x-auto rounded-none border border-foreground/15',
+          'flex items-center gap-0 overflow-x-auto rounded-lg border border-foreground/15',
           'bg-background p-0',
           '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         )}
@@ -67,7 +67,7 @@ export function SurveyPillNav({ surveyId }: { surveyId: string }) {
             >
               <span
                 className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded-none border border-foreground/15 font-mono text-xs font-bold tabular-nums transition-colors',
+                  'flex size-6 shrink-0 items-center justify-center rounded-lg border border-foreground/15 font-mono text-xs font-bold tabular-nums transition-colors',
                   isActive
                     ? 'border-foreground/25 bg-primary text-primary-foreground'
                     : 'bg-transparent text-muted-foreground group-hover:text-foreground'
@@ -95,7 +95,7 @@ export function SurveyPillNav({ surveyId }: { surveyId: string }) {
 
               {isActive ? (
                 <span
-                  className='absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand md:inset-x-4'
+                  className='absolute inset-x-3 -bottom-px h-0.5 rounded-lg bg-foreground md:inset-x-4'
                   aria-hidden
                 />
               ) : null}
@@ -107,7 +107,7 @@ export function SurveyPillNav({ surveyId }: { surveyId: string }) {
           href='/dashboard/surveys'
           aria-label={t('backToAllAria')}
           className={cn(
-            'ml-auto inline-flex shrink-0 items-center gap-2 rounded-none border border-foreground bg-foreground px-3 py-2',
+            'ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg border border-foreground bg-foreground px-3 py-2',
             'text-sm font-medium whitespace-nowrap text-background transition-colors',
             'hover:bg-foreground/90 hover:text-background'
           )}

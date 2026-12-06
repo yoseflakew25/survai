@@ -1,4 +1,4 @@
-/* App shell — editorial chrome on top of shadcn tokens */
+/* App shell — mint editorial chrome with soft rounded surfaces */
 
 .app-v2-root {
   letter-spacing: -0.02em;
@@ -9,17 +9,33 @@
   color: var(--brand-foreground);
 }
 
-/* Sidebar shell: single hairline — avoid stacking with border-r on the container */
+/* Sticky top header — mint wash continuity with landing */
+.app-v2-root .app-top-header {
+  background: color-mix(in srgb, var(--brand) 38%, var(--background));
+  border-bottom: 0.5px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.app-v2-root .app-top-header [data-slot='breadcrumb-list'],
+.app-v2-root .app-top-header [data-slot='breadcrumb-page'],
+.app-v2-root .app-top-header [data-slot='breadcrumb-link'] {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Sidebar shell: ink hairline */
 .app-v2-root [data-sidebar='sidebar'] {
   border-right: none;
 }
 
 .app-v2-root [data-slot='sidebar-container'][data-side='left'] {
-  border-right: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
 .app-v2-root [data-slot='sidebar-container'][data-side='right'] {
-  border-left: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
 .app-v2-root [data-slot='sidebar-inset'] {
@@ -30,25 +46,60 @@
   background: var(--sidebar);
 }
 
+.app-v2-root [data-slot='sidebar-header'] {
+  background: color-mix(in srgb, var(--brand) 38%, var(--background));
+  border-bottom-width: 0.5px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.app-v2-root [data-slot='sidebar-footer'] {
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+.app-v2-root [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: color-mix(in srgb, var(--brand) 28%, var(--background));
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.app-v2-root [data-slot='sidebar-menu-button']:hover {
+  background: color-mix(in srgb, var(--brand) 18%, var(--background));
+}
+
+.app-v2-root [data-slot='sidebar-group-label'] {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
 .app-v2-root [data-slot='card'],
 .app-v2-root [data-slot='alert-dialog-content'],
 .app-v2-root [cmdk-root],
 .app-v2-root [data-slot='popover-content'],
 .app-v2-root [data-slot='dropdown-menu-content'],
 .app-v2-root [data-slot='dialog-content'] {
-  border-radius: 0 !important;
+  border-radius: var(--radius-lg) !important;
   box-shadow: none !important;
 }
 
 .app-v2-root [data-slot='card'] {
-  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-color: color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+.app-v2-root [data-slot='sidebar-menu-button'] {
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  letter-spacing: -0.01em;
 }
 
 .app-v2-root input:not([type='checkbox']):not([type='radio']),
 .app-v2-root textarea,
 .app-v2-root [data-slot='input'],
 .app-v2-root [data-slot='textarea'] {
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }
 
 .app-v2-root input:not([type='checkbox']):not([type='radio']):focus-visible,
@@ -71,9 +122,9 @@
   background: var(--background);
 }
 
-/* Data tables — outer chrome owns the border; keep container square */
+/* Data tables */
 .app-v2-root [data-slot='table-container'] {
-  border-radius: 0;
+  border-radius: var(--radius-lg);
 }
 
 .app-v2-root [data-slot='table-header'] {
@@ -95,16 +146,16 @@
 
 .app-v2-root [data-slot='select-trigger'],
 .app-v2-root [data-slot='tabs-list'] {
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }
 
 .app-v2-root [data-slot='badge'] {
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }
 
 /* Kbar / command palette */
 .app-v2-root [data-slot='command-input'] {
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }
 
 /* Reduce decorative shadows app-wide (keep popover ring) */
@@ -120,5 +171,5 @@
 
 /* Skeleton blocks */
 .app-v2-root [data-slot='skeleton'] {
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }

@@ -26,16 +26,16 @@ export default function SecurityViewPage() {
 
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-2 pb-8 md:px-6 md:pt-4'>
-      <header className='mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4'>
+      <header className='mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-foreground/20 pb-4'>
         <div>
-          <h1 className='font-display text-2xl font-extrabold tracking-tight text-foreground'>
+          <h1 className='font-display text-2xl font-bold uppercase tracking-[-0.04em] text-foreground '>
             {tNav('security')}
           </h1>
-          <p className='mt-0.5 text-sm text-muted-foreground'>
+          <p className='mt-1 text-sm font-medium text-muted-foreground'>
             {tAccount('securityPageSubtitle', { email: user.email })}
           </p>
         </div>
-        <span className='inline-flex items-center gap-1.5 rounded-none border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs font-medium text-foreground'>
+        <span className='inline-flex items-center gap-1.5 rounded-lg border border-foreground/20 bg-brand-wash px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-foreground'>
           <Icons.lock className='size-3 text-muted-foreground' />
           {user.email}
         </span>

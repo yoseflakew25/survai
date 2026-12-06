@@ -103,7 +103,6 @@ export function RecentActivity() {
     <SurvaiPanel>
       <SurvaiPanelHeader
         tone='brand'
-        icon={<Icons.activity className='size-3.5' />}
         title='Recent Activity'
         subtitle='Your recent actions across surveys and reports.'
       />
@@ -114,7 +113,7 @@ export function RecentActivity() {
 
           return (
             <div key={item.id} className='flex items-start gap-3 px-4 py-3.5 sm:px-5'>
-              <div className=' flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-foreground'>
+              <div className='flex size-8 shrink-0 items-center justify-center rounded-lg border border-foreground/15 bg-brand text-brand-foreground'>
                 {Icon ? <Icon className='size-3.5' /> : null}
               </div>
               <div className='min-w-0 flex-1'>
@@ -122,7 +121,7 @@ export function RecentActivity() {
                   <p className='text-sm font-medium'>{item.title}</p>
                   <Badge
                     variant='outline'
-                    className={`rounded-full border-transparent text-xs ${config.badgeClass}`}
+                    className={`rounded-lg border border-foreground/15 font-mono text-[10px] font-semibold uppercase tracking-wide ${config.badgeClass}`}
                   >
                     {config.label}
                   </Badge>

@@ -16,11 +16,10 @@ import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
 const STATUS_CLASS: Record<SurveyStatus, string> = {
-  published:
-    'border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand text-brand-foreground',
-  draft: 'border-border bg-muted text-muted-foreground',
-  closed: 'border-border bg-card text-foreground',
-  archived: 'border-border bg-card text-muted-foreground'
+  published: 'border-foreground/20 bg-brand text-brand-foreground',
+  draft: 'border-foreground/15 bg-muted text-muted-foreground',
+  closed: 'border-foreground/15 bg-card text-foreground',
+  archived: 'border-foreground/15 bg-card text-muted-foreground'
 };
 
 const STATUS_KEY = {
@@ -56,7 +55,7 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
   return (
     <Link
       href={`/dashboard/surveys/${survey.id}/review`}
-      className='group flex items-start gap-2 rounded-none border border-border bg-card px-3 py-3 transition-colors hover:border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] hover:bg-brand-soft/50'
+      className='group flex items-start gap-2 rounded-lg border border-foreground/20 bg-card px-3 py-3 transition-colors hover:border-foreground/35 hover:bg-brand-wash/60'
     >
       <div className='min-w-0 flex-1'>
         <div className='flex items-start justify-between gap-2'>
@@ -66,7 +65,7 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
           <Badge
             variant='secondary'
             className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold',
+              'shrink-0 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
               statusClass
             )}
           >
@@ -76,7 +75,7 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
             {tSurveys(STATUS_KEY[survey.status])}
           </Badge>
         </div>
-        <div className='text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums'>
+        <div className='mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-muted-foreground uppercase tracking-wide'>
           <span>
             {t('responseCount', { count: survey.responsesCount })}
           </span>
@@ -84,19 +83,19 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
           <span>{relativeTime(survey.updatedAt, t, tCommon)}</span>
         </div>
       </div>
-      <Icons.chevronRight className='text-muted-foreground mt-1 size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100' />
+      <Icons.chevronRight className='mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
     </Link>
   );
 }
 
 function SurveyRowSkeleton() {
   return (
-    <div className='flex items-start gap-2 rounded-none border border-border px-3 py-3'>
+    <div className='flex items-start gap-2 rounded-lg border border-foreground/20 px-3 py-3'>
       <div className='min-w-0 flex-1 space-y-2'>
         <Skeleton className='h-4 w-3/4' />
         <Skeleton className='h-3 w-1/3' />
       </div>
-      <Skeleton className='h-5 w-16 shrink-0 rounded-full' />
+      <Skeleton className='h-5 w-16 shrink-0 rounded-lg' />
     </div>
   );
 }
@@ -122,7 +121,7 @@ export function RecentSurveys() {
         subtitle={subtitle}
         badge={
           !isLoading && recentSurveys.length > 0 ? (
-            <span className='rounded-full bg-card px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-foreground ring-1 ring-border'>
+            <span className='rounded-lg border border-foreground/20 bg-brand px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-brand-foreground'>
               {recentSurveys.length}
             </span>
           ) : null
@@ -130,7 +129,7 @@ export function RecentSurveys() {
         actions={
           <Link
             href='/dashboard/surveys'
-            className='hidden text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:inline'
+            className='hidden font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:inline'
           >
             {t('viewAll')}
           </Link>
@@ -144,14 +143,14 @@ export function RecentSurveys() {
             ))}
           </div>
         ) : recentSurveys.length === 0 ? (
-          <div className='flex flex-1 flex-col items-center justify-center rounded-none border border-dashed border-[color-mix(in_srgb,var(--brand)_35%,var(--border))] bg-brand-soft/40 px-4 py-10 text-center'>
-            <span className='mb-3 flex size-11 items-center justify-center rounded-none bg-brand text-brand-foreground shadow-none'>
+          <div className='flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-foreground/25 bg-brand-soft/40 px-4 py-10 text-center'>
+            <span className='mb-3 flex size-11 items-center justify-center rounded-lg border border-foreground/20 bg-foreground text-brand shadow-none'>
               <Icons.survey className='size-5' />
             </span>
-            <p className='font-display text-sm font-bold tracking-tight text-foreground'>
+            <p className='font-display text-sm font-bold uppercase tracking-tight text-foreground'>
               {tSurveys('empty')}
             </p>
-            <p className='text-muted-foreground mt-1 max-w-[16rem] text-xs leading-relaxed'>
+            <p className='mt-1 max-w-[16rem] text-xs leading-relaxed text-muted-foreground'>
               {t('emptyRecentHint')}
             </p>
           </div>
@@ -162,10 +161,10 @@ export function RecentSurveys() {
                 <SurveyRow key={survey.id} survey={survey} />
               ))}
             </div>
-            <div className='mt-auto border-t border-border pt-3'>
+            <div className='mt-auto border-t border-foreground/15 pt-3'>
               <Link
                 href='/dashboard/surveys'
-                className='inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-none border border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand px-3 text-xs font-medium text-brand-foreground shadow-none transition-[background-color,color,border-color] hover:border-primary hover:bg-primary hover:text-primary-foreground'
+                className='inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-foreground/25 bg-foreground px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-brand shadow-none transition-opacity hover:opacity-90'
               >
                 {t('viewAllSurveys')}
                 <Icons.arrowRight className='size-3 shrink-0' />

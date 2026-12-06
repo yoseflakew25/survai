@@ -11,7 +11,7 @@ export function Heading({ title, description, infoContent }: HeadingProps) {
   return (
     <div>
       <div className='flex items-center gap-2'>
-        <h2 className='font-display text-3xl font-bold tracking-[-0.035em] text-foreground'>
+        <h2 className='font-display text-2xl font-bold uppercase tracking-[-0.04em] text-foreground '>
           {title}
         </h2>
         {infoContent && (
@@ -20,7 +20,11 @@ export function Heading({ title, description, infoContent }: HeadingProps) {
           </div>
         )}
       </div>
-      <p className='text-muted-foreground mt-1 text-base font-medium'>{description}</p>
+      {description ? (
+        <p className='mt-1 text-sm font-medium text-muted-foreground sm:text-base'>
+          {description}
+        </p>
+      ) : null}
     </div>
   );
 }

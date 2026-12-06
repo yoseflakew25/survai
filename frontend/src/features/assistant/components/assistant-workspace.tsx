@@ -183,9 +183,9 @@ function ThreadListSkeleton() {
   return (
     <div className='space-y-2 p-2'>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className='space-y-1.5 rounded-none px-2.5 py-2'>
-          <Skeleton className='h-3.5 w-3/4 rounded-none' />
-          <Skeleton className='h-3 w-1/3 rounded-none' />
+        <div key={i} className='space-y-1.5 rounded-lg px-2.5 py-2'>
+          <Skeleton className='h-3.5 w-3/4 rounded-lg' />
+          <Skeleton className='h-3 w-1/3 rounded-lg' />
         </div>
       ))}
     </div>
@@ -402,7 +402,7 @@ export function AssistantWorkspace() {
         <div className='relative shrink-0 border-b border-brand-foreground/15 bg-brand px-4 py-4 text-brand-foreground sm:px-6'>
           <div className='relative flex flex-wrap items-start justify-between gap-3'>
             <div className='min-w-0 flex-1'>
-              <h2 className='font-display text-2xl font-semibold tracking-[-0.03em] text-brand-foreground'>
+              <h2 className='font-display text-2xl font-bold uppercase tracking-[-0.04em] text-brand-foreground'>
                 {tAssistant('title')}
               </h2>
               <p className='text-sm leading-relaxed text-brand-foreground/75'>
@@ -419,7 +419,7 @@ export function AssistantWorkspace() {
               }
               className={cn(
                 onMintCtaClass,
-                'h-11 min-w-[9.5rem] shrink-0 gap-2 rounded-none px-6 text-sm font-semibold'
+                'h-11 min-w-[9.5rem] shrink-0 gap-2 rounded-lg px-6 text-sm font-semibold'
               )}
             >
               {creatingThread ? (
@@ -440,7 +440,7 @@ export function AssistantWorkspace() {
                 <ThreadListSkeleton />
               ) : threadsQuery.isError ? (
                 <div className='flex flex-col items-center px-4 py-10 text-center'>
-                  <div className='mb-3 flex size-10 items-center justify-center rounded-none bg-destructive/10 text-destructive'>
+                  <div className='mb-3 flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive'>
                     <Icons.alertCircle className='size-4' />
                   </div>
                   <p className='font-display text-sm font-bold tracking-tight'>
@@ -453,7 +453,7 @@ export function AssistantWorkspace() {
                     type='button'
                     variant='outline'
                     size='sm'
-                    className='mt-3 rounded-none'
+                    className='mt-3 rounded-lg'
                     onClick={() => void threadsQuery.refetch()}
                   >
                     {tCommon('retry')}
@@ -461,7 +461,7 @@ export function AssistantWorkspace() {
                 </div>
               ) : threads.length === 0 && !creatingThread ? (
                 <div className='flex flex-col items-center px-4 py-10 text-center'>
-                  <div className='mb-3 flex size-10 items-center justify-center rounded-none bg-muted text-muted-foreground'>
+                  <div className='mb-3 flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
                     <Icons.chat className='size-4' />
                   </div>
                   <p className='font-display text-sm font-bold tracking-tight'>
@@ -475,7 +475,7 @@ export function AssistantWorkspace() {
                     size='sm'
                     onClick={handleNewThread}
                     disabled={creatingThread || sending}
-                    className='rounded-none'
+                    className='rounded-lg'
                   >
                     <Icons.add className='size-3.5' />
                     {tAssistant('newChat')}
@@ -485,7 +485,7 @@ export function AssistantWorkspace() {
                 <div className='space-y-0.5 p-1.5'>
                   {creatingThread ? (
                     <div
-                      className='flex items-start gap-2 rounded-none border border-dashed border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] bg-brand-soft/60 px-2.5 py-2 animate-in fade-in duration-200'
+                      className='flex items-start gap-2 rounded-lg border border-dashed border-[color-mix(in_srgb,var(--brand)_45%,var(--border))] bg-brand-soft/60 px-2.5 py-2 animate-in fade-in duration-200'
                       aria-live='polite'
                     >
                       <Icons.spinner className='mt-0.5 size-3.5 shrink-0 animate-spin text-primary' />
@@ -505,7 +505,7 @@ export function AssistantWorkspace() {
                       <div
                         key={thread.id}
                         className={cn(
-                          'group flex items-start gap-0.5 rounded-none px-2 py-2 transition-colors',
+                          'group flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors',
                           active
                             ? 'border border-border bg-brand-wash'
                             : 'hover:bg-muted/70'
@@ -588,7 +588,7 @@ export function AssistantWorkspace() {
                 className='flex flex-col items-center justify-center gap-3 px-1 py-16 text-center animate-in fade-in zoom-in-95 duration-300'
                 aria-live='polite'
               >
-                <div className='flex size-10 items-center justify-center rounded-none border border-border bg-brand-soft text-foreground'>
+                <div className='flex size-10 items-center justify-center rounded-lg border border-border bg-brand-soft text-foreground'>
                   <Icons.spinner className='size-4 animate-spin' />
                 </div>
                 <div className='space-y-1'>
@@ -604,16 +604,16 @@ export function AssistantWorkspace() {
               activeId &&
               messagesQuery.data === undefined ? (
               <div className='space-y-3 px-1 py-2'>
-                <Skeleton className='ml-auto h-16 w-2/3 rounded-none' />
-                <Skeleton className='h-20 w-3/4 rounded-none' />
-                <Skeleton className='ml-auto h-12 w-1/2 rounded-none' />
+                <Skeleton className='ml-auto h-16 w-2/3 rounded-lg' />
+                <Skeleton className='h-20 w-3/4 rounded-lg' />
+                <Skeleton className='ml-auto h-12 w-1/2 rounded-lg' />
               </div>
             ) : messages.length === 0 && !sending ? (
               <div
                 key={activeId ?? 'empty'}
                 className='max-w-2xl animate-in fade-in slide-in-from-bottom-2 duration-300'
               >
-                <div className='overflow-hidden rounded-none border border-border bg-card'>
+                <div className='overflow-hidden rounded-lg border border-border bg-card'>
                   <div className={cn(panelWashClass, 'px-4 py-3 sm:px-5')}>
                     <div className='flex items-start gap-2.5'>
                       <div className='min-w-0 space-y-1'>
@@ -656,7 +656,7 @@ export function AssistantWorkspace() {
               >
                 {msg.role === 'assistant' ? (
                   <span
-                    className='flex size-7 shrink-0 items-center justify-center rounded-none border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
+                    className='flex size-7 shrink-0 items-center justify-center rounded-lg border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
                     aria-hidden
                   >
                     <Icons.sparkles className='size-3' />
@@ -666,8 +666,8 @@ export function AssistantWorkspace() {
                   className={cn(
                     'max-w-[min(100%,36rem)] space-y-1.5 text-sm leading-snug',
                     msg.role === 'user'
-                      ? 'rounded-none border border-primary/20 bg-primary px-3 py-2 text-primary-foreground'
-                      : 'rounded-none border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-[#1a1a1a]'
+                      ? 'rounded-lg border border-primary/20 bg-primary px-3 py-2 text-primary-foreground'
+                      : 'rounded-lg border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-[#1a1a1a]'
                   )}
                 >
                   {msg.role === 'assistant' ? (
@@ -702,12 +702,12 @@ export function AssistantWorkspace() {
                 }
               >
                 <span
-                  className='flex size-7 shrink-0 items-center justify-center rounded-none border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
+                  className='flex size-7 shrink-0 items-center justify-center rounded-lg border border-[#1a1a1a]/15 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] text-[#1a1a1a]'
                   aria-hidden
                 >
                   <Icons.sparkles className='size-3' />
                 </span>
-                <div className='max-w-[min(100%,36rem)] space-y-2 rounded-none border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-sm leading-snug text-[#1a1a1a]'>
+                <div className='max-w-[min(100%,36rem)] space-y-2 rounded-lg border border-[#1a1a1a]/12 bg-[color-mix(in_srgb,#a1ffcb_72%,#ffffff)] px-3 py-2 text-sm leading-snug text-[#1a1a1a]'>
                   {streamDraft ? (
                     <ChatMarkdown content={streamDraft} tone='onBrand' />
                   ) : (
@@ -761,7 +761,7 @@ export function AssistantWorkspace() {
                 aria-label={tAssistant('sendMessage')}
                 className={cn(
                   brandCtaClass,
-                  'absolute top-1/2 right-6 size-8 -translate-y-1/2 rounded-none p-0 sm:right-8 md:right-10'
+                  'absolute top-1/2 right-6 size-8 -translate-y-1/2 rounded-lg p-0 sm:right-8 md:right-10'
                 )}
               >
                 <Icons.send className='size-3.5' />

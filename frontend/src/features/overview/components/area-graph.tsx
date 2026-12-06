@@ -3,7 +3,11 @@
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader
+} from '@/components/survai-panel';
 import {
   ChartConfig,
   ChartContainer,
@@ -37,12 +41,12 @@ export function AreaGraph() {
 
   if (isError || !data) {
     return (
-      <Card className='flex h-full flex-col rounded-none border border-destructive/30 bg-card p-5'>
-        <CardTitle className='font-display text-xl font-extrabold'>{t('responseActivity')}</CardTitle>
-        <CardDescription className='mt-2 text-destructive'>
-          {t('activityLoadError')}
-        </CardDescription>
-      </Card>
+      <SurvaiPanel className='flex h-full flex-col'>
+        <SurvaiPanelHeader
+          title={t('responseActivity')}
+          subtitle={t('activityLoadError')}
+        />
+      </SurvaiPanel>
     );
   }
 
@@ -54,26 +58,20 @@ export function AreaGraph() {
   const hasAny = chartData.some((p) => p.started > 0 || p.completed > 0);
 
   return (
-    <Card className='flex h-full flex-col gap-0 rounded-none border border-border bg-card py-0 shadow-[0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent),0_6px_20px_-16px_color-mix(in_srgb,var(--foreground)_14%,transparent)]'>
-      <CardHeader className='border-b border-border bg-brand-soft px-5 py-4 sm:px-6'>
-        <div className='flex flex-wrap items-start justify-between gap-3'>
-          <div>
-            <CardTitle className='font-display text-xl font-extrabold tracking-tight'>
-              {t('responseActivity')}
-            </CardTitle>
-            <CardDescription className=''>
-              {t('activitySubtitle')}
-            </CardDescription>
-          </div>
+    <SurvaiPanel className='flex h-full flex-col'>
+      <SurvaiPanelHeader
+        title={t('responseActivity')}
+        subtitle={t('activitySubtitle')}
+        badge={
           <div className='flex flex-wrap gap-2'>
-            <span className='inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground'>
+            <span className='inline-flex items-center gap-1.5 rounded-lg border border-foreground/20 bg-card px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-foreground'>
               <span
                 className='size-2 rounded-full bg-[var(--chart-1)]'
                 aria-hidden='true'
               />
               {t('completed')}
             </span>
-            <span className='inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground'>
+            <span className='inline-flex items-center gap-1.5 rounded-lg border border-foreground/20 bg-card px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-foreground'>
               <span
                 className='size-2 rounded-full bg-[var(--chart-2)]'
                 aria-hidden='true'
@@ -81,14 +79,16 @@ export function AreaGraph() {
               {t('started')}
             </span>
           </div>
-        </div>
-      </CardHeader>
-      <CardContent className='flex flex-1 flex-col px-2 pt-5 pb-5 sm:px-4 sm:pb-6'>
+        }
+      />
+      <SurvaiPanelBody className='flex flex-1 flex-col px-2 pt-4 pb-4 sm:px-4 sm:pb-5'>
         {!hasAny ? (
-          <div className='flex flex-1 items-center justify-center rounded-none border border-dashed border-border bg-muted/20 px-4 py-16 text-center'>
+          <div className='flex flex-1 items-center justify-center rounded-lg border border-dashed border-foreground/25 bg-brand-soft/30 px-4 py-16 text-center'>
             <div>
-              <p className='text-sm font-medium text-foreground'>{t('noResponses')}</p>
-              <p className='text-muted-foreground  max-w-sm text-xs leading-relaxed'>
+              <p className='font-display text-sm font-bold uppercase tracking-tight text-foreground'>
+                {t('noResponses')}
+              </p>
+              <p className='text-muted-foreground mt-1 max-w-sm text-xs leading-relaxed'>
                 {t('noResponsesHint')}
               </p>
             </div>
@@ -135,8 +135,8 @@ export function AreaGraph() {
             </AreaChart>
           </ChartContainer>
         )}
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }
 

@@ -1,7 +1,5 @@
 'use client';
 
-import { SurvaiLogo } from '@/components/survai-logo';
-
 import './survai-loading-screen.css';
 
 type SurvaiLoadingScreenProps = {
@@ -12,7 +10,7 @@ type SurvaiLoadingScreenProps = {
 };
 
 /**
- * Full-screen loading — quiet paper field, brand mark, one motion.
+ * Full-screen loading — mint ACRONYM field, condensed wordmark, one motion.
  */
 export function SurvaiLoadingScreen({
   message = 'Loading…',
@@ -26,14 +24,24 @@ export function SurvaiLoadingScreen({
       aria-busy='true'
       aria-label={message}
     >
-      <div className='sv-load-wash' aria-hidden='true' />
+      <div className='sv-load-grid' aria-hidden='true' />
 
       <main className='sv-load-main'>
         <div className='sv-load-cluster'>
-          <SurvaiLogo className='sv-load-mark' wordmarkClassName='sv-load-word' />
+          <p className='sv-load-kicker' aria-hidden='true'>
+            <i />
+            SurvAI
+          </p>
+
+          <p className='sv-load-wordmark' aria-hidden='true'>
+            <span className='sv-load-surv'>SURV</span>
+            <span className='sv-load-ai'>AI</span>
+          </p>
+
           <div className='sv-load-track' aria-hidden='true'>
             <span className='sv-load-bar' />
           </div>
+
           <p className='sv-load-message' suppressHydrationWarning>
             {message}
           </p>
@@ -58,6 +66,10 @@ export function SurvaiLoadingInline({ message, className }: SurvaiLoadingInlineP
       aria-busy='true'
       aria-label={message}
     >
+      <p className='sv-load-inline-word' aria-hidden='true'>
+        <span>SURV</span>
+        <span className='sv-load-ai'>AI</span>
+      </p>
       <div className='sv-load-track' aria-hidden='true'>
         <span className='sv-load-bar' />
       </div>

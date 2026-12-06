@@ -42,7 +42,7 @@ export function SortableItem({
       className={cn(
         'flex items-stretch',
         isDragging &&
-          'relative z-50 rounded-xl bg-card opacity-95 shadow-md ring-1 ring-border',
+          'relative z-50 rounded-lg border border-foreground/25 bg-card opacity-95 shadow-none',
         className
       )}
     >

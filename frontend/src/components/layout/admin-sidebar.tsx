@@ -96,7 +96,7 @@ export default function AdminSidebar() {
                 <SidebarUserTriggerMeta title={user?.fullName || 'Admin'} subtitle='System admin' />
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className='w-60 rounded-none border-foreground/20'
+                className='w-60 rounded-lg border-foreground/20'
                 side={isMobile ? 'top' : 'right'}
                 align='end'
                 sideOffset={8}
@@ -114,13 +114,13 @@ export default function AdminSidebar() {
                 </div>
                 <DropdownMenuGroup className='pt-1'>
                   <DropdownMenuItem
-                    className='rounded-none'
+                    className='rounded-lg'
                     onClick={() => router.push('/dashboard/overview')}
                   >
                     Org workspace
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className='rounded-none'
+                    className='rounded-lg'
                     onClick={() => router.push('/dashboard/profile')}
                   >
                     Profile
@@ -128,7 +128,7 @@ export default function AdminSidebar() {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className='rounded-none'
+                  className='rounded-lg'
                   variant='destructive'
                   disabled={isLoggingOut}
                   onClick={async () => {

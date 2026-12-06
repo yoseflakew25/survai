@@ -74,16 +74,23 @@ export function AiChatDemo() {
 
   return (
     <div className='relative flex flex-1'>
-      <div className='bg-card absolute inset-0 mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border'>
-        <div className='flex shrink-0 items-center gap-2 border-b px-4 py-3'>
-          <div className='bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg'>
+      <div className='absolute inset-0 mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-foreground/20 bg-card'>
+        <div className='flex shrink-0 items-center gap-2 border-b border-foreground/20 bg-brand-wash px-4 py-3'>
+          <div className='flex size-8 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
             <Icons.sparkles className='size-4' />
           </div>
           <div className='min-w-0'>
-            <p className='text-sm font-medium'>Release Assistant</p>
-            <p className='text-muted-foreground text-xs'>Scripted demo · streamed via useChat</p>
+            <p className='font-display text-sm font-bold uppercase tracking-[-0.03em]'>
+              Release Assistant
+            </p>
+            <p className='font-mono text-[11px] uppercase tracking-wide text-muted-foreground'>
+              Scripted demo · streamed via useChat
+            </p>
           </div>
-          <Badge variant='outline' className='ml-auto capitalize'>
+          <Badge
+            variant='outline'
+            className='ml-auto rounded-lg border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'
+          >
             {status}
           </Badge>
         </div>

@@ -190,7 +190,7 @@ export function TeamPanel() {
             <Label htmlFor='invite-role'>{tTeam('role')}</Label>
             <select
               id='invite-role'
-              className='border-input bg-background h-9 w-full rounded-md border px-3 text-sm sm:w-40'
+              className='h-9 w-full rounded-lg border border-foreground/20 bg-background px-3 text-sm sm:w-40'
               value={role}
               onChange={(e) => setRole(e.target.value as InviteRole)}
             >
@@ -211,7 +211,7 @@ export function TeamPanel() {
           <p className='text-xs font-semibold tracking-wide text-muted-foreground uppercase'>
             {tTeam('members')}
           </p>
-          <ul className='divide-y divide-border rounded-none border border-border'>
+          <ul className='divide-y divide-border rounded-lg border border-border'>
             {members.map((m) => (
               <li
                 key={m.id}
@@ -266,12 +266,12 @@ export function TeamPanel() {
                 : null}
             </AlertDialogDescription>
 
-            <AlertDialogFooter className='mx-0 mb-0 rounded-none border-t bg-brand-soft/70 px-5 py-4'>
-              <AlertDialogCancel disabled={removing} className='rounded-none'>
+            <AlertDialogFooter className='mx-0 mb-0 rounded-lg border-t bg-brand-soft/70 px-5 py-4'>
+              <AlertDialogCancel disabled={removing} className='rounded-lg'>
                 {tCommon('cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
-                className='rounded-none bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90'
+                className='rounded-lg bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90'
                 disabled={removing}
                 onClick={(e) => {
                   e.preventDefault();
@@ -296,7 +296,7 @@ export function TeamPanel() {
             <p className='text-xs font-semibold tracking-wide text-muted-foreground uppercase'>
               {tTeam('pending')}
             </p>
-            <ul className='divide-y divide-border rounded-none border border-border'>
+            <ul className='divide-y divide-border rounded-lg border border-border'>
               {invites.map((i) => (
                 <li
                   key={i.id}
@@ -345,12 +345,12 @@ export function TeamPanel() {
                 : null}
             </AlertDialogDescription>
 
-            <AlertDialogFooter className='mx-0 mb-0 rounded-none border-t bg-brand-soft/70 px-5 py-4'>
-              <AlertDialogCancel disabled={revoking} className='rounded-none'>
+            <AlertDialogFooter className='mx-0 mb-0 rounded-lg border-t bg-brand-soft/70 px-5 py-4'>
+              <AlertDialogCancel disabled={revoking} className='rounded-lg'>
                 {tCommon('cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
-                className='rounded-none bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90'
+                className='rounded-lg bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90'
                 disabled={revoking}
                 onClick={(e) => {
                   e.preventDefault();

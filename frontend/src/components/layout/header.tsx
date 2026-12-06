@@ -9,10 +9,13 @@ import { NotificationCenter } from '@/features/notifications/components/notifica
 
 export default function Header() {
   return (
-    <header className='sticky top-0 z-20 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-2 border-b border-foreground/[0.12] bg-background'>
+    <header className='app-top-header sticky top-0 z-20 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-2'>
       <div className='flex items-center gap-2 px-4'>
-        <SidebarTrigger className='-ml-1' />
-        <Separator orientation='vertical' className='mr-2 h-4 data-vertical:self-center' />
+        <SidebarTrigger className='-ml-1 rounded-lg' />
+        <Separator
+          orientation='vertical'
+          className='mr-2 h-4 bg-foreground/25 data-vertical:self-center'
+        />
         <Breadcrumbs />
       </div>
 

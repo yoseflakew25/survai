@@ -152,7 +152,6 @@ export function CsoProfileDocumentImport({ currentCso, onApply }: Props) {
         <SurvaiPanelHeader
           title={t('title')}
           subtitle={t('subtitle')}
-          icon={<Icons.fileTypeDoc className='size-4' aria-hidden />}
         />
         <SurvaiPanelBody className='space-y-3'>
           <p className='text-muted-foreground text-sm'>{t('hint')}</p>
@@ -177,7 +176,6 @@ export function CsoProfileDocumentImport({ currentCso, onApply }: Props) {
         <SurvaiPanelHeader
           title={tPaste('title')}
           subtitle={tPaste('subtitle')}
-          icon={<Icons.text className='size-4' aria-hidden />}
         />
         <SurvaiPanelBody className='space-y-3'>
           <p className='text-muted-foreground text-sm'>{tPaste('hint')}</p>
@@ -186,7 +184,7 @@ export function CsoProfileDocumentImport({ currentCso, onApply }: Props) {
             onChange={(e) => setPasteText(e.target.value)}
             disabled={isExtracting}
             placeholder={tPaste('placeholder')}
-            className='min-h-[160px] rounded-xl'
+            className='min-h-[160px] rounded-lg'
             maxLength={MAX_PASTE_CHARS}
             aria-label={tPaste('title')}
           />
@@ -295,7 +293,7 @@ export function CsoProfileDocumentImport({ currentCso, onApply }: Props) {
             </p>
           </div>
 
-          <DialogFooter className='mx-0 mb-0 gap-2 rounded-none border-t border-border bg-brand-soft/70 px-5 py-4 sm:justify-between'>
+          <DialogFooter className='mx-0 mb-0 gap-2 rounded-lg border-t border-border bg-brand-soft/70 px-5 py-4 sm:justify-between'>
             <Button
               type='button'
               variant='outline'

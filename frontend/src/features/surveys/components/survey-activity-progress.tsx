@@ -195,7 +195,7 @@ export function SurveyActivityProgress({
       ) : null}
 
       {previewText?.trim() ? (
-        <div className='rounded-none border border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft/50 px-3.5 py-2.5'>
+        <div className='rounded-lg border border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft/50 px-3.5 py-2.5'>
           <p className='text-[11px] font-semibold tracking-wide text-foreground/70 uppercase'>
             {resolvedPreviewLabel}
           </p>
@@ -214,9 +214,9 @@ export function SurveyActivityProgress({
             {progress}%
           </span>
         </div>
-        <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
+        <div className='h-1.5 overflow-hidden rounded-lg bg-muted'>
           <div
-            className='bg-primary h-full rounded-full transition-all duration-500 ease-out'
+            className='h-full rounded-lg bg-brand transition-all duration-500 ease-out'
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -235,7 +235,7 @@ export function SurveyActivityProgress({
             <li
               key={stage.id}
               className={cn(
-                'flex items-center gap-3 rounded-none px-2.5 py-2 text-sm transition-colors',
+                'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
                 currentStage && 'bg-primary/10 text-foreground',
                 done && 'text-foreground',
                 pending && 'text-muted-foreground'
@@ -243,10 +243,12 @@ export function SurveyActivityProgress({
             >
               <div
                 className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded-full',
-                  currentStage && 'bg-primary text-primary-foreground',
-                  done && 'bg-primary/15 text-primary',
-                  pending && 'bg-muted text-muted-foreground'
+                  'flex size-6 shrink-0 items-center justify-center rounded-lg border',
+                  currentStage &&
+                    'border-foreground/20 bg-brand text-brand-foreground',
+                  done && 'border-foreground/15 bg-brand-soft text-foreground',
+                  pending &&
+                    'border-foreground/10 bg-muted text-muted-foreground'
                 )}
               >
                 {done ? (

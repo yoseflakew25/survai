@@ -445,7 +445,7 @@ function FindingDrawerItem({
                 variant='ghost'
                 disabled={isUpdating || isApplying}
                 onClick={() => void handleStatusChange('dismissed')}
-                className='h-9 rounded-none px-3 text-sm text-muted-foreground'
+                className='h-9 rounded-lg px-3 text-sm text-muted-foreground'
               >
                 {t('dismiss')}
               </Button>

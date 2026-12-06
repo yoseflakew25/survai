@@ -12,11 +12,11 @@ export type SurvaiPanelHeaderTone = 'brand' | 'primary' | 'soft';
 
 /** Shared mint wash for section headers — brand + soft use the same surface. */
 export const panelWashClass =
-  'border-b border-foreground/15 bg-brand-wash';
+  'border-b border-foreground/25 bg-brand-wash';
 
 export const panelHeaderToneClass: Record<SurvaiPanelHeaderTone, string> = {
   brand: panelWashClass,
-  primary: 'border-b border-foreground/20 bg-primary',
+  primary: 'border-b border-foreground/30 bg-primary',
   soft: panelWashClass
 };
 
@@ -43,11 +43,11 @@ const panelIconToneClass: Record<SurvaiPanelHeaderTone, string> = {
 
 /** Meta chips on primary (teal) surfaces. */
 export const primaryMetaChipClass =
-  'inline-flex items-center gap-1.5 rounded-none border border-[color-mix(in_srgb,var(--primary-foreground)_28%,transparent)] bg-[color-mix(in_srgb,var(--primary-foreground)_12%,transparent)] px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-primary-foreground';
+  'inline-flex items-center gap-1.5 rounded-md border border-[color-mix(in_srgb,var(--primary-foreground)_28%,transparent)] bg-[color-mix(in_srgb,var(--primary-foreground)_12%,transparent)] px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-primary-foreground';
 
 /** Meta chips on brand (green) surfaces — always brand-foreground. */
 export const brandMetaChipClass =
-  'inline-flex items-center gap-1.5 rounded-none border border-[color-mix(in_srgb,var(--brand-foreground)_22%,transparent)] bg-[color-mix(in_srgb,var(--brand-foreground)_10%,transparent)] px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-brand-foreground';
+  'inline-flex items-center gap-1.5 rounded-md border border-[color-mix(in_srgb,var(--brand-foreground)_22%,transparent)] bg-[color-mix(in_srgb,var(--brand-foreground)_10%,transparent)] px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-brand-foreground';
 
 /** Frosted controls (inputs/selects) sitting on brand header bars. */
 export const onBrandControlClass =
@@ -55,7 +55,7 @@ export const onBrandControlClass =
 
 /** Nested section index badge (primary fill). */
 export const sectionIndexClass =
-  'flex size-8 shrink-0 items-center justify-center rounded-none border border-foreground/20 bg-primary font-mono text-xs font-bold tabular-nums text-primary-foreground';
+  'flex size-8 shrink-0 items-center justify-center rounded-md border border-foreground/20 bg-primary font-mono text-xs font-bold tabular-nums text-primary-foreground';
 
 /** Right-aligned question metadata chips (type, required, source). */
 export const questionMetaBadgeRowClass =
@@ -63,7 +63,7 @@ export const questionMetaBadgeRowClass =
 
 /** Choice option preview chips under a question prompt. */
 export const questionOptionChipClass =
-  'inline-flex h-8 items-center gap-1.5 rounded-none border border-border bg-card px-2.5 text-xs font-medium text-foreground';
+  'inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground';
 
 /** Soft nested section header bar (non-SurvaiPanelHeader). */
 export const softSectionHeaderClass =
@@ -78,7 +78,7 @@ export const dialogHeaderSoftClass =
   `${panelWashClass} px-5 py-4 text-foreground`;
 
 /**
- * Shared Survai card chrome — hairline border, square corners, mint accents.
+ * Shared Survai card chrome — hairline border, soft rounded corners, mint accents.
  */
 export function SurvaiPanel({
   children,
@@ -93,9 +93,9 @@ export function SurvaiPanel({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-none border border-border bg-card shadow-none',
+        'overflow-hidden rounded-xl border border-foreground/20 bg-card shadow-none',
         variant === 'soft' &&
-          'border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft/25 dark:bg-brand-soft/40',
+          'border-foreground/25 bg-brand-soft/25 dark:bg-brand-soft/40',
         className
       )}
     >
@@ -129,7 +129,7 @@ export function SurvaiPanelHeader({
           <div
             data-slot='panel-icon'
             className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-none border border-foreground/10',
+              'flex size-8 shrink-0 items-center justify-center rounded-md border border-foreground/10',
               panelIconToneClass[tone]
             )}
           >
@@ -140,14 +140,19 @@ export function SurvaiPanelHeader({
           {typeof title === 'string' ? (
             <h3
               className={cn(
-                'font-display text-lg font-bold tracking-[-0.035em] sm:text-xl',
+                'font-display text-base font-bold uppercase tracking-[-0.03em] sm:text-lg',
                 panelTitleToneClass[tone]
               )}
             >
               {title}
             </h3>
           ) : (
-            <div className={cn('min-w-0 font-semibold', panelTitleToneClass[tone])}>
+            <div
+              className={cn(
+                'min-w-0 font-display text-base font-bold uppercase tracking-[-0.03em] sm:text-lg',
+                panelTitleToneClass[tone]
+              )}
+            >
               {title}
             </div>
           )}
@@ -186,7 +191,7 @@ export const planFieldLabelClass =
   'text-muted-foreground text-xs font-semibold tracking-wide uppercase';
 
 export const planFieldControlClass =
-  'rounded-none border border-border bg-background text-sm font-medium text-foreground shadow-none placeholder:text-muted-foreground/80 focus-visible:border-[color-mix(in_srgb,var(--foreground)_28%,var(--border))] focus-visible:ring-1 focus-visible:ring-ring/35';
+  'rounded-md border border-border bg-background text-sm font-medium text-foreground shadow-none placeholder:text-muted-foreground/80 focus-visible:border-[color-mix(in_srgb,var(--foreground)_28%,var(--border))] focus-visible:ring-1 focus-visible:ring-ring/35';
 
 export function SurvaiPanelFooter({
   children,
@@ -209,7 +214,7 @@ export function SurvaiPanelFooter({
 
 /**
  * Mint rail card — sticky sidebar status / proceed CTAs (Review, Plan).
- * Ink hairline, full mint fill, square corners — no pills or soft shadows.
+ * Ink hairline, full mint fill, soft rounded corners — no pills or soft shadows.
  */
 export function SurvaiBrandCard({
   title,
@@ -225,7 +230,7 @@ export function SurvaiBrandCard({
   return (
     <div
       className={cn(
-        'relative isolate overflow-hidden rounded-none border border-brand-foreground/25 bg-brand text-brand-foreground shadow-none',
+        'relative isolate overflow-hidden rounded-xl border border-brand-foreground/25 bg-brand text-brand-foreground shadow-none',
         className
       )}
     >
@@ -306,31 +311,31 @@ export function SurvaiRailRow({
 
 /** Primary brand CTA — secondary green fill, primary teal on hover. */
 export const brandCtaClass =
-  'h-10 rounded-none border border-foreground/20 bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-none transition-[background-color,color,border-color] hover:border-primary hover:bg-primary hover:text-primary-foreground';
+  'h-10 rounded-md border border-foreground/20 bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-none transition-[background-color,color,border-color] hover:border-primary hover:bg-primary hover:text-primary-foreground';
 
 /** Compact toolbar / export row CTA. */
 export const compactCtaClass =
-  'h-9 gap-1.5 rounded-none border border-foreground/15 bg-brand px-3.5 text-sm font-semibold text-brand-foreground shadow-none transition-[background-color,color,border-color] hover:border-primary hover:bg-primary hover:text-primary-foreground';
+  'h-9 gap-1.5 rounded-md border border-foreground/15 bg-brand px-3.5 text-sm font-semibold text-brand-foreground shadow-none transition-[background-color,color,border-color] hover:border-primary hover:bg-primary hover:text-primary-foreground';
 
 /** Strong primary fill CTA (use sparingly — brand CTAs preferred). */
 export const primaryCtaClass =
-  'h-10 rounded-none border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-none transition-[background-color,color,border-color] hover:bg-brand hover:text-brand-foreground disabled:opacity-60';
+  'h-10 rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-none transition-[background-color,color,border-color] hover:bg-brand hover:text-brand-foreground disabled:opacity-60';
 
 /**
  * Ink CTA for mint/brand surfaces (SurvaiBrandCard).
  * Uses brand-foreground so contrast stays correct in light and dark.
  */
 export const onMintCtaClass =
-  'h-10 rounded-none border border-brand-foreground/30 bg-brand-foreground px-4 text-sm font-semibold text-brand shadow-none transition-[background-color,opacity] hover:opacity-90 disabled:opacity-60';
+  'h-10 rounded-md border border-brand-foreground/30 bg-brand-foreground px-4 text-sm font-semibold text-brand shadow-none transition-[background-color,opacity] hover:opacity-90 disabled:opacity-60';
 
 /** Soft action for mint/brand surfaces. */
 export const onMintSoftActionClass =
-  'h-9 gap-1.5 rounded-none border border-brand-foreground/20 bg-background/85 px-3.5 text-sm font-semibold text-brand-foreground shadow-none transition-colors hover:bg-background';
+  'h-9 gap-1.5 rounded-md border border-brand-foreground/20 bg-background/85 px-3.5 text-sm font-semibold text-brand-foreground shadow-none transition-colors hover:bg-background';
 
 /** Secondary quiet action for non-primary buttons. */
 export const quietActionClass =
-  'h-9 gap-1.5 rounded-none border border-border bg-card px-3.5 text-sm font-semibold text-foreground shadow-none transition-colors hover:bg-brand-soft/60';
+  'h-9 gap-1.5 rounded-md border border-border bg-card px-3.5 text-sm font-semibold text-foreground shadow-none transition-colors hover:bg-brand-soft/60';
 
 /** Soft brand wash action (regenerate / secondary tools). */
 export const softActionClass =
-  'h-9 gap-1.5 rounded-none border border-foreground/15 bg-brand-soft px-3.5 text-sm font-semibold text-foreground shadow-none transition-[background-color,color] hover:bg-brand hover:text-brand-foreground';
+  'h-9 gap-1.5 rounded-md border border-foreground/15 bg-brand-soft px-3.5 text-sm font-semibold text-foreground shadow-none transition-[background-color,color] hover:bg-brand hover:text-brand-foreground';

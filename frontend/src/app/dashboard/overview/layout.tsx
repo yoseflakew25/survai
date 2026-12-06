@@ -13,10 +13,10 @@ export default function OverViewLayout({
 }) {
   return (
     <PageContainer>
-      <div className='flex flex-1 flex-col gap-6'>
+      <div className='flex flex-1 flex-col gap-5'>
         <OverviewKpis />
 
-        <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-7'>
+        <div className='grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 lg:grid-cols-7'>
           <div className='col-span-4 flex min-h-[28rem] [&>*]:min-h-full [&>*]:w-full'>
             {area_stats}
           </div>
@@ -25,7 +25,7 @@ export default function OverViewLayout({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 items-stretch gap-4 lg:grid-cols-7'>
+        <div className='grid grid-cols-1 items-stretch gap-3 lg:grid-cols-7'>
           <div className='flex min-h-[22rem] lg:col-span-4 [&>*]:min-h-full [&>*]:w-full'>
             <NeedsAttention />
           </div>

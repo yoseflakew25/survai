@@ -64,7 +64,7 @@ export function SortableQuestionCard({
     <div ref={setNodeRef} style={style}>
       <Card
         className={cn(
-          'group flex items-start gap-3 rounded-none border-border p-3 transition-shadow',
+          'group flex items-start gap-3 rounded-lg border-border p-3 transition-shadow',
           isDragging && 'shadow-lg ring-2 ring-primary/20'
         )}
       >
@@ -125,7 +125,7 @@ export function SortableQuestionCard({
                       'size-1.5 shrink-0 bg-muted-foreground/60',
                       question.type === 'multiple_choice'
                         ? 'rounded-[1px]'
-                        : 'rounded-full'
+                        : 'rounded-lg'
                     )}
                     aria-hidden
                   />

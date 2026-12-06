@@ -96,7 +96,7 @@ export function QuestionCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group rounded-none border border-border bg-card p-3 transition-all',
+        'group rounded-lg border border-border bg-card p-3 transition-all',
         isDragging && 'opacity-50 shadow-lg',
         isEditing && 'ring-1 ring-primary/20'
       )}
@@ -196,7 +196,7 @@ export function QuestionCard({
                           'size-1.5 shrink-0 bg-muted-foreground/60',
                           question.type === 'multiple_choice'
                             ? 'rounded-[1px]'
-                            : 'rounded-full'
+                            : 'rounded-lg'
                         )}
                         aria-hidden
                       />

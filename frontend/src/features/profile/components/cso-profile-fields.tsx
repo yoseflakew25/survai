@@ -3,7 +3,6 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 
-import { Icons } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,7 +41,7 @@ function Field({
   placeholder?: string;
 }) {
   const common = cn(
-    'rounded-xl',
+    'rounded-lg',
     error && 'border-destructive focus-visible:ring-destructive/20'
   );
   return (
@@ -109,7 +108,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.page className='size-3.5' />}
           title={t('legal.title')}
           subtitle={t('legal.subtitle')}
         />
@@ -164,7 +162,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.badgeCheck className='size-3.5' />}
           title={t('mission.title')}
           subtitle={t('mission.subtitle')}
         />
@@ -215,7 +212,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.language className='size-3.5' />}
           title={t('geography.title')}
           subtitle={t('geography.subtitle')}
         />
@@ -273,7 +269,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.forms className='size-3.5' />}
           title={t('programs.title')}
           subtitle={t('programs.subtitle')}
         />
@@ -331,7 +326,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.teams className='size-3.5' />}
           title={t('stakeholders.title')}
           subtitle={t('stakeholders.subtitle')}
         />
@@ -382,7 +376,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.analytics className='size-3.5' />}
           title={t('me.title')}
           subtitle={t('me.subtitle')}
         />
@@ -443,7 +436,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.language className='size-3.5' />}
           title={t('languages.title')}
           subtitle={t('languages.subtitle')}
         />
@@ -490,7 +482,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.user className='size-3.5' />}
           title={t('governance.title')}
           subtitle={t('governance.subtitle')}
         />
@@ -541,7 +532,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.lock className='size-3.5' />}
           title={t('ethics.title')}
           subtitle={t('ethics.subtitle')}
         />
@@ -593,7 +583,6 @@ export function CsoProfileFields({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.edit className='size-3.5' />}
           title={t('additional.title')}
           subtitle={t('additional.subtitle')}
         />

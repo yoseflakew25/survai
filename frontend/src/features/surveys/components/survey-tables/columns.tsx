@@ -20,11 +20,10 @@ const STATUS_ICONS: Record<
 };
 
 const STATUS_CLASS: Record<SurveyStatus, string> = {
-  published:
-    'border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft text-foreground',
-  draft: 'border-border bg-muted/70 text-muted-foreground',
-  closed: 'border-border bg-card text-foreground',
-  archived: 'border-border bg-muted/60 text-muted-foreground'
+  published: 'border-foreground/20 bg-brand text-brand-foreground',
+  draft: 'border-foreground/15 bg-muted text-muted-foreground',
+  closed: 'border-foreground/15 bg-card text-foreground',
+  archived: 'border-foreground/15 bg-muted text-muted-foreground'
 };
 
 export function useSurveyColumns(): ColumnDef<SurveyListItem>[] {
@@ -132,7 +131,7 @@ export function useSurveyColumns(): ColumnDef<SurveyListItem>[] {
             <Badge
               variant='outline'
               className={cn(
-                'gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                'gap-1 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
                 STATUS_CLASS[status]
               )}
             >
@@ -224,9 +223,9 @@ export function useSurveyColumns(): ColumnDef<SurveyListItem>[] {
               className='flex min-w-[7.5rem] items-center gap-2.5'
               title={t('completionTitle', { rate: display })}
             >
-              <div className='bg-secondary h-2 w-20 overflow-hidden rounded-full'>
+              <div className='h-2 w-20 overflow-hidden rounded-lg bg-secondary'>
                 <div
-                  className='h-full rounded-full bg-brand transition-[width] duration-300'
+                  className='h-full rounded-lg bg-brand transition-[width] duration-300'
                   style={{ width: `${Math.min(100, Math.max(0, rate))}%` }}
                 />
               </div>

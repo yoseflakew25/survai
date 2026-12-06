@@ -111,11 +111,11 @@ export function ProposedSectionsEditor({
       {sections.length === 0 ? (
         <div
           className={cn(
-            'flex flex-col items-center justify-center gap-1.5 rounded-none border border-dashed border-border bg-muted/25 text-center',
+            'flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/25 text-center',
             compact ? 'px-3 py-5' : 'px-4 py-8'
           )}
         >
-          <div className='flex size-8 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'>
+          <div className='flex size-8 items-center justify-center rounded-lg border border-foreground/15 bg-primary text-primary-foreground'>
             <Icons.kanban className='size-3.5' />
           </div>
           <p className='text-sm font-semibold text-foreground'>{t('noSections')}</p>
@@ -149,7 +149,7 @@ export function ProposedSectionsEditor({
       )}
 
       {!disabled ? (
-        <div className='space-y-2 rounded-none border border-dashed border-border bg-muted/20 p-3'>
+        <div className='space-y-2 rounded-lg border border-dashed border-border bg-muted/20 p-3'>
           <p className='text-muted-foreground flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase'>
             <Icons.add className='size-3.5' />
             {t('newSectionLabel')}
@@ -159,7 +159,7 @@ export function ProposedSectionsEditor({
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder={t('sectionTitlePlaceholder')}
-            className='h-9 rounded-none border-border bg-background text-sm font-medium'
+            className='h-9 rounded-lg border-border bg-background text-sm font-medium'
             onKeyDown={(e) => {
               if (e.key === 'Enter' && newTitle.trim()) {
                 e.preventDefault();
@@ -172,11 +172,11 @@ export function ProposedSectionsEditor({
             onChange={(e) => setNewRationale(e.target.value)}
             placeholder={t('rationaleOptional')}
             rows={2}
-            className='resize-none rounded-none border-border bg-background text-sm'
+            className='resize-none rounded-lg border-border bg-background text-sm'
           />
           <Button
             type='button'
-            className='h-9 w-full rounded-none border border-foreground/20 bg-foreground text-sm font-semibold text-background hover:bg-foreground/90'
+            className='h-9 w-full rounded-lg border border-foreground/20 bg-foreground text-sm font-semibold text-background hover:bg-foreground/90'
             onClick={handleAdd}
             disabled={!newTitle.trim()}
           >

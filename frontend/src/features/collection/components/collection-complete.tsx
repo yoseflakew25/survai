@@ -57,7 +57,7 @@ export function CollectionComplete({
             {t('thankYouHint')} <strong>{displayTitle}</strong>
           </p>
           {displayDescription ? (
-            <p className='collect-done-copy' style={{ marginTop: 6, fontSize: '0.8125rem' }}>
+            <p className='collect-done-copy' style={{ marginTop: 8, fontSize: '0.875rem' }}>
               {displayDescription}
             </p>
           ) : null}

@@ -27,7 +27,7 @@ export function SurveyActivityCard({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-none border border-border bg-card shadow-none',
+        'relative overflow-hidden rounded-lg border border-border bg-card shadow-none',
         className
       )}
       role='status'
@@ -56,7 +56,7 @@ export function SurveyActivityCard({
 
           <SurveyActivitySpinner className='mb-4 text-brand-foreground' />
 
-          <h2 className='font-display text-2xl font-extrabold tracking-[-0.03em] text-brand-foreground sm:text-3xl'>
+          <h2 className='font-display text-2xl font-extrabold tracking-[-0.03em] text-brand-foreground '>
             {script.title}
           </h2>
           <p className='mt-2 max-w-[20rem] text-sm leading-relaxed text-brand-foreground/80'>

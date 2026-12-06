@@ -40,15 +40,26 @@ function WelcomeCard() {
   return (
     <article
       className={cn(
-        'flex flex-col justify-center rounded-none border border-border bg-brand-wash p-4'
+        'relative flex flex-col justify-center overflow-hidden rounded-lg border border-foreground/25 bg-brand-wash p-4'
       )}
     >
-      <h1 className='font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground'>
-        {t('welcome')}
-      </h1>
-      <p className='text-sm font-medium leading-relaxed text-muted-foreground'>
-        {t('liveCounts')}
-      </p>
+      <div
+        className='pointer-events-none absolute inset-0 opacity-[0.14]'
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, color-mix(in srgb, var(--foreground) 18%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 18%, transparent) 1px, transparent 1px)',
+          backgroundSize: '20px 20px'
+        }}
+        aria-hidden
+      />
+      <div className='relative z-10 space-y-2'>
+        <h1 className='font-display text-2xl font-bold uppercase tracking-[-0.04em] text-foreground sm:text-[1.65rem]'>
+          {t('welcome')}
+        </h1>
+        <p className='text-sm font-medium leading-relaxed text-muted-foreground'>
+          {t('liveCounts')}
+        </p>
+      </div>
     </article>
   );
 }
@@ -58,25 +69,25 @@ function KpiCard({ kpi }: { kpi: OverviewKpi }) {
   return (
     <article
       className={cn(
-        'rounded-none border border-border bg-card p-4 transition-colors duration-200',
-        'hover:bg-muted/30'
+        'rounded-lg border border-foreground/20 bg-card p-4 transition-colors duration-200',
+        'hover:border-foreground/35 hover:bg-brand-wash/50'
       )}
     >
       <div className='flex items-start justify-between gap-3'>
         <div className='min-w-0'>
-          <p className='text-[12px] font-medium text-muted-foreground'>
+          <p className='font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground'>
             {kpiLabel(kpi.label, t)}
           </p>
-          <p className='font-display text-3xl font-extrabold tracking-tight tabular-nums text-primary'>
+          <p className='mt-1 font-display text-3xl font-bold tracking-[-0.04em] tabular-nums text-foreground'>
             {kpi.value}
           </p>
-          <p className='font-mono text-xs tracking-wide text-muted-foreground uppercase'>
+          <p className='mt-1 font-mono text-[11px] tracking-wide text-muted-foreground uppercase'>
             {kpiHint(kpi.hint, t)}
           </p>
         </div>
         <Badge
           variant='secondary'
-          className='shrink-0 rounded-full border border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground'
+          className='shrink-0 rounded-lg border border-foreground/20 bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground'
         >
           <TrendIcon trend={kpi.trend} />
           {kpi.delta}
@@ -88,7 +99,7 @@ function KpiCard({ kpi }: { kpi: OverviewKpi }) {
 
 function KpiSkeleton() {
   return (
-    <div className='rounded-none border border-border bg-card p-4'>
+    <div className='rounded-lg border border-foreground/20 bg-card p-4'>
       <Skeleton className='h-3 w-24' />
       <Skeleton className='mt-3 h-8 w-20' />
       <Skeleton className='mt-2 h-3 w-28' />
@@ -112,7 +123,7 @@ export function OverviewKpis() {
 
   if (isError || !data) {
     return (
-      <div className='rounded-none border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'>
+      <div className='rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive'>
         {t('statsLoadError')}
       </div>
     );

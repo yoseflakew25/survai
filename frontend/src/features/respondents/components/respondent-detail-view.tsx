@@ -87,7 +87,7 @@ export function RespondentDetailView({
       {groups.length === 0 ? (
         <SurvaiPanel>
           <div className='flex flex-col items-center px-4 py-12 text-center'>
-            <div className='mb-3 flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground'>
+            <div className='mb-3 flex size-11 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
               <Icons.forms className='size-5' />
             </div>
             <p className='font-display font-bold tracking-tight'>
@@ -99,10 +99,9 @@ export function RespondentDetailView({
           </div>
         </SurvaiPanel>
       ) : (
-        groups.map((group, groupIdx) => (
+        groups.map((group) => (
           <SectionCard
             key={group.title}
-            index={groupIdx + 1}
             title={group.title}
             answered={group.answers.filter((a) => a.answered).length}
             total={group.answers.length}
@@ -112,7 +111,6 @@ export function RespondentDetailView({
               <AnsweredQuestion
                 key={answer.questionId}
                 answer={answer}
-                questionNumber={answerIdx + 1}
                 isLast={answerIdx === group.answers.length - 1}
                 stacked={isDrawer}
                 t={t}
@@ -196,7 +194,7 @@ export function RespondentDetailView({
                   type='button'
                   variant='outline'
                   size='icon-sm'
-                  className='absolute top-3.5 right-4 z-10 size-8 rounded-none border-border bg-background/90 text-foreground hover:bg-muted sm:right-5'
+                  className='absolute top-3.5 right-4 z-10 size-8 rounded-lg border-border bg-background/90 text-foreground hover:bg-muted sm:right-5'
                   aria-label={tCommon('close')}
                 />
               }
@@ -215,7 +213,7 @@ export function RespondentDetailView({
 
   return (
     <div className='flex flex-1 flex-col gap-6 pb-8'>
-      <header className='relative overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand px-5 py-5 shadow-sm'>
+      <header className='relative overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--brand)_70%,var(--foreground))] bg-brand px-5 py-5 shadow-none'>
         <div
           className='pointer-events-none absolute inset-0 opacity-[0.32]'
           aria-hidden
@@ -230,7 +228,7 @@ export function RespondentDetailView({
           }}
         />
         <div className='relative flex items-start gap-3'>
-          <div className='flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[color-mix(in_srgb,var(--brand-foreground)_28%,transparent)] bg-brand-foreground font-mono text-xs font-bold tracking-wide text-brand uppercase'>
+          <div className='flex size-12 shrink-0 items-center justify-center rounded-lg border border-[color-mix(in_srgb,var(--brand-foreground)_28%,transparent)] bg-brand-foreground font-mono text-xs font-bold tracking-wide text-brand uppercase'>
             {initialsFromName(detail.name)}
           </div>
 
@@ -241,7 +239,7 @@ export function RespondentDetailView({
               </h1>
               <Badge
                 className={cn(
-                  'rounded-full border-transparent text-xs font-semibold',
+                  'rounded-lg border-transparent text-xs font-semibold',
                   isComplete
                     ? 'bg-brand-foreground text-brand'
                     : 'border border-[color-mix(in_srgb,var(--brand-foreground)_28%,transparent)] bg-[color-mix(in_srgb,var(--brand-foreground)_12%,transparent)] text-brand-foreground'
@@ -313,7 +311,7 @@ function MetaStat({
   return (
     <div
       className={cn(
-        'flex min-h-[3.25rem] min-w-0 flex-col justify-center rounded-none border border-foreground/15 bg-background/80 px-2.5 py-2',
+        'flex min-h-[3.25rem] min-w-0 flex-col justify-center rounded-lg border border-foreground/15 bg-background/80 px-2.5 py-2',
         className
       )}
     >
@@ -334,14 +332,12 @@ function MetaStat({
 }
 
 function SectionCard({
-  index,
   title,
   answered,
   total,
   children,
   compact
 }: {
-  index: number;
   title: string;
   answered: number;
   total: number;
@@ -354,16 +350,11 @@ function SectionCard({
     <SurvaiPanel>
       <SurvaiPanelHeader
         className={compact ? 'px-3.5 py-2.5' : undefined}
-        icon={
-          <span className='font-mono text-[11px] font-bold tabular-nums'>
-            {index}
-          </span>
-        }
         title={title}
         badge={
           <span
             className={cn(
-              'rounded-full px-2 py-0.5 font-mono text-xs font-semibold tabular-nums',
+              'rounded-lg px-2 py-0.5 font-mono text-xs font-semibold tabular-nums',
               complete
                 ? 'bg-brand-soft text-foreground'
                 : 'bg-secondary text-muted-foreground'
@@ -380,13 +371,11 @@ function SectionCard({
 
 function AnsweredQuestion({
   answer,
-  questionNumber,
   isLast,
   stacked,
   t
 }: {
   answer: RespondentAnswer;
-  questionNumber: number;
   isLast: boolean;
   stacked?: boolean;
   t: (key: string) => string;
@@ -401,23 +390,16 @@ function AnsweredQuestion({
         !answer.answered && 'bg-muted/25'
       )}
     >
-      <div className='flex min-w-0 gap-2'>
-        <span className='text-muted-foreground w-4 shrink-0 pt-0.5 text-right font-mono text-[11px] font-semibold tabular-nums'>
-          {questionNumber}
-        </span>
-        <div className='min-w-0'>
-          <p className='text-sm leading-snug font-medium text-foreground'>
-            {answer.promptText}
-          </p>
-          {answer.helpText ? (
-            <p className='text-muted-foreground  text-xs'>
-              {answer.helpText}
-            </p>
-          ) : null}
-        </div>
+      <div className='min-w-0'>
+        <p className='text-sm leading-snug font-medium text-foreground'>
+          {answer.promptText}
+        </p>
+        {answer.helpText ? (
+          <p className='text-xs text-muted-foreground'>{answer.helpText}</p>
+        ) : null}
       </div>
 
-      <div className={cn('min-w-0', stacked ? 'pl-6' : 'pl-6 sm:pl-0 sm:pt-0.5')}>
+      <div className={cn('min-w-0', !stacked && 'sm:pt-0.5')}>
         {renderAnswerValue(answer, t)}
       </div>
     </div>
@@ -443,7 +425,7 @@ function renderAnswerValue(
         {answer.value.map((label) => (
           <span
             key={label}
-            className='inline-flex items-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft px-2 py-0.5 text-xs font-medium text-foreground'
+            className='inline-flex items-center gap-1 rounded-lg border border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft px-2 py-0.5 text-xs font-medium text-foreground'
           >
             <Icons.check className='size-3 shrink-0' />
             {label}
@@ -500,7 +482,7 @@ function renderAnswerValue(
     return (
       <span
         className={cn(
-          'inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium break-words text-foreground',
+          'inline-flex max-w-full items-center rounded-lg px-2 py-0.5 text-xs font-medium break-words text-foreground',
           isChoice
             ? 'border border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft'
             : 'border border-border bg-secondary/70'
@@ -512,7 +494,7 @@ function renderAnswerValue(
   }
 
   return (
-    <p className='rounded-xl border border-border bg-secondary/50 px-2.5 py-1.5 text-sm leading-relaxed break-words text-foreground'>
+    <p className='rounded-lg border border-border bg-secondary/50 px-2.5 py-1.5 text-sm leading-relaxed break-words text-foreground'>
       {text}
     </p>
   );

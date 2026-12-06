@@ -53,7 +53,10 @@ export const columns: ColumnDef<Product>[] = [
       const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
 
       return (
-        <Badge variant='outline' className='capitalize'>
+        <Badge
+          variant='outline'
+          className='rounded-lg border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'
+        >
           <Icon />
           {status}
         </Badge>

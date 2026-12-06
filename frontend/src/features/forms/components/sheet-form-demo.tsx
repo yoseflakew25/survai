@@ -25,12 +25,18 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { TextField } from '@/components/forms/fields/text-field';
 import { TextareaField } from '@/components/forms/fields/textarea-field';
 import { SelectField } from '@/components/forms/fields/select-field';
 import { SliderField } from '@/components/forms/fields/slider-field';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader,
+  brandCtaClass,
+  quietActionClass
+} from '@/components/survai-panel';
 
 const sheetFormSchema = z.object({
   name: z.string().min(2, 'Product name must be at least 2 characters'),
@@ -76,18 +82,14 @@ function SheetFormSection() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sheet Form</CardTitle>
-        <CardDescription>
-          A product creation form inside a Sheet. The submit button lives in the SheetFooter,
-          outside the form element, connected via the HTML{' '}
-          <code className='bg-muted rounded px-1 text-sm'>form</code> attribute.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SurvaiPanel>
+      <SurvaiPanelHeader
+        title='Sheet Form'
+        subtitle='A product creation form inside a Sheet. The submit button lives in the SheetFooter, outside the form element, connected via the HTML form attribute.'
+      />
+      <SurvaiPanelBody>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger render={<Button />}>
+          <SheetTrigger render={<Button className={brandCtaClass} />}>
             <Icons.add className='mr-2 h-4 w-4' />
             Add Product
           </SheetTrigger>
@@ -150,8 +152,8 @@ function SheetFormSection() {
             </SheetFooter>
           </SheetContent>
         </Sheet>
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }
 
@@ -175,16 +177,14 @@ function DialogFormSection() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Dialog Form</CardTitle>
-        <CardDescription>
-          A quick feedback form inside a Dialog with the submit button in the DialogFooter.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SurvaiPanel>
+      <SurvaiPanelHeader
+        title='Dialog Form'
+        subtitle='A quick feedback form inside a Dialog with the submit button in the DialogFooter.'
+      />
+      <SurvaiPanelBody>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button variant='outline' />}>
+          <DialogTrigger render={<Button variant='outline' className={quietActionClass} />}>
             <Icons.send className='mr-2 h-4 w-4' />
             Send Feedback
           </DialogTrigger>
@@ -231,42 +231,61 @@ function DialogFormSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }
 
 function ToastDemoSection() {
   return (
-    <Card className='md:col-span-2'>
-      <CardHeader>
-        <CardTitle>Toast Notifications</CardTitle>
-        <CardDescription>
-          Trigger different toast variants to preview notification styles.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className='flex flex-wrap gap-2'>
-        <Button variant='outline' onClick={() => toast('Default toast notification')}>
+    <SurvaiPanel className='md:col-span-2'>
+      <SurvaiPanelHeader
+        title='Toast Notifications'
+        subtitle='Trigger different toast variants to preview notification styles.'
+      />
+      <SurvaiPanelBody className='flex flex-wrap gap-2'>
+        <Button
+          variant='outline'
+          className={quietActionClass}
+          onClick={() => toast('Default toast notification')}
+        >
           Default
         </Button>
-        <Button variant='outline' onClick={() => toast.success('Action completed successfully!')}>
+        <Button
+          variant='outline'
+          className={quietActionClass}
+          onClick={() => toast.success('Action completed successfully!')}
+        >
           <Icons.circleCheck className='mr-2 h-4 w-4' />
           Success
         </Button>
-        <Button variant='outline' onClick={() => toast.error('Something went wrong.')}>
+        <Button
+          variant='outline'
+          className={quietActionClass}
+          onClick={() => toast.error('Something went wrong.')}
+        >
           <Icons.circleX className='mr-2 h-4 w-4' />
           Error
         </Button>
-        <Button variant='outline' onClick={() => toast.warning('Please review before continuing.')}>
+        <Button
+          variant='outline'
+          className={quietActionClass}
+          onClick={() => toast.warning('Please review before continuing.')}
+        >
           <Icons.warning className='mr-2 h-4 w-4' />
           Warning
         </Button>
-        <Button variant='outline' onClick={() => toast.info('Here is some useful information.')}>
+        <Button
+          variant='outline'
+          className={quietActionClass}
+          onClick={() => toast.info('Here is some useful information.')}
+        >
           <Icons.info className='mr-2 h-4 w-4' />
           Info
         </Button>
         <Button
           variant='outline'
+          className={quietActionClass}
           onClick={() =>
             toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
               loading: 'Loading...',
@@ -278,14 +297,14 @@ function ToastDemoSection() {
           <Icons.spinner className='mr-2 h-4 w-4' />
           Promise
         </Button>
-      </CardContent>
-    </Card>
+      </SurvaiPanelBody>
+    </SurvaiPanel>
   );
 }
 
 export default function SheetFormDemo() {
   return (
-    <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+    <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
       <SheetFormSection />
       <DialogFormSection />
       <ToastDemoSection />

@@ -33,14 +33,6 @@ const STAGE_HREF: Record<string, string> = {
   report: '/dashboard/surveys'
 };
 
-function stageIcon(key: string) {
-  if (key === 'plan') return Icons.plan;
-  if (key === 'review') return Icons.review;
-  if (key === 'collect') return Icons.collect;
-  if (key === 'analytics') return Icons.analytics;
-  return Icons.report;
-}
-
 export function LifecycleFunnel() {
   const t = useTranslations('overview');
   const tSurveys = useTranslations('surveys');
@@ -49,14 +41,10 @@ export function LifecycleFunnel() {
   if (isLoading) {
     return (
       <SurvaiPanel className='flex h-full flex-col'>
-        <SurvaiPanelHeader
-          // icon={<Icons.forms className='size-3.5' />}
-          title={t('lifecycle')}
-          subtitle={t('loadingPipeline')}
-        />
+        <SurvaiPanelHeader title={t('lifecycle')} subtitle={t('loadingPipeline')} />
         <SurvaiPanelBody className='flex flex-1 flex-col gap-2'>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className='h-12 rounded-none' />
+            <Skeleton key={i} className='h-12 rounded-lg' />
           ))}
         </SurvaiPanelBody>
       </SurvaiPanel>
@@ -66,11 +54,7 @@ export function LifecycleFunnel() {
   if (isError || !data) {
     return (
       <SurvaiPanel className='flex h-full flex-col'>
-        <SurvaiPanelHeader
-          // icon={<Icons.forms className='size-3.5' />}
-          title={t('lifecycle')}
-          subtitle={t('pipelineLoadError')}
-        />
+        <SurvaiPanelHeader title={t('lifecycle')} subtitle={t('pipelineLoadError')} />
         <SurvaiPanelBody>
           <p className='text-sm text-destructive'>{t('refreshRetry')}</p>
         </SurvaiPanelBody>
@@ -85,40 +69,33 @@ export function LifecycleFunnel() {
   return (
     <SurvaiPanel className='flex h-full flex-col'>
       <SurvaiPanelHeader
-        // icon={<Icons.forms className='size-3.5' />}
         title={t('lifecycle')}
-        subtitle={
-          total === 0 ? t('noWorkspaceActivity') : t('lifecycleGlance')
-        }
+        subtitle={total === 0 ? t('noWorkspaceActivity') : t('lifecycleGlance')}
       />
       <SurvaiPanelBody className='flex flex-1 flex-col gap-2'>
         {stages.map((stage, index) => {
-          const Icon = stageIcon(stage.key);
           const fill = Math.round((stage.count / maxCount) * 100);
           const href = STAGE_HREF[stage.key] ?? '/dashboard/surveys';
           return (
             <Link
               key={stage.key}
               href={href}
-              className='group relative flex items-center gap-3 overflow-hidden rounded-none border border-border bg-card px-3 py-2.5 transition-colors hover:border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] hover:bg-brand-soft/40'
+              className='group relative flex items-center gap-3 overflow-hidden rounded-lg border border-foreground/20 bg-card px-3 py-2.5 transition-colors hover:border-foreground/35 hover:bg-brand-wash/60'
             >
               <div
-                className='pointer-events-none absolute inset-y-0 left-0 bg-brand/20 transition-all'
+                className='pointer-events-none absolute inset-y-0 left-0 bg-brand/25 transition-all'
                 style={{ width: `${fill}%` }}
                 aria-hidden
               />
-              <span className='relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground'>
-                <Icon className='size-3.5' />
-              </span>
               <div className='relative min-w-0 flex-1'>
                 <p className='text-sm font-semibold tracking-tight text-foreground'>
                   {stageLabel(stage.key, stage.label, tSurveys)}
                 </p>
-                <p className='text-muted-foreground text-[11px]'>
+                <p className='font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground'>
                   {t('stageOf', { current: index + 1, total: stages.length })}
                 </p>
               </div>
-              <p className='relative font-display text-xl font-extrabold tabular-nums tracking-tight text-foreground'>
+              <p className='relative font-display text-xl font-bold tabular-nums tracking-tight text-foreground'>
                 {stage.count.toLocaleString()}
               </p>
               {index < stages.length - 1 ? (

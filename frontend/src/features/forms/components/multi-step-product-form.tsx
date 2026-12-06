@@ -113,10 +113,13 @@ export default function MultiStepProductForm() {
       >
         <div className='flex flex-col gap-2 pt-3'>
           <div className='flex flex-col items-center justify-start gap-1'>
-            <span className='text-muted-foreground text-sm'>
+            <span className='font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>
               Step {currentStep} of {totalSteps}
             </span>
-            <Progress value={(currentStep / totalSteps) * 100} />
+            <Progress
+              value={(currentStep / totalSteps) * 100}
+              className='h-1.5 rounded-lg'
+            />
           </div>
 
           <AnimatePresence mode='popLayout'>
@@ -130,7 +133,9 @@ export default function MultiStepProductForm() {
             >
               {currentStep === 1 ? (
                 <FieldGroup className='space-y-4'>
-                  <h3 className='text-lg font-semibold'>Basic Info</h3>
+                  <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                    Basic Info
+                  </h3>
                   <FieldDescription>Enter the product name, category, and price.</FieldDescription>
                   <TextField
                     name='name'
@@ -159,7 +164,9 @@ export default function MultiStepProductForm() {
 
               {currentStep === 2 ? (
                 <FieldGroup className='space-y-4'>
-                  <h3 className='text-lg font-semibold'>Details</h3>
+                  <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                    Details
+                  </h3>
                   <FieldDescription>Add a detailed product description.</FieldDescription>
                   <TextareaField
                     name='description'
@@ -174,7 +181,9 @@ export default function MultiStepProductForm() {
 
               {currentStep === 3 ? (
                 <div className='space-y-4'>
-                  <h3 className='text-lg font-semibold'>Review & Submit</h3>
+                  <h3 className='font-display text-base font-bold uppercase tracking-[-0.03em]'>
+                    Review & Submit
+                  </h3>
                   <FieldDescription>Review the details below before submitting.</FieldDescription>
                   <ReviewSummary values={formValues} />
                 </div>

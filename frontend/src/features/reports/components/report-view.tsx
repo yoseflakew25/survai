@@ -465,7 +465,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
   if (!report) {
     return (
       <div className='mx-auto max-w-xl'>
-        <div className='overflow-hidden rounded-none border border-border bg-card shadow-none'>
+        <div className='overflow-hidden rounded-lg border border-border bg-card shadow-none'>
           <div className='border-b border-brand-foreground/15 bg-brand px-5 py-4 text-brand-foreground'>
             <h1 className='font-display text-xl font-extrabold tracking-tight text-brand-foreground sm:text-2xl'>
               {t('generateTitle')}
@@ -475,7 +475,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
             </p>
           </div>
           <div className='flex flex-col items-center gap-4 px-5 py-10 text-center'>
-            <div className='flex size-12 items-center justify-center rounded-none border border-border bg-brand-soft text-foreground'>
+            <div className='flex size-12 items-center justify-center rounded-lg border border-border bg-brand-soft text-foreground'>
               <Icons.report className='size-5' />
             </div>
             <p className='max-w-md text-sm leading-relaxed text-muted-foreground'>
@@ -523,7 +523,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
       <div className='min-h-0 space-y-4 lg:overflow-y-auto lg:overscroll-contain lg:pr-1'>
         {isStale ? (
           <div
-            className='flex flex-col gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'
+            className='flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'
             role='status'
           >
             <div className='flex min-w-0 items-start gap-2.5'>
@@ -587,7 +587,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                       />
                       <Button
                         size='sm'
-                        className={cn(compactCtaClass, 'rounded-xl')}
+                        className={cn(compactCtaClass, 'rounded-lg')}
                         disabled={saving}
                         onClick={() => void handleSaveTitle()}
                       >
@@ -601,7 +601,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                       <Button
                         size='sm'
                         variant='ghost'
-                        className='h-8 rounded-xl text-xs text-muted-foreground hover:bg-card/70 hover:text-foreground'
+                        className='h-8 rounded-lg text-xs text-muted-foreground hover:bg-card/70 hover:text-foreground'
                         disabled={saving}
                         onClick={() => {
                           setEditingTitle(false);
@@ -749,7 +749,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                   )}
                 >
                   <div className='flex min-w-0 items-center gap-2.5'>
-                    <span className={cn(sectionIndexClass, 'size-8 rounded-xl font-display text-sm')}>
+                    <span className={cn(sectionIndexClass, 'size-8 rounded-lg font-display text-sm')}>
                       {index + 1}
                     </span>
                     {isEditing ? (
@@ -787,7 +787,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                           size='sm'
                           variant='outline'
                           disabled={!!regeneratingId || isGenerating}
-                          className={cn(quietActionClass, 'rounded-xl')}
+                          className={cn(quietActionClass, 'rounded-lg')}
                           onClick={() =>
                             void handleRegenerateSection(section.id)
                           }
@@ -803,7 +803,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                           type='button'
                           size='sm'
                           disabled={!!regeneratingId || isGenerating}
-                          className={cn(compactCtaClass, 'rounded-xl')}
+                          className={cn(compactCtaClass, 'rounded-lg')}
                           onClick={() => startEditSection(section)}
                         >
                           <Icons.edit className='size-3.5' strokeWidth={2.25} />
@@ -834,7 +834,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                             )
                           )
                         }
-                        className='min-h-[280px] w-full resize-y rounded-xl border border-border bg-background px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60'
+                        className='min-h-[280px] w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60'
                       />
                       <div className='flex flex-wrap items-center gap-2'>
                         <Button
@@ -853,7 +853,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                         <Button
                           size='sm'
                           variant='ghost'
-                          className='rounded-xl'
+                          className='rounded-lg'
                           disabled={saving}
                           onClick={cancelEditSection}
                         >
@@ -904,7 +904,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                         type='button'
                         disabled={isReplying}
                         onClick={() => void handleSendMessage(t(key))}
-                        className='rounded-none border border-border bg-card px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted/50'
+                        className='rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted/50'
                       >
                         {t(key)}
                       </button>
@@ -927,7 +927,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                   >
                     {msg.role === 'assistant' ? (
                       <span
-                        className='flex size-7 shrink-0 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'
+                        className='flex size-7 shrink-0 items-center justify-center rounded-lg border border-foreground/15 bg-primary text-primary-foreground'
                         aria-hidden
                       >
                         <Icons.sparkles className='size-3' />
@@ -937,8 +937,8 @@ export function ReportView({ surveyId }: ReportViewProps) {
                       className={cn(
                         'max-w-[min(100%,100%)] space-y-1.5 text-sm leading-snug',
                         msg.role === 'user'
-                          ? 'rounded-none border border-foreground/15 bg-foreground px-3 py-2 text-background'
-                          : 'min-w-0 flex-1 rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2 text-foreground'
+                          ? 'rounded-lg border border-foreground/15 bg-foreground px-3 py-2 text-background'
+                          : 'min-w-0 flex-1 rounded-lg border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2 text-foreground'
                       )}
                     >
                       <p className='whitespace-pre-wrap break-words'>{msg.content}</p>
@@ -980,12 +980,12 @@ export function ReportView({ surveyId }: ReportViewProps) {
                   aria-label={t('typingAria')}
                 >
                   <div
-                    className='flex size-7 shrink-0 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'
+                    className='flex size-7 shrink-0 items-center justify-center rounded-lg border border-foreground/15 bg-primary text-primary-foreground'
                     aria-hidden
                   >
                     <Icons.sparkles className='size-3' />
                   </div>
-                  <div className='flex flex-col gap-1 rounded-none border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2'>
+                  <div className='flex flex-col gap-1 rounded-lg border border-[color-mix(in_srgb,var(--brand)_40%,var(--border))] bg-[color-mix(in_srgb,var(--brand)_22%,var(--background))] px-3 py-2'>
                     <div className='flex items-center gap-1.5'>
                       {[0, 1, 2].map((dot) => (
                         <span
@@ -1040,7 +1040,7 @@ export function ReportView({ surveyId }: ReportViewProps) {
                 aria-label={t('sendMessage')}
                 className={cn(
                   brandCtaClass,
-                  'absolute top-1/2 right-4 size-8 -translate-y-1/2 rounded-none p-0'
+                  'absolute top-1/2 right-4 size-8 -translate-y-1/2 rounded-lg p-0'
                 )}
               >
                 <Icons.send className='size-3.5' />

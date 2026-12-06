@@ -107,8 +107,8 @@ function RespondentsViewContent({ surveyId }: RespondentsViewProps) {
         />
 
         {noResponsesYet ? (
-          <div className='flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-16 text-center shadow-sm'>
-            <div className='mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted'>
+          <div className='flex flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-16 text-center shadow-none'>
+            <div className='mb-3 flex size-12 items-center justify-center rounded-lg bg-muted'>
               <Icons.teams className='size-5 text-foreground' />
             </div>
             <h3 className='font-display font-bold tracking-tight'>
@@ -130,7 +130,7 @@ function RespondentsViewContent({ surveyId }: RespondentsViewProps) {
         ) : (
           <>
             {data.activeFilter && (
-              <div className='flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm'>
+              <div className='flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm'>
                 <span className='text-muted-foreground text-xs'>
                   {t('filterWhoAnswered')}
                 </span>
@@ -164,7 +164,7 @@ function RespondentsViewContent({ surveyId }: RespondentsViewProps) {
               onRowClick={(row) => openRespondent(row.id)}
               isRowSelected={(row) => row.id === params.respondent}
               emptyIcon={
-                <div className='flex size-12 items-center justify-center rounded-2xl bg-muted'>
+                <div className='flex size-12 items-center justify-center rounded-lg bg-muted'>
                   <Icons.search className='size-5 text-foreground' />
                 </div>
               }

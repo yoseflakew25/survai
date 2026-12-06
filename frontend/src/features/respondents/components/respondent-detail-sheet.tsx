@@ -72,31 +72,31 @@ function RespondentDetailSheetSkeleton() {
         <div className='relative px-4 py-3.5 pr-12 sm:px-5 sm:pr-14'>
           <div className='flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-5'>
             <div className='min-w-0 space-y-2'>
-              <Skeleton className='h-6 w-44 max-w-full rounded-none' />
-              <Skeleton className='h-3 w-full max-w-xs rounded-none' />
-              <Skeleton className='h-3 w-full max-w-sm rounded-none' />
+              <Skeleton className='h-6 w-44 max-w-full rounded-lg' />
+              <Skeleton className='h-3 w-full max-w-xs rounded-lg' />
+              <Skeleton className='h-3 w-full max-w-sm rounded-lg' />
             </div>
             <div className='grid w-full grid-cols-2 gap-2 min-[480px]:grid-cols-3'>
-              <Skeleton className='h-[3.25rem] rounded-none' />
-              <Skeleton className='h-[3.25rem] rounded-none' />
-              <Skeleton className='col-span-2 h-[3.25rem] min-[480px]:col-span-1 rounded-none' />
+              <Skeleton className='h-[3.25rem] rounded-lg' />
+              <Skeleton className='h-[3.25rem] rounded-lg' />
+              <Skeleton className='col-span-2 h-[3.25rem] min-[480px]:col-span-1 rounded-lg' />
             </div>
           </div>
-          <Skeleton className='absolute top-3.5 right-4 size-8 rounded-none sm:right-5' />
+          <Skeleton className='absolute top-3.5 right-4 size-8 rounded-lg sm:right-5' />
         </div>
       </div>
       <div className='space-y-3 bg-background px-4 py-4 sm:px-5'>
         {Array.from({ length: 2 }).map((_, i) => (
           <div
             key={i}
-            className='overflow-hidden rounded-none border border-border bg-card'
+            className='overflow-hidden rounded-lg border border-border bg-card'
           >
             <div className='border-b border-border bg-[color-mix(in_srgb,var(--brand)_72%,var(--background))] px-3.5 py-2.5'>
-              <Skeleton className='h-4 w-40 rounded-none' />
+              <Skeleton className='h-4 w-40 rounded-lg' />
             </div>
             <div className='space-y-2.5 p-3.5'>
-              <Skeleton className='h-4 w-full rounded-none' />
-              <Skeleton className='h-8 w-28 rounded-none' />
+              <Skeleton className='h-4 w-full rounded-lg' />
+              <Skeleton className='h-8 w-28 rounded-lg' />
             </div>
           </div>
         ))}

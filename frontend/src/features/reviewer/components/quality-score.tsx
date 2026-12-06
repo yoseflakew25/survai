@@ -68,7 +68,7 @@ export function QualityScore({
           <Badge
             variant='secondary'
             className={cn(
-              'rounded-none border font-mono text-[11px] font-semibold tracking-[0.05em] uppercase',
+              'rounded-lg border font-mono text-[11px] font-semibold tracking-[0.05em] uppercase',
               tone.chip
             )}
           >
@@ -117,7 +117,7 @@ export function QualityScore({
 
         <Badge
           variant='secondary'
-          className='rounded-none border border-foreground/15 bg-brand-soft font-mono text-[11px] font-medium tracking-[0.04em] text-foreground uppercase'
+          className='rounded-lg border border-foreground/15 bg-brand-soft font-mono text-[11px] font-medium tracking-[0.04em] text-foreground uppercase'
         >
           {t('advisoryBadge')}
         </Badge>

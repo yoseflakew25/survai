@@ -49,7 +49,7 @@ export function ContentLanguagePicker({
         role='group'
         aria-label={t('contentLanguage')}
         className={cn(
-          'flex gap-0.5 rounded-none p-0.5',
+          'flex gap-0.5 rounded-lg p-0.5',
           onBrand
             ? 'border border-foreground/15 bg-card/70'
             : 'border border-border bg-muted/40'
@@ -65,7 +65,7 @@ export function ContentLanguagePicker({
               aria-pressed={selected}
               onClick={() => onChange(code)}
               className={cn(
-                'rounded-none px-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] transition-colors',
+                'rounded-lg px-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] transition-colors',
                 compact ? 'h-8 min-w-[4.5rem] flex-none' : 'flex-1 py-1.5',
                 selected
                   ? onBrand

@@ -97,7 +97,7 @@ export function SurveyComparePanel({ surveyId }: { surveyId: string }) {
           <Button
             type='button'
             variant='outline'
-            className='h-10 w-full rounded-xl'
+            className='h-10 w-full rounded-lg'
             disabled={duplicating}
             onClick={() => {
               void (async () => {
@@ -148,7 +148,7 @@ export function SurveyComparePanel({ surveyId }: { surveyId: string }) {
           </select>
           <Button
             type='button'
-            className='mt-2 h-9 w-full rounded-xl'
+            className='mt-2 h-9 w-full rounded-lg'
             disabled={!otherId || loading}
             onClick={() => {
               void (async () => {
@@ -198,7 +198,7 @@ export function SurveyComparePanel({ surveyId }: { surveyId: string }) {
               </div>
             </div>
 
-            <div className='overflow-x-auto rounded-xl border border-border'>
+            <div className='overflow-x-auto rounded-lg border border-border'>
               <table className='w-full min-w-[28rem] text-left text-xs'>
                 <thead className='bg-muted/40 text-muted-foreground'>
                   <tr>

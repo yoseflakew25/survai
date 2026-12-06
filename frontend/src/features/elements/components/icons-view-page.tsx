@@ -36,16 +36,20 @@ export default function IconsViewPage() {
           placeholder='Search icons...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className='max-w-sm'
+          className='max-w-sm rounded-lg'
         />
-        <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8'>
+        <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8'>
           {iconEntries.map(([name, IconComponent]) => (
             <div
               key={name}
-              className='hover:bg-accent flex flex-col items-center gap-2 rounded-lg border p-4 text-center transition-colors'
+              className='flex flex-col items-center gap-2 rounded-lg border border-foreground/15 bg-card p-4 text-center transition-colors hover:border-foreground/30 hover:bg-brand-wash/50'
             >
-              <IconComponent className='h-6 w-6' />
-              <span className='text-muted-foreground text-xs break-all'>{name}</span>
+              <span className='flex size-10 items-center justify-center rounded-lg border border-foreground/15 bg-brand text-brand-foreground'>
+                <IconComponent className='h-5 w-5' />
+              </span>
+              <span className='break-all font-mono text-[10px] uppercase tracking-wide text-muted-foreground'>
+                {name}
+              </span>
             </div>
           ))}
         </div>

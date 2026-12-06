@@ -143,7 +143,7 @@ export function SurveyPreview({ title, sections }: SurveyPreviewProps) {
                                       )
                                     }
                                     className={cn(
-                                      'rounded-full border px-2.5 py-1 text-[11px] transition-colors',
+                                      'rounded-lg border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide transition-colors',
                                       selected
                                         ? 'border-foreground bg-foreground text-background'
                                         : 'border-border bg-card text-muted-foreground hover:text-foreground'

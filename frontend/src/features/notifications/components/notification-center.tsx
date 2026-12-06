@@ -261,7 +261,7 @@ export function NotificationCenter() {
                   {tabCount > 0 ? (
                     <span
                       className={cn(
-                        'min-w-[1.25rem] rounded-none border px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold tabular-nums',
+                        'min-w-[1.25rem] rounded-lg border px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold tabular-nums',
                         isActive
                           ? 'border-foreground/15 bg-card text-foreground'
                           : 'border-transparent bg-muted/50 text-muted-foreground'
@@ -283,7 +283,7 @@ export function NotificationCenter() {
             </div>
           ) : filtered.length === 0 ? (
             <div className='flex flex-col items-center justify-center px-6 py-14 text-center'>
-              <div className='mb-3 flex size-11 items-center justify-center rounded-none border border-border bg-card text-foreground'>
+              <div className='mb-3 flex size-11 items-center justify-center rounded-lg border border-border bg-card text-foreground'>
                 <Icons.notification className='size-5' />
               </div>
               <p className='font-display text-base font-semibold tracking-tight text-foreground'>

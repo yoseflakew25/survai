@@ -31,9 +31,9 @@ function SurveysPageSkeleton() {
           <Skeleton className='h-8 w-40 rounded' />
           <Skeleton className='h-4 w-72 rounded' />
         </div>
-        <Skeleton className='h-9 w-36 rounded-xl' />
+        <Skeleton className='h-9 w-36 rounded-lg' />
       </div>
-      <Skeleton className='h-64 w-full rounded-xl' />
+      <Skeleton className='h-64 w-full rounded-lg' />
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function DataTableColumnHeader<TData, TValue>({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          '-ml-1.5 flex h-10 items-center gap-1.5 rounded-none px-2 py-1.5 font-mono text-[13px] font-bold uppercase tracking-[0.06em] text-foreground focus:ring-1 focus:ring-primary focus:outline-none [&_svg]:size-4 [&_svg]:shrink-0',
+          '-ml-1.5 flex h-10 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[13px] font-bold uppercase tracking-[0.06em] text-foreground focus:ring-1 focus:ring-primary focus:outline-none [&_svg]:size-4 [&_svg]:shrink-0',
           isSorted
             ? 'bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]'
             : 'hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] data-popup-open:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]',
@@ -57,7 +57,7 @@ export function DataTableColumnHeader<TData, TValue>({
             <Icons.chevronsUpDown className='text-muted-foreground' />
           ))}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align='start' className='w-28 rounded-none'>
+      <DropdownMenuContent align='start' className='w-28 rounded-lg'>
         {column.getCanSort() && (
           <DropdownMenuGroup>
             <DropdownMenuCheckboxItem

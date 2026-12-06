@@ -51,7 +51,7 @@ export function SavedAnalyses({
           {activeFilters.map((f) => (
             <span
               key={`${f.questionId}-${f.op}-${String(f.value)}`}
-              className='rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs'
+              className='rounded-lg border border-border bg-muted/40 px-2 py-0.5 text-xs'
             >
               {f.op} {String(f.value)}
             </span>
@@ -94,7 +94,7 @@ export function SavedAnalyses({
           <Button
             type='submit'
             size='sm'
-            className='h-9 shrink-0 rounded-xl'
+            className='h-9 shrink-0 rounded-lg'
             disabled={saving || !name.trim()}
           >
             {saving ? (

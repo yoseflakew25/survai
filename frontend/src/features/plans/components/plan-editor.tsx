@@ -71,7 +71,7 @@ function CountBadge({ count }: { count: number }) {
   return (
     <span
       className={cn(
-        'inline-flex h-6 min-w-6 items-center justify-center rounded-none border px-1.5 font-mono text-[11px] font-semibold tabular-nums',
+        'inline-flex h-6 min-w-6 items-center justify-center rounded-lg border px-1.5 font-mono text-[11px] font-semibold tabular-nums',
         count > 0
           ? 'border-foreground/20 bg-primary text-primary-foreground'
           : 'border-border bg-muted/50 text-muted-foreground'

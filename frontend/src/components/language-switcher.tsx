@@ -61,7 +61,7 @@ export function LanguageSwitcher({
             className={cn(
               compact
                 ? 'size-8'
-                : 'h-8 gap-1.5 rounded-none border-border bg-card px-2.5 shadow-none',
+                : 'h-8 gap-1.5 rounded-lg border-border bg-card px-2.5 shadow-none',
               className
             )}
             disabled={pending}

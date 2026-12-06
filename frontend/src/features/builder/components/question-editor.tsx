@@ -334,7 +334,7 @@ export function QuestionEditor({
           )}
 
           {priorQuestions.length > 0 && onDraftPendingLogic ? (
-            <div className='space-y-3 rounded-xl border border-border p-3'>
+            <div className='space-y-3 rounded-lg border border-border p-3'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='min-w-0'>
                   <p className='text-xs font-semibold'>{t('skipLogic')}</p>
@@ -483,7 +483,7 @@ export function QuestionEditor({
                 <Button
                   type='button'
                   variant='ghost'
-                  className='h-8 justify-start rounded-xl px-2 text-xs'
+                  className='h-8 justify-start rounded-lg px-2 text-xs'
                   disabled={draftRules.length >= 6}
                   onClick={() =>
                     setDraftRules((prev) => [
@@ -498,7 +498,7 @@ export function QuestionEditor({
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full rounded-xl text-xs'
+                  className='w-full rounded-lg text-xs'
                   disabled={!canDraftLogic || busyLogic}
                   onClick={handleDraftFromEditor}
                 >
@@ -509,7 +509,7 @@ export function QuestionEditor({
           ) : null}
 
           {question?.conditionalLogic ? (
-            <div className='flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2'>
+            <div className='flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2'>
               <p className='text-muted-foreground text-[11px]'>
                 {t('liveSkipLogic', {
                   count: question.conditionalLogic.rules.length

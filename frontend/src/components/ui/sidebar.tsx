@@ -392,7 +392,7 @@ function SidebarGroupLabel({
     props: mergeProps<'div'>(
       {
         className: cn(
-          'flex h-6 shrink-0 items-center rounded-none px-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/85 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+          'flex h-6 shrink-0 items-center rounded-lg px-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/85 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
           className
         )
       },
@@ -470,7 +470,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button group/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-none border border-transparent px-2.5 py-2 text-left text-sm font-medium leading-snug text-muted-foreground ring-sidebar-ring outline-hidden transition-[background-color,color,border-color] duration-150 group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:border-foreground/15 hover:bg-brand-soft/55 hover:text-foreground focus-visible:ring-2 active:bg-brand-soft active:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:border-foreground/20 data-active:bg-[color-mix(in_srgb,var(--brand)_36%,var(--background))] data-active:font-semibold data-active:text-foreground data-active:shadow-none data-active:hover:bg-[color-mix(in_srgb,var(--brand)_44%,var(--background))] dark:data-active:bg-[color-mix(in_srgb,var(--brand)_18%,var(--sidebar))] dark:data-active:hover:bg-[color-mix(in_srgb,var(--brand)_24%,var(--sidebar))] [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
+  'peer/menu-button group/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg border border-transparent px-2.5 py-2 text-left text-sm font-medium leading-snug text-muted-foreground ring-sidebar-ring outline-hidden transition-[background-color,color,border-color] duration-150 group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:border-foreground/15 hover:bg-brand-soft/55 hover:text-foreground focus-visible:ring-2 active:bg-brand-soft active:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:border-foreground/20 data-active:bg-[color-mix(in_srgb,var(--brand)_36%,var(--background))] data-active:font-semibold data-active:text-foreground data-active:shadow-none data-active:hover:bg-[color-mix(in_srgb,var(--brand)_44%,var(--background))] dark:data-active:bg-[color-mix(in_srgb,var(--brand)_18%,var(--sidebar))] dark:data-active:hover:bg-[color-mix(in_srgb,var(--brand)_24%,var(--sidebar))] [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
   {
     variants: {
       variant: {
@@ -538,7 +538,7 @@ function SidebarMenuButton({
       <TooltipContent
         side='right'
         align='center'
-        className='rounded-none'
+        className='rounded-lg'
         hidden={state !== 'collapsed' || isMobile}
         {...tooltip}
       />
@@ -664,7 +664,7 @@ function SidebarMenuSubButton({
     props: mergeProps<'a'>(
       {
         className: cn(
-          'flex h-9 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-none px-2.5 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-[background-color,color] duration-200 group-data-[collapsible=icon]:hidden hover:bg-brand-soft hover:text-foreground focus-visible:ring-2 active:bg-brand-soft active:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-[color-mix(in_srgb,var(--brand)_28%,var(--background))] data-active:font-semibold data-active:text-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-active:[&>svg]:text-foreground',
+          'flex h-9 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-lg px-2.5 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-[background-color,color] duration-200 group-data-[collapsible=icon]:hidden hover:bg-brand-soft hover:text-foreground focus-visible:ring-2 active:bg-brand-soft active:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-[color-mix(in_srgb,var(--brand)_28%,var(--background))] data-active:font-semibold data-active:text-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-active:[&>svg]:text-foreground',
           className
         )
       },

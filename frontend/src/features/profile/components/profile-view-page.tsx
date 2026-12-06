@@ -285,10 +285,10 @@ export default function ProfileViewPage() {
   return (
     <div className='mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-2 pb-8 md:px-6 md:pt-4'>
       <header className='mb-6'>
-        <h1 className='font-display text-2xl font-semibold tracking-[-0.03em] text-foreground'>
+        <h1 className='font-display text-2xl font-bold uppercase tracking-[-0.04em] text-foreground '>
           {tNav('account')}
         </h1>
-        <p className='text-muted-foreground  text-sm'>{tAccount('subtitle')}</p>
+        <p className='mt-1 text-sm font-medium text-muted-foreground'>{tAccount('subtitle')}</p>
       </header>
 
       <div
@@ -392,23 +392,22 @@ function ProfileSection({
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.account className='size-3.5' />}
           title={tAccount('organization')}
           subtitle={tAccount('orgIdentitySubtitle')}
         />
         <SurvaiPanelBody>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
-            <Avatar className='size-20 rounded-full'>
-              <AvatarFallback className='rounded-full bg-muted text-2xl font-bold text-muted-foreground'>
+            <Avatar className='size-20 rounded-lg border border-foreground/20'>
+              <AvatarFallback className='rounded-lg bg-brand font-mono text-2xl font-bold text-brand-foreground'>
                 {initials}
               </AvatarFallback>
             </Avatar>
             <div className='min-w-0 flex-1 space-y-1'>
               <div className='flex flex-wrap items-center gap-2'>
-                <h3 className='font-display text-2xl  font-extrabold tracking-tight'>
+                <h3 className='font-display text-2xl font-bold uppercase tracking-[-0.03em]'>
                   {user.organizationName || user.fullName}
                 </h3>
-                <Badge className='rounded-full border-transparent bg-brand text-xs text-brand-foreground'>
+                <Badge className='rounded-lg border border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'>
                   {tAccount('organizationBadge')}
                 </Badge>
               </div>
@@ -422,7 +421,6 @@ function ProfileSection({
         <SurvaiPanel>
           <SurvaiPanelHeader
             tone='brand'
-            icon={<Icons.edit className='size-3.5' />}
             title={tAccount('basicsTitle')}
             subtitle={tAccount('basicsSubtitle')}
           />
@@ -436,7 +434,7 @@ function ProfileSection({
                   id='organizationName'
                   {...registerProfile('organizationName')}
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     profileErrors.organizationName &&
                       'border-destructive focus-visible:ring-destructive/20'
                   )}
@@ -449,7 +447,7 @@ function ProfileSection({
               </div>
               <div className='space-y-2'>
                 <Label htmlFor='email'>{tAccount('emailAddress')}</Label>
-                <Input id='email' value={user.email} disabled className='h-11 rounded-xl' />
+                <Input id='email' value={user.email} disabled className='h-11 rounded-lg' />
                 <p className='text-muted-foreground text-xs'>{tAccount('emailChangeHint')}</p>
               </div>
             </div>
@@ -462,7 +460,7 @@ function ProfileSection({
                   id='fullName'
                   {...registerProfile('fullName')}
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     profileErrors.fullName && 'border-destructive focus-visible:ring-destructive/20'
                   )}
                 />
@@ -477,7 +475,7 @@ function ProfileSection({
                   {...registerProfile('phone')}
                   placeholder='+1 (555) 000-0000'
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     profileErrors.phone && 'border-destructive focus-visible:ring-destructive/20'
                   )}
                 />
@@ -494,7 +492,7 @@ function ProfileSection({
                   {...registerProfile('jobTitle')}
                   placeholder={tAccount('focusRolePlaceholder')}
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     profileErrors.jobTitle && 'border-destructive focus-visible:ring-destructive/20'
                   )}
                 />
@@ -509,7 +507,7 @@ function ProfileSection({
                   {...registerProfile('website')}
                   placeholder='https://example.com'
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     profileErrors.website && 'border-destructive focus-visible:ring-destructive/20'
                   )}
                 />
@@ -525,7 +523,7 @@ function ProfileSection({
                 {...registerProfile('organizationDescription')}
                 placeholder={tAccount('aboutPlaceholder')}
                 className={cn(
-                  'min-h-[100px] rounded-xl',
+                  'min-h-[100px] rounded-lg',
                   profileErrors.organizationDescription &&
                     'border-destructive focus-visible:ring-destructive/20'
                 )}
@@ -548,7 +546,7 @@ function ProfileSection({
                 {...registerProfile('personalBio')}
                 placeholder={tAccount('personalBioPlaceholder')}
                 className={cn(
-                  'min-h-[80px] rounded-xl',
+                  'min-h-[80px] rounded-lg',
                   profileErrors.personalBio &&
                     'border-destructive focus-visible:ring-destructive/20'
                 )}
@@ -618,7 +616,6 @@ function DangerSection({
   return (
     <SurvaiPanel className='border-destructive/30'>
       <SurvaiPanelHeader
-        icon={<Icons.logout className='size-3.5' />}
         title={tAccount('dangerZone')}
         subtitle={tAccount('dangerSubtitle')}
         className='border-destructive/10 bg-destructive/5'
@@ -640,7 +637,7 @@ function DangerSection({
                 variant='outline'
                 size='sm'
                 disabled={isDeleting}
-                className='shrink-0 rounded-xl border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive'
+                className='shrink-0 rounded-lg border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive'
               />
             }
           >
@@ -649,7 +646,7 @@ function DangerSection({
           <AlertDialogContent className='gap-5 overflow-hidden p-0 sm:max-w-md'>
             <div className='space-y-5 px-5 pt-5'>
               <AlertDialogHeader className='flex flex-col items-start gap-3 text-left sm:place-items-start sm:text-left'>
-                <AlertDialogMedia className='mb-0 size-11 rounded-xl bg-destructive/10 text-destructive ring-1 ring-destructive/15 sm:row-span-1'>
+                <AlertDialogMedia className='mb-0 size-11 rounded-lg bg-destructive/10 text-destructive ring-1 ring-destructive/15 sm:row-span-1'>
                   <Icons.trash className='size-5' />
                 </AlertDialogMedia>
                 <div className='space-y-1.5'>
@@ -662,7 +659,7 @@ function DangerSection({
                 </div>
               </AlertDialogHeader>
 
-              <ul className='bg-destructive/5 text-muted-foreground ring-destructive/10 space-y-1.5 rounded-xl px-3.5 py-3 text-xs ring-1'>
+              <ul className='bg-destructive/5 text-muted-foreground ring-destructive/10 space-y-1.5 rounded-lg px-3.5 py-3 text-xs ring-1'>
                 {(
                   [
                     tAccount('deleteBulletAccount'),
@@ -673,7 +670,7 @@ function DangerSection({
                   <li key={item} className='flex gap-2'>
                     <span
                       aria-hidden
-                      className='bg-destructive/70 .5 size-1 shrink-0 rounded-full'
+                      className='size-1 shrink-0 rounded-full bg-destructive/70'
                     />
                     <span>{item}</span>
                   </li>
@@ -695,7 +692,7 @@ function DangerSection({
                   spellCheck={false}
                   placeholder={organizationName}
                   className={cn(
-                    'h-11 rounded-xl',
+                    'h-11 rounded-lg',
                     confirmName.length > 0 &&
                       (canDelete
                         ? 'border-destructive/50 focus-visible:ring-destructive/20'
@@ -706,12 +703,12 @@ function DangerSection({
               </div>
             </div>
 
-            <AlertDialogFooter className='mx-0 mb-0 rounded-none border-t bg-brand-soft/70 px-5 py-4'>
-              <AlertDialogCancel disabled={isDeleting} className='rounded-xl'>
+            <AlertDialogFooter className='mx-0 mb-0 rounded-lg border-t bg-brand-soft/70 px-5 py-4'>
+              <AlertDialogCancel disabled={isDeleting} className='rounded-lg'>
                 {tCommon('cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
-                className='rounded-xl bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90 disabled:opacity-40'
+                className='rounded-lg bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90 disabled:opacity-40'
                 disabled={!canDelete || isDeleting}
                 onClick={(e) => {
                   e.preventDefault();

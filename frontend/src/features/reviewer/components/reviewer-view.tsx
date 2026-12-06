@@ -531,7 +531,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
           type='button'
           variant='outline'
           size='sm'
-          className='rounded-xl'
+          className='rounded-lg'
           onClick={() => {
             void surveyQuery.refetch();
             void reportQuery.refetch();
@@ -546,7 +546,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
   if (!survey) {
     return (
       <div className='mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-16 text-center'>
-        <div className='bg-brand-soft flex size-12 items-center justify-center rounded-2xl'>
+        <div className='flex size-12 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
           <Icons.survey className='size-5 text-foreground' />
         </div>
         <div className='space-y-1.5'>
@@ -715,7 +715,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
               </div>
             }
             badge={
-              <span className='rounded-full border border-foreground/20 bg-card/70 px-2.5 py-0.5 text-xs font-semibold capitalize text-foreground'>
+              <span className='rounded-lg border border-foreground/20 bg-brand px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'>
                 {statusLabel}
                 {questionsLocked ? t('lockedSuffix') : ''}
               </span>
@@ -726,7 +726,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                   <Button
                     type='button'
                     onClick={handleCollectClick}
-                    className='h-9 gap-1.5 rounded-none border border-foreground bg-foreground px-3.5 text-sm font-semibold text-background shadow-none transition-colors hover:bg-foreground/90 hover:text-background'
+                    className='h-9 gap-1.5 rounded-lg border border-foreground bg-foreground px-3.5 text-sm font-semibold text-background shadow-none transition-colors hover:bg-foreground/90 hover:text-background'
                   >
                     {questionsLocked ? t('openCollect') : t('goToCollect')}
                     <Icons.arrowRight className='size-3.5' />
@@ -738,7 +738,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                           type='button'
                           variant='ghost'
                           size='sm'
-                          className='h-9 rounded-none border border-foreground/15 bg-card/70 px-2.5 text-foreground hover:bg-card'
+                          className='h-9 rounded-lg border border-foreground/15 bg-card/70 px-2.5 text-foreground hover:bg-card'
                           aria-label={t('moreActions')}
                         />
                       }
@@ -796,7 +796,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
                   </DropdownMenu>
                 </div>
               ) : (
-                <span className='rounded-full border border-foreground/20 bg-card/70 px-2.5 py-0.5 text-xs font-semibold text-foreground'>
+                <span className='rounded-lg border border-foreground/20 bg-brand px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'>
                   {tCommon('viewOnly')}
                 </span>
               )
@@ -807,7 +807,7 @@ function ReviewerContent({ surveyId }: { surveyId: string }) {
           {survey.sections.length === 0 ? (
             <SurvaiPanel>
               <div className='flex flex-col items-center justify-center gap-3 px-6 py-16 text-center'>
-                <div className='flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm'>
+                <div className='flex size-12 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
                   <Icons.forms className='size-5' />
                 </div>
                 <div>
@@ -1619,7 +1619,7 @@ function QuestionReviewItem({
                       'size-1.5 shrink-0 bg-primary/70',
                       question.type === 'multiple_choice'
                         ? 'rounded-[1px]'
-                        : 'rounded-full'
+                        : 'rounded-lg'
                     )}
                     aria-hidden
                   />
@@ -1860,7 +1860,7 @@ function QuestionReviewItem({
                           type='button'
                           variant='ghost'
                           size='icon-sm'
-                          className='size-8 shrink-0 rounded-none border border-transparent text-muted-foreground hover:border-foreground/15 hover:text-destructive group-hover/opt:opacity-100'
+                          className='size-8 shrink-0 rounded-lg border border-transparent text-muted-foreground hover:border-foreground/15 hover:text-destructive group-hover/opt:opacity-100'
                           disabled={!canRemoveOption}
                           aria-label={t('removeOption', { index: optIdx + 1 })}
                           onClick={() => removeOption(opt.id)}

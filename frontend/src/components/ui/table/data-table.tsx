@@ -49,7 +49,7 @@ export function DataTable<TData>({
       {children}
 
       {selectedCount > 0 && (
-        <div className='flex items-center gap-2 rounded-none border border-border bg-brand-wash px-3 py-2 text-sm'>
+        <div className='flex items-center gap-2 rounded-lg border border-border bg-brand-wash px-3 py-2 text-sm'>
           <Icons.circleCheck className='size-4 text-foreground' />
           <span className='font-medium text-foreground'>
             <span className='tabular-nums'>{selectedCount}</span> selected
@@ -64,7 +64,7 @@ export function DataTable<TData>({
         </div>
       )}
 
-      <div className='overflow-hidden rounded-none border border-foreground/15 bg-card shadow-none'>
+      <div className='overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-none'>
         <ScrollArea className='w-full'>
           <Table>
             <TableHeader className='border-b border-foreground/20 bg-brand-wash'>
@@ -152,7 +152,7 @@ export function DataTable<TData>({
                   >
                     <div className='flex flex-col items-center justify-center gap-3 px-4 text-center'>
                       {emptyIcon ?? (
-                        <div className='flex size-12 items-center justify-center rounded-none border border-foreground/12 bg-brand-soft'>
+                        <div className='flex size-12 items-center justify-center rounded-lg border border-foreground/12 bg-brand-soft'>
                           <Icons.forms className='text-muted-foreground size-5' />
                         </div>
                       )}

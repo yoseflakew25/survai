@@ -127,11 +127,11 @@ export function EditableList({
       {items.length === 0 ? (
         <div
           className={cn(
-            'flex flex-col items-center justify-center gap-1.5 rounded-none border border-dashed border-border bg-muted/25 text-center',
+            'flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/25 text-center',
             compact ? 'px-3 py-5' : 'px-4 py-8'
           )}
         >
-          <div className='flex size-8 items-center justify-center rounded-none border border-foreground/15 bg-primary text-primary-foreground'>
+          <div className='flex size-8 items-center justify-center rounded-lg border border-foreground/15 bg-primary text-primary-foreground'>
             <Icons.forms className='size-3.5' />
           </div>
           <p className='text-sm font-semibold text-foreground'>{resolvedEmpty}</p>
@@ -145,7 +145,7 @@ export function EditableList({
             items={items.map((_, i) => `item-${i}`)}
             strategy={verticalListSortingStrategy}
           >
-            <ul className='divide-border overflow-hidden rounded-none border border-border divide-y'>
+            <ul className='divide-border overflow-hidden rounded-lg border border-border divide-y'>
               {items.map((item, index) => (
                 <SortableItem
                   key={`item-${index}`}
@@ -224,14 +224,14 @@ export function EditableList({
             onKeyDown={(e) => handleKeyDown(e)}
             placeholder={`${resolvedAddLabel}…`}
             className={cn(
-              'h-9 flex-1 rounded-none border-dashed',
+              'h-9 flex-1 rounded-lg border-dashed',
               compact && 'h-9 text-sm'
             )}
           />
           <Button
             type='button'
             variant='outline'
-            className='h-9 shrink-0 rounded-none px-3 text-sm font-medium'
+            className='h-9 shrink-0 rounded-lg px-3 text-sm font-medium'
             onClick={handleAdd}
             disabled={!newItem.trim()}
           >

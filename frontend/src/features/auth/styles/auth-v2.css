@@ -94,7 +94,9 @@
 
 .auth-hdr-wordmark {
   font-size: clamp(1.35rem, 2vw, 1.75rem) !important;
-  font-weight: 700;
+  font-weight: 700 !important;
+  letter-spacing: -0.045em !important;
+  text-transform: uppercase !important;
 }
 
 .auth-hdr-right {
@@ -273,21 +275,6 @@
   letter-spacing: -0.035em;
   text-transform: uppercase;
   line-height: 1.05;
-}
-
-.auth-showcase-wordmark {
-  margin: 0;
-  font-family: var(--font-plex-condensed), var(--font-plex-sans), sans-serif;
-  font-size: clamp(56px, 9vw, 120px);
-  font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  font-synthesis: none;
-}
-
-.auth-showcase-wordmark .ai {
-  color: var(--mint-strong);
 }
 
 /* ---- Form typography ---- */

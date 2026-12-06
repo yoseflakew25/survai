@@ -81,24 +81,24 @@ export function AnalyticsSummaryStats({ summary }: AnalyticsSummaryStatsProps) {
         return (
           <div
             key={stat.id}
-            className='rounded-xl border border-border bg-muted/40 p-3'
+            className='rounded-lg border border-foreground/20 bg-card p-3 transition-colors hover:bg-brand-wash/40'
           >
             <div className='flex items-center justify-between gap-2'>
-              <p className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
+              <p className='font-mono text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase'>
                 {stat.title}
               </p>
               {IconComponent ? (
                 <IconComponent className='size-4 shrink-0 text-foreground' />
               ) : null}
             </div>
-            <div className=' flex items-center justify-between gap-2'>
-              <p className='font-display text-xl font-extrabold tracking-tight tabular-nums'>
+            <div className='flex items-center justify-between gap-2'>
+              <p className='font-display text-xl font-bold tracking-[-0.04em] tabular-nums'>
                 {stat.value}
               </p>
               {stat.trend ? (
                 <Badge
                   variant='outline'
-                  className='rounded-full border-transparent bg-muted text-xs text-muted-foreground'
+                  className='rounded-lg border border-foreground/20 bg-brand font-mono text-[10px] font-semibold uppercase tracking-wide text-brand-foreground'
                 >
                   {stat.trendUp ? (
                     <Icons.trendingUp className='h-2.5 w-2.5' />

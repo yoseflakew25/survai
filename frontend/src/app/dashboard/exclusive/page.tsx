@@ -1,35 +1,29 @@
 'use client';
 
 import PageContainer from '@/components/layout/page-container';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader
+} from '@/components/survai-panel';
 
 export default function ExclusivePage() {
   return (
-    <PageContainer>
-      <div className='space-y-4'>
-        <div>
-          <h1 className='flex items-center gap-2 text-3xl font-bold tracking-tight'>
-            <Icons.badgeCheck className='text-success h-7 w-7' />
-            Exclusive Area
-          </h1>
-          <p className='text-muted-foreground'>
-            This page contains exclusive features for Pro plan organizations.
-          </p>
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Welcome to the Exclusive Page</CardTitle>
-            <CardDescription>
-              Plan-based access control will be available when you connect a real authentication
-              provider with subscription management.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className='text-lg'>Have a wonderful day!</div>
-          </CardContent>
-        </Card>
-      </div>
+    <PageContainer
+      pageTitle='Exclusive Area'
+      pageDescription='This page contains exclusive features for Pro plan organizations.'
+    >
+      <SurvaiPanel>
+        <SurvaiPanelHeader
+          icon={<Icons.badgeCheck className='size-3.5' />}
+          title='Welcome to the Exclusive Page'
+          subtitle='Plan-based access control will be available when you connect a real authentication provider with subscription management.'
+        />
+        <SurvaiPanelBody>
+          <p className='text-lg font-medium text-foreground'>Have a wonderful day!</p>
+        </SurvaiPanelBody>
+      </SurvaiPanel>
     </PageContainer>
   );
 }

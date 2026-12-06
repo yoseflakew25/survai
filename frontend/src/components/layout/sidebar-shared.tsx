@@ -43,22 +43,22 @@ export function SidebarBrandHeader({
   const isCollapsed = state === 'collapsed';
 
   return (
-    <SidebarHeader>
+    <SidebarHeader className='!p-0'>
       <Link
         href={href}
         aria-label={ariaLabel}
         className={cn(
-          'flex h-10 w-full items-center gap-2 rounded-none px-1.5 transition-colors hover:bg-brand-soft/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-          isCollapsed && 'size-10 justify-center px-0'
+          'flex h-full w-full items-center gap-2 rounded-lg px-3 transition-colors hover:bg-brand/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          isCollapsed && 'justify-center px-0'
         )}
       >
         {isCollapsed ? (
           <SurvaiMark className='size-8 shrink-0' />
         ) : (
           <>
-            <SurvaiLogo className='text-[1.65rem] font-bold leading-none tracking-[-0.06em] text-foreground' />
+            <SurvaiLogo className='text-[1.55rem] font-bold leading-none tracking-[-0.045em] text-foreground' />
             {badge ? (
-              <span className='ml-auto rounded-none border border-foreground/20 bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand-foreground'>
+              <span className='ml-auto rounded-lg border border-foreground/20 bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand-foreground'>
                 {badge}
               </span>
             ) : null}
@@ -83,11 +83,11 @@ export function SidebarNavIcon({
     <span
       aria-hidden
       className={cn(
-        'flex size-6 shrink-0 items-center justify-center rounded-none border transition-colors',
+        'flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors',
         'group-data-[collapsible=icon]:size-auto group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:text-current',
         isActive
-          ? 'border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground'
-          : 'border-foreground/15 bg-muted/40 text-muted-foreground group-hover/menu-button:border-sidebar-border group-hover/menu-button:bg-sidebar-accent group-hover/menu-button:text-sidebar-accent-foreground'
+          ? 'border-foreground bg-foreground text-brand'
+          : 'border-foreground/20 bg-transparent text-muted-foreground group-hover/menu-button:border-foreground/40 group-hover/menu-button:bg-brand/30 group-hover/menu-button:text-foreground'
       )}
     >
       <IconComponent className='size-3.5 group-data-[collapsible=icon]:size-4' />
@@ -101,7 +101,7 @@ export function SidebarActiveBar({ isActive }: { isActive: boolean }) {
   return (
     <span
       aria-hidden
-      className='absolute inset-y-0 left-0 w-[3px] bg-sidebar-primary group-data-[collapsible=icon]:hidden'
+      className='absolute inset-y-0 left-0 w-[3px] bg-foreground group-data-[collapsible=icon]:hidden'
     />
   );
 }
@@ -119,13 +119,13 @@ export function SidebarUserAvatar({
   return (
     <Avatar
       className={cn(
-        'shrink-0 rounded-none border border-foreground/20 after:rounded-none after:border-0',
+        'shrink-0 rounded-lg border border-foreground/20 after:rounded-lg after:border-0',
         size === 'md' ? 'size-9' : 'size-8'
       )}
     >
       <AvatarFallback
         className={cn(
-          'rounded-none bg-sidebar-primary font-mono font-bold text-sidebar-primary-foreground',
+          'rounded-lg bg-foreground font-mono font-bold text-brand',
           size === 'md' ? 'text-xs' : 'text-[11px]'
         )}
       >
@@ -137,7 +137,7 @@ export function SidebarUserAvatar({
 
 /** Class for the bordered user footer trigger button. */
 export const sidebarUserTriggerClass =
-  'h-auto min-h-12 w-full rounded-none border border-foreground/15 bg-brand-soft/40 px-2 py-2 text-foreground hover:border-foreground/30 hover:bg-brand-soft/75 data-popup-open:border-foreground/30 data-popup-open:bg-brand-soft/75 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:hover:border-foreground/15 group-data-[collapsible=icon]:hover:bg-brand-soft/60';
+  'h-auto min-h-12 w-full rounded-lg border border-foreground/25 bg-brand-wash px-2 py-2 text-foreground hover:border-foreground/40 hover:bg-brand/50 data-popup-open:border-foreground/40 data-popup-open:bg-brand/50 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:hover:border-foreground/20 group-data-[collapsible=icon]:hover:bg-brand/40';
 
 /** Expanded label + email + selector icon inside the footer trigger. */
 export function SidebarUserTriggerMeta({ title, subtitle }: { title: string; subtitle: string }) {

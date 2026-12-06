@@ -5,7 +5,11 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  SurvaiPanel,
+  SurvaiPanelBody,
+  SurvaiPanelHeader
+} from '@/components/survai-panel';
 import { FieldGroup } from '@/components/ui/field';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -140,15 +144,13 @@ export default function DemoForm() {
   }
 
   return (
-    <div className='grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]'>
-      <Card>
-        <CardHeader>
-          <CardTitle className='text-2xl font-bold'>All Form Inputs Demo</CardTitle>
-          <p className='text-muted-foreground'>
-            Every possible form input — built with React Hook Form + Zod + shadcn/ui
-          </p>
-        </CardHeader>
-        <CardContent>
+    <div className='grid grid-cols-1 gap-3 xl:grid-cols-[1fr_320px]'>
+      <SurvaiPanel>
+        <SurvaiPanelHeader
+          title='All Form Inputs Demo'
+          subtitle='Every possible form input — built with React Hook Form + Zod + shadcn/ui'
+        />
+        <SurvaiPanelBody>
           <FormProvider {...form}>
             <form
               className='space-y-6'
@@ -342,20 +344,18 @@ export default function DemoForm() {
               </div>
             </form>
           </FormProvider>
-        </CardContent>
-      </Card>
+        </SurvaiPanelBody>
+      </SurvaiPanel>
 
       <div className='xl:sticky xl:top-16 xl:self-start'>
-        <Card>
-          <CardHeader>
-            <CardTitle>Form Data Preview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <pre className='bg-muted max-h-[calc(100vh-8rem)] overflow-auto rounded-lg p-4 text-xs'>
+        <SurvaiPanel>
+          <SurvaiPanelHeader title='Form Data Preview' />
+          <SurvaiPanelBody>
+            <pre className='max-h-[calc(100vh-8rem)] overflow-auto rounded-lg border border-foreground/15 bg-muted p-4 font-mono text-xs'>
               {JSON.stringify(formValues, null, 2)}
             </pre>
-          </CardContent>
-        </Card>
+          </SurvaiPanelBody>
+        </SurvaiPanel>
       </div>
     </div>
   );

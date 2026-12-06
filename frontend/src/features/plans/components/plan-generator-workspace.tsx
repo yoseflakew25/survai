@@ -21,15 +21,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
-  SurvaiBrandCard,
-  SurvaiPanel,
   onMintCtaClass,
-  panelHeaderToneClass,
   planFieldControlClass,
   planFieldLabelClass,
-  primaryCtaClass,
-  quietActionClass,
-  softSectionHeaderClass
+  quietActionClass
 } from '@/components/survai-panel';
 import { isAppLocale } from '@/i18n/config';
 import { canEditOrg, useAuth } from '@/lib/auth-context';
@@ -325,118 +320,104 @@ export function PlanGeneratorWorkspace() {
   }
 
   return (
-    <div className='flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden'>
-      <SurvaiPanel className='flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden'>
+    <div className='flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden border-t border-foreground/[0.08] bg-background'>
+      <header className='relative shrink-0 border-b-[0.5px] border-foreground/10 bg-[color-mix(in_srgb,var(--brand)_38%,var(--background))] px-4 py-4 sm:px-6'>
         <div
-          className={cn(
-            panelHeaderToneClass.brand,
-            'relative shrink-0 px-4 py-3.5 sm:px-6'
-          )}
-        >
-          <div className='relative flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
-            <div className='min-w-0 flex-1 basis-[14rem]'>
-              <h2 className='font-display text-xl font-bold tracking-[-0.035em] text-foreground sm:text-2xl'>
-                {brief.titleHint.trim() || t('newPlanTitle')}
-              </h2>
-              <p className='text-sm font-medium leading-snug text-muted-foreground'>
-                {t('newPlanSubtitle')}
-              </p>
-            </div>
+          className='pointer-events-none absolute inset-0 opacity-[0.12]'
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px)',
+            backgroundSize: '22px 22px'
+          }}
+          aria-hidden
+        />
+        <div className='relative flex flex-wrap items-end justify-between gap-x-4 gap-y-3'>
+          <div className='min-w-0 flex-1 basis-[14rem]'>
+            <h1 className='font-display text-2xl font-bold uppercase tracking-[-0.045em] text-foreground '>
+              {brief.titleHint.trim() || t('newPlanTitle')}
+            </h1>
+            <p className='mt-1 max-w-xl text-sm font-medium leading-snug text-muted-foreground'>
+              {t('newPlanSubtitle')}
+            </p>
+          </div>
 
-            <div className='flex min-w-0 flex-wrap items-center justify-end gap-2'>
-              <ContentLanguagePicker
-                value={contentLanguage}
-                onChange={setContentLanguage}
+          <div className='flex min-w-0 flex-wrap items-center justify-end gap-2'>
+            <ContentLanguagePicker
+              value={contentLanguage}
+              onChange={setContentLanguage}
+              disabled={sending || isGenerating}
+              density='compact'
+              tone='onBrand'
+            />
+            <Link
+              href='/dashboard/surveys'
+              className={cn(quietActionClass, 'inline-flex items-center gap-1 px-2.5')}
+            >
+              <Icons.chevronLeft className='size-4' />
+              {tSurveys('title')}
+            </Link>
+            {hasProgress ? (
+              <Button
+                type='button'
+                variant='ghost'
                 disabled={sending || isGenerating}
-                density='compact'
-                tone='onBrand'
-              />
-              <div className='flex items-center gap-1.5'>
-                <Link
-                  href='/dashboard/surveys'
-                  className='inline-flex h-9 items-center gap-1 rounded-none border border-foreground/15 bg-card/80 px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-card'
-                >
-                  <Icons.chevronLeft className='size-4' />
-                  {tSurveys('title')}
-                </Link>
-                {hasProgress ? (
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    disabled={sending || isGenerating}
-                    onClick={handleStartOver}
-                    className={cn(quietActionClass, 'h-9 px-2.5')}
-                  >
-                    {t('startOver')}
-                  </Button>
-                ) : null}
-                <Button
-                  type='button'
-                  disabled={!generateEnabled}
-                  onClick={() => void handleGenerate()}
-                  className={cn(
-                    primaryCtaClass,
-                    'h-9 shrink-0 gap-1.5 px-3.5 text-sm disabled:opacity-60'
-                  )}
-                >
-                  {isGenerating ? (
-                    <Icons.spinner className='size-3.5 animate-spin' />
-                  ) : (
-                    <Icons.sparkles className='size-3.5' />
-                  )}
-                  {t('generatePlan')}
-                </Button>
-              </div>
-            </div>
+                onClick={handleStartOver}
+                className={cn(quietActionClass, 'h-9 px-2.5')}
+              >
+                {t('startOver')}
+              </Button>
+            ) : null}
+            <Button
+              type='button'
+              disabled={!generateEnabled}
+              onClick={() => void handleGenerate()}
+              className={cn(
+                'h-9 shrink-0 gap-1.5 rounded-lg border border-foreground/25 bg-foreground px-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-brand shadow-none transition-opacity hover:opacity-90 disabled:opacity-40'
+              )}
+            >
+              {isGenerating ? (
+                <Icons.spinner className='size-3.5 animate-spin' />
+              ) : (
+                <Icons.sparkles className='size-3.5' />
+              )}
+              {t('generatePlan')}
+            </Button>
           </div>
         </div>
+      </header>
 
-        <div className='flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row'>
-          <aside className='flex max-h-[40vh] w-full shrink-0 flex-col overflow-hidden border-b border-border bg-card lg:max-h-none lg:h-full lg:w-[24rem] lg:border-r lg:border-b-0'>
-            <div className={cn(softSectionHeaderClass, 'shrink-0')}>
-              <div className='flex items-start justify-between gap-3'>
-                <div className='min-w-0'>
-                  <div className='flex items-center gap-2.5'>
-                    <div className='flex size-8 shrink-0 items-center justify-center rounded-none border border-foreground/20 bg-primary text-primary-foreground shadow-none'>
-                      <Icons.plan className='size-3.5' />
-                    </div>
-                    <div className='min-w-0'>
-                      <p className='font-display text-sm font-bold tracking-tight text-foreground'>
-                        {t('briefSoFar')}
-                      </p>
-                      <p className='text-foreground/65 text-[11px] leading-snug'>
-                        {t('briefHint')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    'shrink-0 border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums shadow-none',
-                    briefHasContent(brief) || researchGoalDraft.trim()
-                      ? 'border-foreground/15 bg-card text-foreground'
-                      : 'border-foreground/10 bg-card/70 text-muted-foreground'
-                  )}
-                >
-                  {briefFilled}/{briefTotal}
-                </div>
+      <div className='flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row'>
+        <aside className='flex max-h-[38vh] w-full shrink-0 flex-col overflow-hidden border-b border-foreground/20 bg-card lg:max-h-none lg:h-full lg:w-[22rem] lg:border-r lg:border-b-0 xl:w-[24rem]'>
+          <div className='shrink-0 border-b border-foreground/20 bg-muted/40 px-4 py-3.5'>
+            <div className='flex items-start justify-between gap-3'>
+              <div className='min-w-0'>
+                <p className='font-display text-sm font-bold uppercase tracking-[-0.03em] text-foreground'>
+                  {t('briefSoFar')}
+                </p>
+                <p className='mt-0.5 text-[11px] leading-snug text-muted-foreground'>
+                  {t('briefHint')}
+                </p>
               </div>
-              <div
-                className='mt-3 h-1.5 overflow-hidden rounded-none border border-foreground/10 bg-card/70'
-                role='progressbar'
-                aria-valuenow={briefFilled}
-                aria-valuemin={0}
-                aria-valuemax={briefTotal}
-                aria-label={t('briefCompleteness')}
-              >
-                <div
-                  className='h-full rounded-none bg-primary transition-[width] duration-300 ease-out'
-                  style={{
-                    width: `${Math.round((briefFilled / briefTotal) * 100)}%`
-                  }}
-                />
+              <div className='shrink-0 rounded-lg border border-foreground/20 bg-brand px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-brand-foreground'>
+                {briefFilled}/{briefTotal}
               </div>
             </div>
+            <div
+              className='mt-3 h-1 overflow-hidden rounded-lg bg-foreground/10'
+              role='progressbar'
+              aria-valuenow={briefFilled}
+              aria-valuemin={0}
+              aria-valuemax={briefTotal}
+              aria-label={t('briefCompleteness')}
+            >
+              <div
+                className='h-full rounded-lg bg-foreground transition-[width] duration-300 ease-out'
+                style={{
+                  width: `${Math.round((briefFilled / briefTotal) * 100)}%`
+                }}
+              />
+            </div>
+          </div>
 
             <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3'>
               {briefHasContent(brief) || researchGoalDraft.trim() ? (
@@ -513,203 +494,191 @@ export function PlanGeneratorWorkspace() {
               )}
             </div>
 
-            {briefHasContent(brief) || researchGoalDraft.trim() ? (
-              <div className='shrink-0 border-t border-border bg-card px-3 py-3'>
-                {readyToGenerate || generateEnabled ? (
-                  <div className='rounded-none border border-foreground/15 bg-brand-soft px-3 py-2.5'>
-                    <div className='flex items-start gap-2'>
-                      <div className='flex size-6 shrink-0 items-center justify-center rounded-none border border-foreground/20 bg-primary text-primary-foreground'>
-                        <Icons.circleCheck className='size-3.5' />
-                      </div>
-                      <div className='min-w-0'>
-                        <p className='text-xs font-semibold text-foreground'>
-                          {t('readyToGenerate')}
-                        </p>
-                        <p className='text-muted-foreground text-[11px] leading-relaxed'>
-                          {t('readyToGenerateHint')}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <p className='text-muted-foreground px-0.5 text-[11px] leading-relaxed'>
-                    {t('keepChatting')}
-                  </p>
-                )}
-              </div>
-            ) : null}
           </aside>
 
           <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'>
             <div
               aria-live='polite'
-              className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 md:px-8'
+              className='relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 md:px-8'
               style={{
                 backgroundImage: `
-                  radial-gradient(ellipse 90% 45% at 50% 0%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
-                  radial-gradient(color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px)
+                  radial-gradient(
+                    ellipse 80% 40% at 50% 0%,
+                    color-mix(in srgb, var(--brand) 28%, transparent),
+                    transparent 70%
+                  ),
+                  radial-gradient(
+                    color-mix(in srgb, var(--foreground) 6%, transparent) 1px,
+                    transparent 1px
+                  )
                 `,
-                backgroundSize: 'auto, 16px 16px'
+                backgroundSize: 'auto, 18px 18px',
+                backgroundColor: 'var(--background)'
               }}
             >
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={cn(
-                    'flex gap-2.5 animate-in fade-in slide-in-from-bottom-1 duration-300 fill-mode-both',
-                    msg.role === 'user' ? 'justify-end' : 'justify-start'
-                  )}
-                >
-                  {msg.role === 'assistant' ? <AssistantAvatar /> : null}
+              <div className='mx-auto flex w-full max-w-4xl flex-col gap-4'>
+                {messages.map((msg) => (
                   <div
+                    key={msg.id}
                     className={cn(
-                      'max-w-[min(100%,36rem)] space-y-2 rounded-none px-3.5 py-2.5 text-sm leading-relaxed shadow-none',
-                      msg.role === 'user'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft text-foreground'
+                      'flex gap-3 animate-in fade-in slide-in-from-bottom-1 duration-300 fill-mode-both',
+                      msg.role === 'user' ? 'justify-end' : 'justify-start'
                     )}
                   >
-                    <p className='whitespace-pre-wrap break-words'>
-                      {msg.content}
-                    </p>
-                  </div>
-                </div>
-              ))}
-
-              {userTurnCount === 0 && !sending ? (
-                <div className='flex flex-col gap-2 pl-11 lg:hidden'>
-                  <p className={planFieldLabelClass}>{t('starters')}</p>
-                  <div className='flex flex-col gap-1.5'>
-                    {STARTERS.map((starter, index) => (
-                      <button
-                        key={starter.key}
-                        type='button'
-                        disabled={sending || isGenerating}
-                        onClick={() => void handleSend(t(starter.key))}
-                        className='group flex items-start gap-2.5 border border-foreground/15 bg-card px-2.5 py-2 text-left transition-colors hover:border-foreground/30 hover:bg-brand-soft/55 disabled:opacity-60'
-                      >
-                        <span className='mt-0.5 flex size-5 shrink-0 items-center justify-center border border-foreground/15 bg-muted font-mono text-[10px] font-bold tabular-nums text-foreground transition-colors group-hover:border-foreground/20 group-hover:bg-primary group-hover:text-primary-foreground'>
-                          {index + 1}
-                        </span>
-                        <span className='min-w-0 flex-1 text-[11px] font-medium leading-snug text-foreground'>
-                          {t(starter.key)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {sending ? (
-                <div
-                  className='flex gap-2.5 animate-in fade-in duration-200'
-                  aria-label={
-                    streamDraft
-                      ? t('answeringAria')
-                      : streamStage === 'thinking'
-                        ? t('stageThinking')
-                        : streamStage === 'answering'
-                          ? t('stageAnswering')
-                          : t('workingAria')
-                  }
-                >
-                  <AssistantAvatar />
-                  <div className='max-w-[min(100%,36rem)] space-y-2 rounded-none border border-[color-mix(in_srgb,var(--brand)_28%,var(--border))] bg-brand-soft px-3.5 py-2.5 text-sm leading-relaxed text-foreground shadow-none'>
-                    {streamDraft ? (
+                    {msg.role === 'assistant' ? <AssistantAvatar /> : null}
+                    <div
+                      className={cn(
+                        'max-w-[min(100%,48rem)] space-y-1.5 rounded-lg px-3.5 py-2.5 text-sm leading-snug shadow-none',
+                        msg.role === 'user'
+                          ? 'border border-primary/20 bg-primary text-primary-foreground'
+                          : 'border border-foreground/15 bg-brand-wash text-foreground'
+                      )}
+                    >
                       <p className='whitespace-pre-wrap break-words'>
-                        {streamDraft}
+                        {msg.content}
                       </p>
-                    ) : (
-                      <div className='flex items-center gap-2 text-xs text-muted-foreground'>
-                        <span className='flex items-center gap-1.5'>
-                          {[0, 1, 2].map((dot) => (
-                            <span
-                              key={dot}
-                              className='size-1.5 animate-bounce rounded-none bg-foreground/45'
-                              style={{
-                                animationDelay: `${dot * 140}ms`,
-                                animationDuration: '900ms'
-                              }}
-                            />
-                          ))}
-                        </span>
-                        <span>
-                          {streamStage === 'thinking'
-                            ? t('stageThinking')
-                            : streamStage === 'answering'
-                              ? t('stageAnswering')
-                              : t('working')}
-                        </span>
-                      </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              ) : null}
+                ))}
 
-              {readyToGenerate && !isGenerating && !sending ? (
-                <SurvaiBrandCard
-                  title={t('readyWhenYouAre')}
-                  description={t('readyBannerBody')}
-                  className='mx-auto w-full max-w-2xl'
-                >
-                  <Button
-                    type='button'
-                    className={cn(onMintCtaClass, 'h-11 w-full sm:w-auto')}
-                    onClick={() => void handleGenerate()}
+                {userTurnCount === 0 && !sending ? (
+                  <div className='flex flex-col gap-2 lg:hidden'>
+                    <p className={planFieldLabelClass}>{t('starters')}</p>
+                    <div className='grid gap-2'>
+                      {STARTERS.map((starter) => {
+                        const Icon = Icons[starter.icon];
+                        return (
+                          <button
+                            key={starter.key}
+                            type='button'
+                            disabled={sending || isGenerating}
+                            onClick={() => void handleSend(t(starter.key))}
+                            className='group flex items-start gap-3 rounded-lg border border-foreground/20 bg-card px-3 py-3 text-left transition-colors hover:border-foreground/40 hover:bg-brand-wash disabled:opacity-60'
+                          >
+                            <span className='flex size-8 shrink-0 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground'>
+                              <Icon className='size-3.5' />
+                            </span>
+                            <span className='min-w-0 flex-1 pt-0.5 text-xs font-medium leading-snug text-foreground'>
+                              {t(starter.key)}
+                            </span>
+                            <Icons.arrowRight className='mt-1 size-3.5 shrink-0 text-foreground/30 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground' />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+
+                {sending ? (
+                  <div
+                    className='flex gap-3 animate-in fade-in duration-200'
+                    aria-label={
+                      streamDraft
+                        ? t('answeringAria')
+                        : streamStage === 'thinking'
+                          ? t('stageThinking')
+                          : streamStage === 'answering'
+                            ? t('stageAnswering')
+                            : t('workingAria')
+                    }
                   >
-                    <Icons.sparkles className='size-3.5' />
-                    {t('generatePlan')}
-                  </Button>
-                </SurvaiBrandCard>
-              ) : null}
+                    <AssistantAvatar />
+                    <div className='max-w-[min(100%,48rem)] space-y-1.5 rounded-lg border border-foreground/15 bg-brand-wash px-3.5 py-2.5 text-sm leading-snug text-foreground shadow-none'>
+                      {streamDraft ? (
+                        <p className='whitespace-pre-wrap break-words'>
+                          {streamDraft}
+                        </p>
+                      ) : (
+                        <div className='flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-muted-foreground'>
+                          <span className='flex items-center gap-1.5'>
+                            {[0, 1, 2].map((dot) => (
+                              <span
+                                key={dot}
+                                className='size-1.5 animate-bounce rounded-full bg-foreground/45'
+                                style={{
+                                  animationDelay: `${dot * 140}ms`,
+                                  animationDuration: '900ms'
+                                }}
+                              />
+                            ))}
+                          </span>
+                          <span>
+                            {streamStage === 'thinking'
+                              ? t('stageThinking')
+                              : streamStage === 'answering'
+                                ? t('stageAnswering')
+                                : t('working')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
 
-              <div ref={endRef} />
+                {readyToGenerate && !isGenerating && !sending ? (
+                  <div className='rounded-lg border border-foreground/25 bg-brand p-4 text-brand-foreground'>
+                    <p className='font-display text-lg font-bold uppercase tracking-[-0.03em]'>
+                      {t('readyWhenYouAre')}
+                    </p>
+                    <p className='mt-1 text-sm leading-relaxed text-brand-foreground/75'>
+                      {t('readyBannerBody')}
+                    </p>
+                    <Button
+                      type='button'
+                      className={cn(onMintCtaClass, 'mt-4 h-11 w-full sm:w-auto')}
+                      onClick={() => void handleGenerate()}
+                    >
+                      <Icons.sparkles className='size-3.5' />
+                      {t('generatePlan')}
+                    </Button>
+                  </div>
+                ) : null}
+
+                <div ref={endRef} />
+              </div>
             </div>
 
-            <div className='shrink-0 space-y-3 border-t border-border bg-brand-soft/70 px-4 py-3.5 sm:px-6 md:px-8'>
-              {isGenerating ? (
-                <p className='text-muted-foreground text-center text-xs'>
-                  {t('generatingStay')}
-                </p>
-              ) : (
-                <div className='relative'>
-                  <Input
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={
-                      sending ? t('typing') : t('inputPlaceholder')
-                    }
-                    disabled={sending || isGenerating}
-                    className={cn(
-                      planFieldControlClass,
-                      'h-11 border-2 bg-card pr-12 disabled:opacity-70'
-                    )}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        void handleSend();
+            <div className='shrink-0 border-t border-foreground/25 bg-[color-mix(in_srgb,var(--brand)_38%,var(--background))] px-4 py-4 sm:px-6 md:px-8'>
+              <div className='mx-auto w-full max-w-4xl'>
+                {isGenerating ? (
+                  <p className='text-center font-mono text-[11px] uppercase tracking-wide text-muted-foreground'>
+                    {t('generatingStay')}
+                  </p>
+                ) : (
+                  <div className='relative'>
+                    <Input
+                      ref={inputRef}
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={
+                        sending ? t('typing') : t('inputPlaceholder')
                       }
-                    }}
-                  />
-                  <Button
-                    size='icon'
-                    onClick={() => void handleSend()}
-                    disabled={!input.trim() || sending || isGenerating}
-                    aria-label={t('sendMessage')}
-                    className={cn(
-                      quietActionClass,
-                      'absolute top-1/2 right-1.5 size-8 -translate-y-1/2 p-0'
-                    )}
-                  >
-                    <Icons.send className='size-3.5' />
-                  </Button>
-                </div>
-              )}
+                      disabled={sending || isGenerating}
+                      className={cn(
+                        'h-12 rounded-lg border border-foreground/30 bg-card pr-14 text-sm shadow-none focus-visible:border-foreground focus-visible:bg-background focus-visible:ring-0 disabled:opacity-70'
+                      )}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          void handleSend();
+                        }
+                      }}
+                    />
+                    <Button
+                      size='icon'
+                      onClick={() => void handleSend()}
+                      disabled={!input.trim() || sending || isGenerating}
+                      aria-label={t('sendMessage')}
+                      className='absolute top-1/2 right-1.5 size-9 -translate-y-1/2 rounded-lg border border-foreground/25 bg-foreground p-0 text-brand shadow-none hover:opacity-90 disabled:opacity-40'
+                    >
+                      <Icons.send className='size-3.5' />
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </SurvaiPanel>
 
       <Dialog
         open={isGenerating}
@@ -735,10 +704,10 @@ export function PlanGeneratorWorkspace() {
 function AssistantAvatar() {
   return (
     <div
-      className='flex size-8 shrink-0 items-center justify-center rounded-none border border-[color-mix(in_srgb,var(--brand)_55%,var(--border))] bg-brand-soft text-primary shadow-none'
+      className='flex size-7 shrink-0 items-center justify-center rounded-lg border border-foreground/15 bg-brand-wash text-foreground shadow-none'
       aria-hidden
     >
-      <Icons.sparkles className='size-3.5' />
+      <Icons.sparkles className='size-3' />
     </div>
   );
 }
@@ -753,46 +722,28 @@ function BriefEmptyState({
   const t = useTranslations('plan');
 
   return (
-    <div className='flex h-full min-h-[18rem] flex-col gap-4'>
-      <div className='relative overflow-hidden border border-foreground/15 bg-brand-soft/60 px-3.5 py-3.5'>
-        <div
-          className='pointer-events-none absolute inset-0 opacity-[0.18]'
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px)',
-            backgroundSize: '18px 18px',
-            maskImage:
-              'linear-gradient(120deg, transparent, #000 18%, #000 78%, transparent)',
-            WebkitMaskImage:
-              'linear-gradient(120deg, transparent, #000 18%, #000 78%, transparent)'
-          }}
-          aria-hidden
-        />
-        <div className='relative flex items-start gap-3'>
-          <div className='flex size-9 shrink-0 items-center justify-center border border-foreground/20 bg-primary text-primary-foreground'>
-            <Icons.chat className='size-4' />
-          </div>
-          <div className='min-w-0 pt-0.5'>
-            <p className='font-display text-sm font-bold tracking-tight text-foreground'>
-              {t('nothingCaptured')}
-            </p>
-            <p className='mt-1 text-xs leading-relaxed text-foreground/70'>
-              {t('nothingCapturedHint')}
-            </p>
-          </div>
-        </div>
+    <div className='flex h-full min-h-[18rem] flex-col gap-5 px-1 py-1'>
+      <div className='rounded-lg border border-dashed border-foreground/25 bg-muted/20 px-3.5 py-4'>
+        <p className='font-display text-sm font-bold uppercase tracking-[-0.03em] text-foreground'>
+          {t('nothingCaptured')}
+        </p>
+        <p className='mt-1.5 text-xs leading-relaxed text-muted-foreground'>
+          {t('nothingCapturedHint')}
+        </p>
       </div>
 
-      <div className='flex min-h-0 flex-1 flex-col gap-2'>
-        <div className='flex items-center justify-between gap-2 px-0.5'>
-          <p className={planFieldLabelClass}>{t('starters')}</p>
-          <span className='font-mono text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase'>
+      <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
+        <div className='flex items-baseline justify-between gap-2 px-0.5'>
+          <p className='font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground'>
+            {t('starters')}
+          </p>
+          <span className='font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground'>
             {t('startersPickOne')}
           </span>
         </div>
 
         <ul className='space-y-2'>
-          {STARTERS.map((starter, index) => {
+          {STARTERS.map((starter) => {
             const Icon = Icons[starter.icon];
             return (
               <li key={starter.key}>
@@ -800,23 +751,15 @@ function BriefEmptyState({
                   type='button'
                   disabled={busy}
                   onClick={() => onPickStarter(t(starter.key))}
-                  className='group flex w-full items-start gap-3 border border-foreground/15 bg-background px-3 py-3 text-left transition-[border-color,background-color,transform] hover:-translate-y-px hover:border-foreground/35 hover:bg-brand-soft/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:opacity-60'
+                  className='group flex w-full items-start gap-3 rounded-lg border border-foreground/20 bg-background px-3 py-3.5 text-left transition-colors hover:border-foreground/40 hover:bg-brand-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:opacity-60'
                 >
-                  <span className='flex size-8 shrink-0 flex-col items-center justify-center border border-foreground/15 bg-muted transition-colors group-hover:border-foreground/25 group-hover:bg-primary group-hover:text-primary-foreground'>
-                    <Icon className='size-3.5 opacity-80 group-hover:opacity-100' />
+                  <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-foreground/20 bg-brand text-brand-foreground transition-colors group-hover:bg-foreground group-hover:text-brand'>
+                    <Icon className='size-3.5' />
                   </span>
-                  <span className='min-w-0 flex-1 space-y-1.5'>
-                    <span className='flex items-center gap-1.5'>
-                      <span className='font-mono text-[10px] font-bold tabular-nums text-muted-foreground transition-colors group-hover:text-foreground'>
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className='h-px flex-1 bg-foreground/10 transition-colors group-hover:bg-foreground/20' />
-                    </span>
-                    <span className='block text-xs font-medium leading-snug text-foreground'>
-                      {t(starter.key)}
-                    </span>
+                  <span className='min-w-0 flex-1 pt-0.5 text-xs font-medium leading-snug text-foreground'>
+                    {t(starter.key)}
                   </span>
-                  <Icons.arrowRight className='mt-1 size-3.5 shrink-0 text-foreground/35 transition-[color,transform,opacity] group-hover:translate-x-0.5 group-hover:text-foreground' />
+                  <Icons.arrowRight className='mt-1.5 size-3.5 shrink-0 text-foreground/30 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-foreground' />
                 </button>
               </li>
             );
@@ -838,11 +781,11 @@ function BriefSection({
 }) {
   return (
     <section className='space-y-2'>
-      <div className='px-0.5'>
-        <p className='text-[11px] font-semibold tracking-wide text-foreground uppercase'>
+      <div className='border-b border-foreground/10 px-0.5 pb-2'>
+        <p className='font-mono text-[11px] font-semibold tracking-[0.08em] text-foreground uppercase'>
           {label}
         </p>
-        <p className='text-muted-foreground text-xs leading-snug'>{hint}</p>
+        <p className='mt-0.5 text-xs leading-snug text-muted-foreground'>{hint}</p>
       </div>
       <div className='space-y-2'>{children}</div>
     </section>
@@ -880,7 +823,7 @@ function EditableBriefField({
   return (
     <label
       className={cn(
-        'group block cursor-text rounded-none border bg-background px-3 py-2.5 transition-[border-color,background-color] shadow-none',
+        'group block cursor-text rounded-lg border bg-background px-3 py-2.5 transition-[border-color,background-color] shadow-none',
         filled
           ? 'border-foreground/15'
           : 'border-dashed border-foreground/20',
@@ -891,9 +834,9 @@ function EditableBriefField({
         <div className='flex items-center gap-1.5'>
           <span
             className={cn(
-              'flex size-5 items-center justify-center rounded-none border border-foreground/15 transition-colors',
+              'flex size-5 items-center justify-center rounded-lg border border-foreground/15 transition-colors',
               filled
-                ? 'bg-primary text-primary-foreground'
+                ? 'bg-brand text-brand-foreground'
                 : 'bg-muted text-muted-foreground'
             )}
           >
@@ -902,11 +845,11 @@ function EditableBriefField({
           <span className={planFieldLabelClass}>{label}</span>
         </div>
         {filled ? (
-          <span className='border border-foreground/10 bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums text-foreground'>
+          <span className='border border-foreground/15 bg-brand-wash px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums text-foreground'>
             {value.trim().length}
           </span>
         ) : (
-          <span className='text-muted-foreground/80 font-mono text-[9px] font-medium tracking-wide uppercase'>
+          <span className='font-mono text-[9px] font-medium tracking-wide text-muted-foreground/80 uppercase'>
             {t('empty')}
           </span>
         )}
@@ -968,7 +911,7 @@ function EditableChipList({
   return (
     <div
       className={cn(
-        'rounded-none border bg-background px-3 py-2.5 shadow-none transition-[border-color]',
+        'rounded-lg border bg-background px-3 py-2.5 shadow-none transition-[border-color]',
         filled ? 'border-foreground/15' : 'border-dashed border-foreground/20'
       )}
     >
@@ -976,9 +919,9 @@ function EditableChipList({
         <div className='flex items-center gap-1.5'>
           <span
             className={cn(
-              'flex size-5 items-center justify-center rounded-none border border-foreground/15',
+              'flex size-5 items-center justify-center rounded-lg border border-foreground/15',
               filled
-                ? 'bg-primary text-primary-foreground'
+                ? 'bg-brand text-brand-foreground'
                 : 'bg-muted text-muted-foreground'
             )}
           >
@@ -986,7 +929,7 @@ function EditableChipList({
           </span>
           <p className={planFieldLabelClass}>{label}</p>
         </div>
-        <span className='border border-foreground/10 bg-muted px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums text-foreground'>
+        <span className='border border-foreground/15 bg-brand-wash px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums text-foreground'>
           {items.length}
         </span>
       </div>
@@ -997,10 +940,10 @@ function EditableChipList({
             <span
               key={item}
               className={cn(
-                'inline-flex max-w-full items-center gap-1 rounded-none px-2 py-1 text-[11px] leading-snug font-medium text-foreground',
+                'inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium leading-snug text-foreground',
                 tone === 'brand'
-                  ? 'border border-foreground/15 bg-brand-soft'
-                  : 'border border-border bg-muted/50'
+                  ? 'border border-foreground/20 bg-brand text-brand-foreground'
+                  : 'border border-foreground/15 bg-muted/50'
               )}
             >
               <span className='truncate'>{item}</span>
@@ -1008,7 +951,7 @@ function EditableChipList({
                 type='button'
                 disabled={disabled}
                 aria-label={t('removeItem', { item })}
-                className='text-muted-foreground hover:text-destructive rounded-none transition-colors disabled:opacity-50'
+                className='text-muted-foreground hover:text-destructive rounded-lg transition-colors disabled:opacity-50'
                 onClick={() =>
                   onChange(items.filter((entry) => entry !== item))
                 }
@@ -1047,7 +990,7 @@ function EditableChipList({
           disabled={disabled || !draft.trim()}
           aria-label={t('addItem', { item: singular })}
           onClick={commitDraft}
-          className='absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-none border border-foreground/20 bg-primary text-primary-foreground transition-opacity disabled:opacity-30'
+          className='absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-lg border border-foreground/20 bg-foreground text-brand transition-opacity disabled:opacity-30'
         >
           <Icons.add className='size-3' />
         </button>

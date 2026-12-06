@@ -129,7 +129,6 @@ export function ChangePasswordPanel({ subtitle }: { subtitle: string }) {
       <SurvaiPanel>
         <SurvaiPanelHeader
           tone='brand'
-          icon={<Icons.lock className='size-3.5' />}
           title={tAccount('changePassword')}
           subtitle={subtitle}
         />
@@ -187,7 +186,7 @@ export function ChangePasswordPanel({ subtitle }: { subtitle: string }) {
                       <div
                         key={i}
                         className={cn(
-                          'h-1.5 flex-1 rounded-none transition-colors',
+                          'h-1.5 flex-1 rounded-lg transition-colors',
                           i <= passwordStrength.score ? passwordStrength.color : 'bg-muted'
                         )}
                       />
@@ -204,7 +203,7 @@ export function ChangePasswordPanel({ subtitle }: { subtitle: string }) {
                   <span
                     key={rule.label}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-none border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors',
+                      'inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors',
                       rule.met
                         ? 'border-foreground/25 bg-brand-soft text-foreground font-semibold'
                         : 'border-border bg-muted/40 text-muted-foreground'
