@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { SurveyTable } from '@/features/surveys/components/survey-tables';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageHeaderSkeleton } from '@/components/ui/skeleton-patterns';
+import { DataTableSkeleton } from '@/components/ui/table/data-table-skeleton';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -26,14 +28,18 @@ export default function SurveysPage() {
 function SurveysPageSkeleton() {
   return (
     <div className='flex flex-1 flex-col space-y-5'>
-      <div className='flex flex-wrap items-end justify-between gap-3'>
-        <div className='space-y-2'>
-          <Skeleton className='h-8 w-40 rounded' />
-          <Skeleton className='h-4 w-72 rounded' />
-        </div>
-        <Skeleton className='h-9 w-36 rounded-lg' />
+      <PageHeaderSkeleton />
+      <div className='flex flex-wrap items-center gap-2'>
+        <Skeleton className='h-9 w-56 rounded-lg' />
+        <Skeleton className='h-9 w-28 rounded-lg' />
       </div>
-      <Skeleton className='h-64 w-full rounded-lg' />
+      <DataTableSkeleton
+        columnCount={5}
+        rowCount={8}
+        filterCount={0}
+        withViewOptions={false}
+        cellWidths={['40%', '15%', '15%', '18%', '12%']}
+      />
     </div>
   );
 }

@@ -38,37 +38,46 @@ export function DataTableSkeleton({
   return (
     <div className={cn('flex flex-1 flex-col space-y-4', className)} {...props}>
       <div className='flex w-full items-center justify-between gap-2 overflow-auto p-1'>
-        <div className='flex flex-1 items-center gap-2'>
+        <div className='flex flex-1 flex-wrap items-center gap-2'>
           {filterCount > 0
             ? Array.from({ length: filterCount }).map((_, i) => (
-                <Skeleton key={i} className='h-9 w-40 rounded-lg' />
+                <div key={i} className='relative'>
+                  <Skeleton className='h-9 w-40 rounded-lg' />
+                  {i === 0 ? (
+                    <Skeleton className='absolute top-1/2 left-3 size-3.5 -translate-y-1/2 rounded-sm opacity-40' />
+                  ) : null}
+                </div>
               ))
             : null}
         </div>
         {withViewOptions ? (
-          <Skeleton className='ml-auto hidden h-9 w-[4.5rem] rounded-lg lg:flex' />
+          <div className='ml-auto hidden items-center gap-2 lg:flex'>
+            <Skeleton className='h-9 w-24 rounded-lg' />
+            <Skeleton className='h-9 w-[4.5rem] rounded-lg' />
+          </div>
         ) : null}
       </div>
 
       <div className='overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-none'>
         <Table>
           <TableHeader className='border-b border-foreground/20 bg-brand-wash'>
-            {Array.from({ length: 1 }).map((_, i) => (
-              <TableRow key={i} className='hover:bg-transparent'>
-                {Array.from({ length: columnCount }).map((_, j) => (
-                  <TableHead
-                    key={j}
-                    className='first:pl-4 last:pr-4'
-                    style={{
-                      width: cozyCellWidths[j],
-                      minWidth: shrinkZero ? cozyCellWidths[j] : 'auto'
-                    }}
-                  >
-                    <Skeleton className='h-5 w-full rounded' />
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
+            <TableRow className='hover:bg-transparent'>
+              {Array.from({ length: columnCount }).map((_, j) => (
+                <TableHead
+                  key={j}
+                  className='first:pl-4 last:pr-4'
+                  style={{
+                    width: cozyCellWidths[j],
+                    minWidth: shrinkZero ? cozyCellWidths[j] : 'auto'
+                  }}
+                >
+                  <div className='flex items-center gap-2'>
+                    <Skeleton className='h-3.5 w-[70%]' />
+                    {j < 2 ? <Skeleton className='size-3 shrink-0 rounded-sm' /> : null}
+                  </div>
+                </TableHead>
+              ))}
+            </TableRow>
           </TableHeader>
           <TableBody>
             {Array.from({ length: rowCount }).map((_, i) => (
@@ -82,7 +91,18 @@ export function DataTableSkeleton({
                       minWidth: shrinkZero ? cozyCellWidths[j] : 'auto'
                     }}
                   >
-                    <Skeleton className='h-5 w-full rounded' />
+                    {j === 0 ? (
+                      <div className='space-y-1.5 py-0.5'>
+                        <Skeleton className='h-4 w-[85%]' />
+                        <Skeleton className='h-3 w-[45%]' />
+                      </div>
+                    ) : j === columnCount - 1 ? (
+                      <Skeleton className='ml-auto h-7 w-7 rounded-lg' />
+                    ) : j === 1 || j === 2 ? (
+                      <Skeleton className='h-5 w-16 rounded-lg' />
+                    ) : (
+                      <Skeleton className='h-4 w-[60%]' />
+                    )}
                   </TableCell>
                 ))}
               </TableRow>
@@ -91,13 +111,14 @@ export function DataTableSkeleton({
         </Table>
 
         {withPagination ? (
-          <div className='flex w-full items-center justify-between gap-3 border-t border-border px-3 py-2'>
-            <Skeleton className='h-5 w-24 rounded' />
+          <div className='flex w-full items-center justify-between gap-3 border-t border-border px-3 py-2.5'>
+            <Skeleton className='h-4 w-28 rounded' />
             <div className='flex items-center gap-2'>
-              <Skeleton className='hidden h-8 w-14 rounded-lg sm:block' />
-              <Skeleton className='h-5 w-20 rounded-lg' />
+              <Skeleton className='hidden h-8 w-16 rounded-lg sm:block' />
+              <Skeleton className='h-4 w-20 rounded-lg' />
               <Skeleton className='size-8 rounded-lg' />
               <Skeleton className='size-8 rounded-lg' />
+              <Skeleton className='hidden size-8 rounded-lg lg:block' />
               <Skeleton className='hidden size-8 rounded-lg lg:block' />
             </div>
           </div>

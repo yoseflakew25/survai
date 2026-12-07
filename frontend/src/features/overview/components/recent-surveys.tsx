@@ -1,13 +1,13 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Icons } from '@/components/icons';
 import {
   SurvaiPanel,
   SurvaiPanelBody,
   SurvaiPanelHeader
 } from '@/components/survai-panel';
+import { SurveyRowSkeleton } from '@/components/ui/skeleton-patterns';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { surveysListQueryOptions } from '@/features/surveys/api/queries';
@@ -85,18 +85,6 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
       </div>
       <Icons.chevronRight className='mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
     </Link>
-  );
-}
-
-function SurveyRowSkeleton() {
-  return (
-    <div className='flex items-start gap-2 rounded-lg border border-foreground/20 px-3 py-3'>
-      <div className='min-w-0 flex-1 space-y-2'>
-        <Skeleton className='h-4 w-3/4' />
-        <Skeleton className='h-3 w-1/3' />
-      </div>
-      <Skeleton className='h-5 w-16 shrink-0 rounded-lg' />
-    </div>
   );
 }
 

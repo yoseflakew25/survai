@@ -2,12 +2,15 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
 import type { OverviewKpi } from '@/features/overview/api/types';
+import {
+  KpiCardSkeleton,
+  WelcomeCardSkeleton
+} from '@/components/ui/skeleton-patterns';
 
 function kpiLabel(
   label: string,
@@ -97,16 +100,6 @@ function KpiCard({ kpi }: { kpi: OverviewKpi }) {
   );
 }
 
-function KpiSkeleton() {
-  return (
-    <div className='rounded-lg border border-foreground/20 bg-card p-4'>
-      <Skeleton className='h-3 w-24' />
-      <Skeleton className='mt-3 h-8 w-20' />
-      <Skeleton className='mt-2 h-3 w-28' />
-    </div>
-  );
-}
-
 export function OverviewKpis() {
   const t = useTranslations('overview');
   const { data, isLoading, isError } = useQuery(overviewQueryOptions());
@@ -114,8 +107,9 @@ export function OverviewKpis() {
   if (isLoading) {
     return (
       <div className='grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4'>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <KpiSkeleton key={i} />
+        <WelcomeCardSkeleton />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <KpiCardSkeleton key={i} />
         ))}
       </div>
     );

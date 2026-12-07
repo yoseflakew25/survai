@@ -6,7 +6,7 @@ import {
   SurvaiPanelBody,
   SurvaiPanelHeader
 } from '@/components/survai-panel';
-import { Skeleton } from '@/components/ui/skeleton';
+import { AttentionRowSkeleton } from '@/components/ui/skeleton-patterns';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
@@ -63,13 +63,12 @@ export function NeedsAttention() {
     return (
       <SurvaiPanel className='flex h-full flex-col'>
         <SurvaiPanelHeader
-          icon={<Icons.warning className='size-3.5' />}
           title={t('needsAttention')}
           subtitle={tCommon('loading')}
         />
-        <SurvaiPanelBody className='space-y-2'>
+        <SurvaiPanelBody className='flex flex-1 flex-col gap-2'>
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className='h-16 rounded-lg' />
+            <AttentionRowSkeleton key={i} />
           ))}
         </SurvaiPanelBody>
       </SurvaiPanel>

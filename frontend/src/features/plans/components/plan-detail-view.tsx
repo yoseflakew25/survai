@@ -73,13 +73,52 @@ export function PlanDetailSkeleton() {
   return (
     <div className='grid gap-4 lg:grid-cols-12'>
       <div className='space-y-4 lg:col-span-6 xl:col-span-7'>
-        <Skeleton className='h-40 w-full rounded-lg' />
-        <Skeleton className='h-72 w-full rounded-lg' />
+        <div className='overflow-hidden rounded-lg border border-foreground/20 bg-card'>
+          <div className='border-b border-foreground/15 bg-brand-wash px-5 py-4'>
+            <Skeleton className='h-5 w-40' />
+            <Skeleton className='mt-2 h-3 w-56' />
+          </div>
+          <div className='space-y-3 p-5'>
+            <Skeleton className='h-4 w-full' />
+            <Skeleton className='h-4 w-[92%]' />
+            <Skeleton className='h-4 w-[78%]' />
+            <Skeleton className='mt-2 h-24 w-full rounded-lg' />
+          </div>
+        </div>
+        <div className='overflow-hidden rounded-lg border border-foreground/20 bg-card'>
+          <div className='border-b border-foreground/15 bg-brand-wash px-5 py-4'>
+            <Skeleton className='h-5 w-36' />
+          </div>
+          <div className='space-y-3 p-5'>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className='flex items-start gap-3'>
+                <Skeleton className='mt-0.5 size-6 shrink-0 rounded-lg' />
+                <div className='min-w-0 flex-1 space-y-1.5'>
+                  <Skeleton className='h-4 w-[80%]' />
+                  <Skeleton className='h-3 w-[55%]' />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
       <div className='space-y-4 lg:col-span-6 xl:col-span-5'>
-        <Skeleton className='h-32 w-full rounded-lg' />
-        <Skeleton className='h-48 w-full rounded-lg' />
-        <Skeleton className='h-32 w-full rounded-lg' />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className='overflow-hidden rounded-lg border border-foreground/20 bg-card'
+          >
+            <div className='border-b border-foreground/15 bg-brand-wash px-5 py-3.5'>
+              <Skeleton className='h-4 w-32' />
+            </div>
+            <div className='space-y-2.5 p-4'>
+              <Skeleton className='h-3.5 w-full' />
+              <Skeleton className='h-3.5 w-[88%]' />
+              <Skeleton className='h-3.5 w-[70%]' />
+              {i === 1 ? <Skeleton className='mt-2 h-20 w-full rounded-lg' /> : null}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

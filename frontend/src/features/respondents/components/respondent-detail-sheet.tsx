@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { panelWashClass } from '@/components/survai-panel';
+import { cn } from '@/lib/utils';
 import { RespondentDetailView } from './respondent-detail-view';
 
 interface RespondentDetailSheetProps {
@@ -77,26 +78,40 @@ function RespondentDetailSheetSkeleton() {
               <Skeleton className='h-3 w-full max-w-sm rounded-lg' />
             </div>
             <div className='grid w-full grid-cols-2 gap-2 min-[480px]:grid-cols-3'>
-              <Skeleton className='h-[3.25rem] rounded-lg' />
-              <Skeleton className='h-[3.25rem] rounded-lg' />
-              <Skeleton className='col-span-2 h-[3.25rem] min-[480px]:col-span-1 rounded-lg' />
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'rounded-lg border border-foreground/15 bg-card/70 px-2.5 py-2',
+                    i === 2 && 'col-span-2 min-[480px]:col-span-1'
+                  )}
+                >
+                  <Skeleton className='h-2.5 w-12' />
+                  <Skeleton className='mt-1.5 h-4 w-10' />
+                </div>
+              ))}
             </div>
           </div>
           <Skeleton className='absolute top-3.5 right-4 size-8 rounded-lg sm:right-5' />
         </div>
       </div>
       <div className='space-y-3 bg-background px-4 py-4 sm:px-5'>
-        {Array.from({ length: 2 }).map((_, i) => (
+        {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
             className='overflow-hidden rounded-lg border border-border bg-card'
           >
-            <div className='border-b border-border bg-[color-mix(in_srgb,var(--brand)_72%,var(--background))] px-3.5 py-2.5'>
-              <Skeleton className='h-4 w-40 rounded-lg' />
+            <div className='flex items-center justify-between gap-2 border-b border-border bg-[color-mix(in_srgb,var(--brand)_72%,var(--background))] px-3.5 py-2.5'>
+              <Skeleton className='h-4 w-40 rounded-lg bg-foreground/15' />
+              <Skeleton className='h-5 w-14 rounded-lg bg-foreground/15' />
             </div>
-            <div className='space-y-2.5 p-3.5'>
-              <Skeleton className='h-4 w-full rounded-lg' />
-              <Skeleton className='h-8 w-28 rounded-lg' />
+            <div className='space-y-3 p-3.5'>
+              {Array.from({ length: 2 }).map((_, q) => (
+                <div key={q} className='space-y-1.5'>
+                  <Skeleton className='h-3.5 w-[70%]' />
+                  <Skeleton className='h-8 w-full max-w-xs rounded-lg' />
+                </div>
+              ))}
             </div>
           </div>
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import { DataTable } from '@/components/ui/table/data-table';
+import { DataTableSkeleton } from '@/components/ui/table/data-table-skeleton';
 import { DataTableToolbar } from '@/components/ui/table/data-table-toolbar';
 import { useDataTable } from '@/hooks/use-data-table';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -52,10 +53,11 @@ export function UsersTable() {
 
 export function UsersTableSkeleton() {
   return (
-    <div className='flex flex-1 animate-pulse flex-col gap-4'>
-      <div className='bg-muted h-10 w-full rounded' />
-      <div className='bg-muted h-96 w-full rounded-lg' />
-      <div className='bg-muted h-10 w-full rounded' />
-    </div>
+    <DataTableSkeleton
+      columnCount={6}
+      rowCount={10}
+      filterCount={2}
+      cellWidths={['22%', '18%', '14%', '16%', '16%', '10%']}
+    />
   );
 }

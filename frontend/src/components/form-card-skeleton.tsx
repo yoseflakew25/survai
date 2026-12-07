@@ -1,50 +1,37 @@
 import React from 'react';
 import { Card, CardContent, CardHeader } from './ui/card';
 import { Skeleton } from './ui/skeleton';
+import { FieldSkeleton } from './ui/skeleton-patterns';
 
 export default function FormCardSkeleton() {
   return (
-    <Card className='mx-auto w-full'>
-      <CardHeader>
-        <Skeleton className='h-8 w-48' /> {/* Title */}
+    <Card className='mx-auto w-full overflow-hidden'>
+      <CardHeader className='border-b border-border bg-brand-wash'>
+        <Skeleton className='h-6 w-48' />
+        <Skeleton className='mt-2 h-3.5 w-64 max-w-full' />
       </CardHeader>
-      <CardContent>
-        <div className='space-y-8'>
-          {/* Image upload area skeleton */}
-          <div className='space-y-4'>
-            <Skeleton className='h-4 w-16' /> {/* Label */}
-            <Skeleton className='h-32 w-full rounded-lg' /> {/* Upload area */}
+      <CardContent className='space-y-8 pt-6'>
+        <div className='space-y-3'>
+          <Skeleton className='h-3.5 w-20' />
+          <div className='flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-foreground/20 bg-muted/30 px-4 py-10'>
+            <Skeleton className='size-10 rounded-lg' />
+            <Skeleton className='h-3.5 w-40' />
+            <Skeleton className='h-3 w-56' />
           </div>
+        </div>
 
-          {/* Grid layout for form fields */}
-          <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-            {/* Product Name field */}
-            <div className='space-y-2'>
-              <Skeleton className='h-4 w-24' /> {/* Label */}
-              <Skeleton className='h-10 w-full' /> {/* Input */}
-            </div>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+          <FieldSkeleton />
+          <FieldSkeleton />
+          <FieldSkeleton />
+          <FieldSkeleton />
+        </div>
 
-            {/* Category field */}
-            <div className='space-y-2'>
-              <Skeleton className='h-4 w-20' /> {/* Label */}
-              <Skeleton className='h-10 w-full' /> {/* Select */}
-            </div>
+        <FieldSkeleton multiline />
 
-            {/* Price field */}
-            <div className='space-y-2'>
-              <Skeleton className='h-4 w-16' /> {/* Label */}
-              <Skeleton className='h-10 w-full' /> {/* Input */}
-            </div>
-          </div>
-
-          {/* Description field */}
-          <div className='space-y-2'>
-            <Skeleton className='h-4 w-24' /> {/* Label */}
-            <Skeleton className='h-32 w-full' /> {/* Textarea */}
-          </div>
-
-          {/* Submit button */}
-          <Skeleton className='h-10 w-28' />
+        <div className='flex items-center gap-3 border-t border-border pt-6'>
+          <Skeleton className='h-10 w-28 rounded-lg' />
+          <Skeleton className='h-10 w-20 rounded-lg' />
         </div>
       </CardContent>
     </Card>

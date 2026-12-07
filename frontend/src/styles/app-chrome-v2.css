@@ -9,9 +9,9 @@
   color: var(--brand-foreground);
 }
 
-/* Sticky top header — mint wash continuity with landing */
+/* Sticky top header */
 .app-v2-root .app-top-header {
-  background: color-mix(in srgb, var(--brand) 38%, var(--background));
+  background: var(--background);
   border-bottom: 0.5px solid color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
@@ -47,7 +47,7 @@
 }
 
 .app-v2-root [data-slot='sidebar-header'] {
-  background: color-mix(in srgb, var(--brand) 38%, var(--background));
+  background: var(--background);
   border-bottom-width: 0.5px;
   border-bottom-color: color-mix(in srgb, var(--foreground) 12%, transparent);
 }

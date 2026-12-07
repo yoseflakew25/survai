@@ -6,7 +6,7 @@ import {
   SurvaiPanelBody,
   SurvaiPanelHeader
 } from '@/components/survai-panel';
-import { Skeleton } from '@/components/ui/skeleton';
+import { LifecycleRowSkeleton } from '@/components/ui/skeleton-patterns';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -44,7 +44,7 @@ export function LifecycleFunnel() {
         <SurvaiPanelHeader title={t('lifecycle')} subtitle={t('loadingPipeline')} />
         <SurvaiPanelBody className='flex flex-1 flex-col gap-2'>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className='h-12 rounded-lg' />
+            <LifecycleRowSkeleton key={i} />
           ))}
         </SurvaiPanelBody>
       </SurvaiPanel>

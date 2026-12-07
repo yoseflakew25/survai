@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlanCardSkeleton } from '@/components/ui/skeleton-patterns';
 import Link from 'next/link';
 import { CreatePlanForm } from './create-plan-form';
 
@@ -112,10 +113,16 @@ function PlanTableContent() {
 
 export function PlanTableSkeleton() {
   return (
-    <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
-      {Array.from({ length: 3 }).map((_, i) => (
-        <Skeleton key={i} className='h-40 w-full rounded-lg' />
-      ))}
+    <div className='space-y-4'>
+      <div className='flex items-center justify-between'>
+        <Skeleton className='h-4 w-28' />
+        <Skeleton className='h-9 w-28 rounded-lg' />
+      </div>
+      <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <PlanCardSkeleton key={i} />
+        ))}
+      </div>
     </div>
   );
 }
