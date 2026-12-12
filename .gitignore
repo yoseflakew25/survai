@@ -26,3 +26,5 @@
 .DS_Store
 .idea/
 config.bat
+.env
+.env.*
