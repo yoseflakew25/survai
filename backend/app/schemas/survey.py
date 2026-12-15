@@ -96,7 +96,8 @@ class SurveyCreate(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     description: str | None = Field(default=None, max_length=5000)
     plan_id: UUID | None = None
-    anonymous_collection: bool = True
+    # False = collect required First/Last/Email. True = no identity fields / no IP.
+    anonymous_collection: bool = False
     content_language: Literal["en", "am"] = "en"
 
 

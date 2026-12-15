@@ -481,6 +481,33 @@ class AssistantService:
             or "I could not find enough grounded data to answer that."
         )
 
+        # Soft ground digits against analytics metrics pulled by tools.
+        from app.ai.reconciliation import ungrounded_numbers_in_text
+
+        metrics_pool: list[dict[str, Any]] = []
+        for obs in observations.get("analytics_summaries") or []:
+            if not isinstance(obs, dict):
+                continue
+            if obs.get("response_count") is not None:
+                metrics_pool.append(
+                    {
+                        "key": f"response_count_{obs.get('survey_id')}",
+                        "value": obs["response_count"],
+                        "unit": "count",
+                    }
+                )
+            for m in obs.get("metrics") or []:
+                if isinstance(m, dict) and "value" in m:
+                    metrics_pool.append(m)
+        if re.search(r"\d", reply) and metrics_pool:
+            bad = ungrounded_numbers_in_text(reply, metrics_pool)
+            if bad:
+                reply = (
+                    "I could not fully ground those numbers in the analytics "
+                    "snapshot. Please ask about a specific metric from the "
+                    "survey summary."
+                )
+
         citations = self._build_citations(
             answer=answer, chunks=chunk_payload, tool_trace=tool_trace
         )

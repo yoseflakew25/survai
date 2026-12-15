@@ -111,3 +111,45 @@ def condition_is_active(logic: Any, answers: dict[str, Any]) -> bool:
     if normalized["operator"] == "AND":
         return all(results)
     return any(results)
+
+
+def filter_active_answers(
+    *,
+    question_order: list[str],
+    q_by_id: dict[str, dict[str, Any]],
+    answered: dict[str, Any],
+) -> dict[str, Any]:
+    """Keep answers only for questions that are active given prior kept answers.
+
+    Walks questions in survey order. Hidden (inactive) answers are dropped so
+    they cannot satisfy later branch rules or inflate analytics denominators.
+    """
+    kept: dict[str, Any] = {}
+    for qid in question_order:
+        q = q_by_id.get(qid)
+        if q is None:
+            continue
+        if not condition_is_active(q.get("conditional_logic"), kept):
+            continue
+        if qid in answered:
+            kept[qid] = answered[qid]
+    return kept
+
+
+def snapshot_question_order(snapshot: dict[str, Any]) -> list[str]:
+    """Section/question order from a frozen structure_snapshot."""
+    out: list[str] = []
+    sections = sorted(
+        snapshot.get("sections") or [],
+        key=lambda s: int(s.get("order_index") or 0),
+    )
+    for section in sections:
+        questions = sorted(
+            section.get("questions") or [],
+            key=lambda q: int(q.get("order_index") or 0),
+        )
+        for q in questions:
+            qid = str(q.get("id") or "").strip()
+            if qid:
+                out.append(qid)
+    return out

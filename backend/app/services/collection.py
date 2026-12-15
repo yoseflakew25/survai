@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
@@ -37,30 +38,45 @@ def _require_org(user: User) -> UUID:
     return user.organization_id
 
 
-async def _enforce_collection_window(
+async def _collection_accepting(
     *,
-    session: AsyncSession,
     survey: Survey,
     respondents: RespondentRepository,
-) -> None:
-    """Reject submissions when closed, past closes_at, or over quota."""
+) -> tuple[bool, str | None]:
+    """Return (accepting, reason). Never mutates survey status."""
     if survey.status != SurveyStatus.published.value:
-        raise BadRequestError("This survey is not accepting responses")
+        return False, "This survey is not accepting responses"
 
     now = datetime.now(UTC)
     if survey.closes_at is not None and survey.closes_at <= now:
-        survey.status = SurveyStatus.closed.value
-        await session.commit()
-        raise BadRequestError("This survey has closed")
+        return False, "This survey has closed"
 
     if survey.response_quota is not None and survey.current_version_id is not None:
         count = await respondents.count_completed_for_version(
             survey_version_id=survey.current_version_id
         )
         if count >= survey.response_quota:
-            survey.status = SurveyStatus.closed.value
-            await session.commit()
-            raise BadRequestError("This survey has reached its response quota")
+            return False, "This survey has reached its response quota"
+    return True, None
+
+
+async def _enforce_collection_window(
+    *,
+    session: AsyncSession,
+    survey: Survey,
+    respondents: RespondentRepository,
+) -> None:
+    """Reject submissions when closed, past closes_at, or over quota.
+
+    Does not flip status to closed — editors can extend the window / quota
+    and keep collecting, or call reopen after an explicit close.
+    """
+    del session  # kept for call-site compatibility
+    ok, reason = await _collection_accepting(
+        survey=survey, respondents=respondents
+    )
+    if not ok:
+        raise BadRequestError(reason or "This survey is not accepting responses")
 
 
 def _hash_ip(ip: str | None) -> str | None:
@@ -69,11 +85,37 @@ def _hash_ip(ip: str | None) -> str | None:
     return hashlib.sha256(ip.encode("utf-8")).hexdigest()
 
 
+_CHOICE_TYPES = frozenset({"single_choice", "dropdown", "multiple_choice"})
+
+
+def _assert_publishable_choice_options(survey: Survey) -> None:
+    """Choice questions need at least two options before going live."""
+    bad: list[str] = []
+    for section in survey.sections or []:
+        for q in section.questions or []:
+            if q.type not in _CHOICE_TYPES:
+                continue
+            opts = q.options or []
+            if len(opts) < 2:
+                bad.append(q.prompt_text.strip() or str(q.id))
+    if bad:
+        names = "; ".join(bad[:5])
+        raise BadRequestError(
+            "Add at least two options to every choice question before "
+            f"publishing. Incomplete: {names}"
+        )
+
+
 def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
+    from app.services.survey_identity import is_identity_question
+
+    anonymous = bool(survey.anonymous_collection)
     sections = []
     for s in sorted(survey.sections or [], key=lambda x: x.order_index):
         questions = []
         for q in sorted(s.questions or [], key=lambda x: x.order_index):
+            if anonymous and is_identity_question(q):
+                continue
             questions.append(
                 {
                     "id": str(q.id),
@@ -87,6 +129,9 @@ def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
                     "conditional_logic": q.conditional_logic,
                 }
             )
+        if anonymous and not questions:
+            # Drop empty identity-only sections on anonymous publishes.
+            continue
         sections.append(
             {
                 "id": str(s.id),
@@ -100,7 +145,7 @@ def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
         "survey_id": str(survey.id),
         "title": survey.title,
         "description": survey.description,
-        "anonymous_collection": survey.anonymous_collection,
+        "anonymous_collection": anonymous,
         "content_language": getattr(survey, "content_language", None) or "en",
         "sections": sections,
     }
@@ -119,13 +164,22 @@ def _question_index_from_snapshot(
 
 
 def _public_from_version(
-    version: SurveyVersion, *, anonymous_collection: bool
+    version: SurveyVersion,
+    *,
+    anonymous_collection: bool,
+    status: str = "published",
+    accepting_responses: bool = True,
 ) -> PublicSurveyOut:
+    from app.services.survey_identity import is_identity_question_dict
+
     snap = version.structure_snapshot or {}
+    is_anon = bool(snap.get("anonymous_collection", anonymous_collection))
     sections_out: list[PublicSectionOut] = []
     for s in snap.get("sections") or []:
         qs: list[PublicQuestionOut] = []
         for q in s.get("questions") or []:
+            if is_anon and is_identity_question_dict(q):
+                continue
             qs.append(
                 PublicQuestionOut(
                     id=UUID(str(q["id"])),
@@ -140,6 +194,8 @@ def _public_from_version(
                 )
             )
         qs.sort(key=lambda x: x.order_index)
+        if is_anon and not qs:
+            continue
         sections_out.append(
             PublicSectionOut(
                 id=UUID(str(s["id"])),
@@ -155,9 +211,9 @@ def _public_from_version(
         survey_version_id=version.id,
         title=str(snap.get("title") or ""),
         description=snap.get("description"),
-        anonymous_collection=bool(
-            snap.get("anonymous_collection", anonymous_collection)
-        ),
+        anonymous_collection=is_anon,
+        status=status,
+        accepting_responses=accepting_responses,
         sections=sections_out,
     )
 
@@ -253,7 +309,11 @@ class CollectionService:
         if survey.status == SurveyStatus.archived.value:
             raise BadRequestError("Archived surveys cannot be published")
         if survey.status == SurveyStatus.closed.value:
-            raise BadRequestError("Closed surveys cannot be re-published")
+            raise BadRequestError(
+                "Closed surveys cannot be re-published as a new version. "
+                "Use POST /surveys/{id}/reopen to accept responses again "
+                "on the existing instrument."
+            )
         if survey.status == SurveyStatus.published.value:
             # One live instrument per survey. Questions are locked after publish,
             # so a new version would orphan collect/respondents/analytics.
@@ -275,14 +335,19 @@ class CollectionService:
             ensure_required_identity_fields,
         )
 
-        await ensure_required_identity_fields(self.session, survey_id=survey.id)
-        # Reload with sections after ensure
-        survey = await self.surveys.get_for_org(
-            survey_id=survey_id, organization_id=org_id
-        )
-        if survey is None:
-            raise NotFoundError("Survey not found")
-        assert_publishable_identity(survey)
+        if not survey.anonymous_collection:
+            await ensure_required_identity_fields(
+                self.session, survey_id=survey.id
+            )
+            # Reload with sections after ensure
+            survey = await self.surveys.get_for_org(
+                survey_id=survey_id, organization_id=org_id
+            )
+            if survey is None:
+                raise NotFoundError("Survey not found")
+            assert_publishable_identity(survey)
+
+        _assert_publishable_choice_options(survey)
 
         snapshot = _snapshot_from_survey(survey)
         version_number = await self.versions.next_version_number(
@@ -375,6 +440,40 @@ class CollectionService:
 
         return await self.get_stats(user=user, survey_id=survey_id)
 
+    async def reopen(self, *, user: User, survey_id: UUID) -> CollectStatsPublic:
+        """Re-open a closed survey on the same frozen version (no new snapshot)."""
+        require_org_editor(user)
+        org_id = _require_org(user)
+        survey = await self.surveys.get_for_org(
+            survey_id=survey_id, organization_id=org_id
+        )
+        if survey is None:
+            raise NotFoundError("Survey not found")
+        if survey.status != SurveyStatus.closed.value:
+            raise BadRequestError("Only closed surveys can be reopened")
+        if survey.current_version_id is None:
+            raise BadRequestError(
+                "This survey has no published version to reopen."
+            )
+        now = datetime.now(UTC)
+        if survey.closes_at is not None and survey.closes_at <= now:
+            raise BadRequestError(
+                "Extend or clear closes_at before reopening — the close "
+                "deadline is still in the past."
+            )
+        if survey.response_quota is not None:
+            count = await self.respondents.count_completed_for_version(
+                survey_version_id=survey.current_version_id
+            )
+            if count >= survey.response_quota:
+                raise BadRequestError(
+                    "Raise or clear response_quota before reopening — the "
+                    "quota is already full."
+                )
+        survey.status = SurveyStatus.published.value
+        await self.session.commit()
+        return await self.get_stats(user=user, survey_id=survey_id)
+
     async def get_stats(
         self, *, user: User, survey_id: UUID
     ) -> CollectStatsPublic:
@@ -437,9 +536,14 @@ class CollectionService:
             SurveyStatus.closed.value,
         }:
             raise NotFoundError("Survey not found")
-        # Closed: still show the instrument but start_respondent will reject.
+        accepting, _ = await _collection_accepting(
+            survey=survey, respondents=self.respondents
+        )
         return _public_from_version(
-            version, anonymous_collection=survey.anonymous_collection
+            version,
+            anonymous_collection=survey.anonymous_collection,
+            status=survey.status,
+            accepting_responses=accepting,
         )
 
     async def _require_published_version(
@@ -485,6 +589,7 @@ class CollectionService:
         answers: list[tuple[UUID, Any]],
         ip: str | None,
         user_agent: str | None,
+        idempotency_key: str | None = None,
     ) -> RespondentPublic:
         """Persist a respondent only when the full response is valid + complete."""
         version, survey = await self._require_published_version(version_id)
@@ -496,6 +601,14 @@ class CollectionService:
         if survey.status != SurveyStatus.published.value:
             raise BadRequestError("This survey is not accepting responses")
 
+        key = (idempotency_key or "").strip()[:128] or None
+        if key:
+            existing = await self.respondents.get_by_idempotency_key(
+                survey_version_id=version.id, idempotency_key=key
+            )
+            if existing is not None:
+                return RespondentPublic.model_validate(existing)
+
         from app.core.feature_flags import assert_org_flag
 
         await assert_org_flag(
@@ -506,7 +619,8 @@ class CollectionService:
         await _enforce_collection_window(
             session=self.session, survey=survey, respondents=self.respondents
         )
-        q_by_id = _question_index_from_snapshot(version.structure_snapshot or {})
+        snap = version.structure_snapshot or {}
+        q_by_id = _question_index_from_snapshot(snap)
 
         now = datetime.now(UTC)
         cleaned_by_qid: dict[UUID, Any] = {}
@@ -520,15 +634,25 @@ class CollectionService:
                 q_by_id[qkey], value
             )
 
-        from app.services.conditional_logic import condition_is_active
+        from app.services.conditional_logic import (
+            condition_is_active,
+            filter_active_answers,
+            snapshot_question_order,
+        )
 
-        answered = {
+        answered_raw = {
             str(qid): val
             for qid, val in cleaned_by_qid.items()
             if val is not None
             and not (isinstance(val, str) and not val.strip())
             and not (isinstance(val, list) and len(val) == 0)
         }
+        # Drop hidden-branch answers so they cannot activate later questions.
+        answered = filter_active_answers(
+            question_order=snapshot_question_order(snap),
+            q_by_id=q_by_id,
+            answered=answered_raw,
+        )
         missing = [
             qid
             for qid, q in q_by_id.items()
@@ -541,7 +665,6 @@ class CollectionService:
                 f"Missing required answers ({len(missing)} question(s))"
             )
 
-        snap = version.structure_snapshot or {}
         is_anonymous = bool(
             snap.get("anonymous_collection", survey.anonymous_collection)
         )
@@ -549,13 +672,32 @@ class CollectionService:
             survey_id=survey.id,
             survey_version_id=version.id,
             is_anonymous=is_anonymous,
-            ip_hash=_hash_ip(ip),
-            user_agent=(user_agent or "")[:500] or None,
+            idempotency_key=key,
+            # Anonymous responses must not retain network identifiers.
+            ip_hash=None if is_anonymous else _hash_ip(ip),
+            user_agent=(
+                None
+                if is_anonymous
+                else ((user_agent or "")[:500] or None)
+            ),
             started_at=now,
             completed_at=now,
         )
         self.session.add(respondent)
-        await self.session.flush()
+        try:
+            await self.session.flush()
+        except IntegrityError:
+            # Concurrent duplicate idempotency_key — return the winner.
+            await self.session.rollback()
+            if key:
+                existing = await self.respondents.get_by_idempotency_key(
+                    survey_version_id=version.id, idempotency_key=key
+                )
+                if existing is not None:
+                    return RespondentPublic.model_validate(existing)
+            raise BadRequestError(
+                "Could not save response; please try again."
+            ) from None
 
         for question_id, cleaned in cleaned_by_qid.items():
             if str(question_id) not in answered:

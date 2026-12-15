@@ -118,3 +118,24 @@ def test_edit_prose_allows_snapshot_numbers() -> None:
         METRICS,
     )
     assert bad == []
+
+
+def test_count_one_does_not_ground_one_hundred_percent() -> None:
+    """response_count=1 must not legitimise “100%” via 0–1×100 scaling."""
+    metrics = [
+        {"key": "total_responses", "label": "Total", "value": 1, "unit": "count"},
+    ]
+    bad = ungrounded_numbers_in_text("Completion was 100%.", metrics)
+    assert "100" in bad
+
+
+def test_percent_unit_still_allows_scale_from_fraction() -> None:
+    metrics = [
+        {
+            "key": "completion_rate",
+            "label": "Rate",
+            "value": 0.8,
+            "unit": "percent",
+        },
+    ]
+    assert ungrounded_numbers_in_text("Completion was 80%.", metrics) == []

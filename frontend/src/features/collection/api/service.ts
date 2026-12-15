@@ -94,6 +94,9 @@ type ApiPublicSurvey = {
   survey_version_id: string;
   title: string;
   description: string | null;
+  anonymous_collection?: boolean;
+  status?: string;
+  accepting_responses?: boolean;
   sections: ApiSection[];
 };
 
@@ -138,6 +141,9 @@ function mapSurvey(s: ApiPublicSurvey): PublicSurvey {
     surveyVersionId: s.survey_version_id,
     title: s.title,
     description: s.description,
+    anonymousCollection: Boolean(s.anonymous_collection),
+    status: s.status ?? 'published',
+    acceptingResponses: s.accepting_responses !== false,
     sections: (s.sections ?? [])
       .map(mapSection)
       .toSorted((a, b) => a.orderIndex - b.orderIndex)
@@ -167,11 +173,13 @@ export async function getPublicSurvey(
 /** One-shot: create a completed response only (no partial rows). */
 export async function submitSurvey(
   versionId: string,
-  answers: AnswerPayload[]
+  answers: AnswerPayload[],
+  idempotencyKey: string
 ): Promise<Respondent> {
   const res = await publicFetch(`/public/surveys/${versionId}/submit`, {
     method: 'POST',
     body: JSON.stringify({
+      idempotency_key: idempotencyKey,
       answers: answers.map((a) => ({
         question_id: a.questionId,
         value: a.value as AnswerValue

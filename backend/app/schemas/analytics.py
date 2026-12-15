@@ -32,6 +32,7 @@ class DistributionBucketPublic(BaseModel):
     label: str
     value: int
     percent: float
+    filter_key: str | None = None
 
 
 class QuestionDistributionPublic(BaseModel):

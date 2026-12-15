@@ -78,3 +78,9 @@ export async function closeSurvey(surveyId: string): Promise<CollectStats> {
   if (!res.ok) await readError(res, 'Could not close survey');
   return mapStats((await res.json()) as ApiStats);
 }
+
+export async function reopenSurvey(surveyId: string): Promise<CollectStats> {
+  const res = await apiFetch(`/surveys/${surveyId}/reopen`, { method: 'POST' });
+  if (!res.ok) await readError(res, 'Could not reopen survey');
+  return mapStats((await res.json()) as ApiStats);
+}

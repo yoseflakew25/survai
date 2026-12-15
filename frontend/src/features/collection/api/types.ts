@@ -36,6 +36,9 @@ export interface PublicSurvey {
   surveyVersionId: string;
   title: string;
   description: string | null;
+  anonymousCollection: boolean;
+  status: string;
+  acceptingResponses: boolean;
   sections: PublicSection[];
 }
 

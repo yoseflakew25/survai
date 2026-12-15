@@ -53,7 +53,9 @@ class PublicSurveyOut(BaseModel):
     survey_version_id: UUID
     title: str
     description: str | None = None
-    anonymous_collection: bool = True
+    anonymous_collection: bool = False
+    status: str = "published"
+    accepting_responses: bool = True
     sections: list[PublicSectionOut] = Field(default_factory=list)
 
 
@@ -90,6 +92,8 @@ class PublicSubmitBody(BaseModel):
     """Create a completed response in one shot — nothing is stored until submit."""
 
     answers: list[AnswerItemBody] = Field(default_factory=list)
+    # Client-generated key so retries / double-clicks do not duplicate rows.
+    idempotency_key: str | None = Field(default=None, max_length=128)
 
 
 class CompleteBody(BaseModel):

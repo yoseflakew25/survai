@@ -295,3 +295,185 @@ async def test_published_survey_blocks_question_mutations(
         headers=headers,
     )
     assert still_there.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_reopen_after_close_and_accepting_flag(
+    client: AsyncClient, fixed_otp: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = await _register_and_verify(
+        client,
+        email="reopen@example.com",
+        password="SecurePass1!",
+        code=fixed_otp,
+    )
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    survey_id = await _seed_survey_with_questions(client, headers, monkeypatch)
+
+    pub = await client.post(
+        f"/api/v1/surveys/{survey_id}/publish",
+        headers=headers,
+    )
+    assert pub.status_code == 200, pub.text
+
+    live = await client.get(f"/api/v1/public/surveys/{survey_id}")
+    assert live.status_code == 200, live.text
+    assert live.json()["accepting_responses"] is True
+    assert live.json()["status"] == "published"
+
+    closed = await client.post(
+        f"/api/v1/surveys/{survey_id}/close",
+        headers=headers,
+    )
+    assert closed.status_code == 200, closed.text
+    assert closed.json()["status"] == "closed"
+
+    gated = await client.get(f"/api/v1/public/surveys/{survey_id}")
+    assert gated.status_code == 200, gated.text
+    assert gated.json()["accepting_responses"] is False
+    assert gated.json()["status"] == "closed"
+
+    reopened = await client.post(
+        f"/api/v1/surveys/{survey_id}/reopen",
+        headers=headers,
+    )
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json()["status"] == "published"
+
+    again = await client.get(f"/api/v1/public/surveys/{survey_id}")
+    assert again.status_code == 200, again.text
+    assert again.json()["accepting_responses"] is True
+    assert again.json()["status"] == "published"
+
+
+@pytest.mark.asyncio
+async def test_quota_blocks_without_flipping_status(
+    client: AsyncClient, fixed_otp: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = await _register_and_verify(
+        client,
+        email="quota-hold@example.com",
+        password="SecurePass1!",
+        code=fixed_otp,
+    )
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    survey_id = await _seed_survey_with_questions(client, headers, monkeypatch)
+
+    settings = await client.patch(
+        f"/api/v1/surveys/{survey_id}",
+        headers=headers,
+        json={"response_quota": 1},
+    )
+    assert settings.status_code == 200, settings.text
+    assert settings.json()["response_quota"] == 1
+
+    pub = await client.post(
+        f"/api/v1/surveys/{survey_id}/publish",
+        headers=headers,
+    )
+    assert pub.status_code == 200, pub.text
+
+    public = await client.get(f"/api/v1/public/surveys/{survey_id}")
+    assert public.status_code == 200, public.text
+    identity_qs = {
+        q["prompt_text"]: q for q in public.json()["sections"][0]["questions"]
+    }
+    content = public.json()["sections"][1]
+    q_required = content["questions"][0]
+    opt_value = q_required["options"][0]["value"]
+
+    done = await client.post(
+        f"/api/v1/public/surveys/{survey_id}/submit",
+        json={
+            "idempotency_key": str(uuid4()),
+            "answers": [
+                {
+                    "question_id": identity_qs["First Name"]["id"],
+                    "value": "Ada",
+                },
+                {
+                    "question_id": identity_qs["Last Name"]["id"],
+                    "value": "Lovelace",
+                },
+                {
+                    "question_id": identity_qs["Email"]["id"],
+                    "value": "ada-quota@example.com",
+                },
+                {"question_id": q_required["id"], "value": opt_value},
+            ],
+        },
+    )
+    assert done.status_code == 200, done.text
+
+    full = await client.get(f"/api/v1/public/surveys/{survey_id}")
+    assert full.status_code == 200, full.text
+    assert full.json()["status"] == "published"
+    assert full.json()["accepting_responses"] is False
+
+    blocked = await client.post(
+        f"/api/v1/public/surveys/{survey_id}/submit",
+        json={
+            "idempotency_key": str(uuid4()),
+            "answers": [
+                {
+                    "question_id": identity_qs["First Name"]["id"],
+                    "value": "Bob",
+                },
+                {
+                    "question_id": identity_qs["Last Name"]["id"],
+                    "value": "Builder",
+                },
+                {
+                    "question_id": identity_qs["Email"]["id"],
+                    "value": "bob-quota@example.com",
+                },
+                {"question_id": q_required["id"], "value": opt_value},
+            ],
+        },
+    )
+    assert blocked.status_code == 400, blocked.text
+    assert "quota" in blocked.json()["detail"].lower()
+
+    stats = await client.get(
+        f"/api/v1/surveys/{survey_id}/collect-stats",
+        headers=headers,
+    )
+    assert stats.status_code == 200, stats.text
+    assert stats.json()["status"] == "published"
+
+
+@pytest.mark.asyncio
+async def test_publish_rejects_choice_without_options(
+    client: AsyncClient, fixed_otp: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = await _register_and_verify(
+        client,
+        email="no-opts@example.com",
+        password="SecurePass1!",
+        code=fixed_otp,
+    )
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    survey_id = await _seed_survey_with_questions(client, headers, monkeypatch)
+
+    survey = await client.get(f"/api/v1/surveys/{survey_id}", headers=headers)
+    assert survey.status_code == 200, survey.text
+    content = next(
+        s
+        for s in survey.json()["sections"]
+        if s["title"] != "Respondent details"
+    )
+    qid = content["questions"][0]["id"]
+
+    cleared = await client.patch(
+        f"/api/v1/surveys/{survey_id}/questions/{qid}",
+        headers=headers,
+        json={"options": []},
+    )
+    assert cleared.status_code == 200, cleared.text
+
+    pub = await client.post(
+        f"/api/v1/surveys/{survey_id}/publish",
+        headers=headers,
+    )
+    assert pub.status_code == 400, pub.text
+    assert "option" in pub.json()["detail"].lower()

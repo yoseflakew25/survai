@@ -22,36 +22,75 @@ function CollectionViewContent({ versionId }: { versionId: string }) {
 
   if (!survey) {
     return (
-      <div className='collect-v2-root'>
-        <header className='collect-hdr'>
-          <SurvaiLogo className='text-[1.35rem]' />
-        </header>
-        <main className='collect-done'>
-          <div className='collect-done-panel' style={{ marginTop: 0 }}>
-            <div className='collect-done-panel-body' style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '40px 28px' }}>
-              <div className='collect-done-panel-icon' aria-hidden='true'>
-                <Icons.lock />
-              </div>
-              <div className='min-w-0'>
-                <p className='collect-done-panel-title' style={{ fontSize: '1.125rem' }}>
-                  {t('unavailable')}
-                </p>
-                <p className='collect-done-panel-copy'>{t('unavailableHint')}</p>
-              </div>
-            </div>
-          </div>
-          <p className='collect-powered'>
-            {t('poweredBy')}{' '}
-            <span>
-              surv<span className='ai'>ai</span>
-            </span>
-          </p>
-        </main>
-      </div>
+      <CollectionGate
+        title={t('unavailable')}
+        hint={t('unavailableHint')}
+        poweredBy={t('poweredBy')}
+      />
+    );
+  }
+
+  if (!survey.acceptingResponses) {
+    return (
+      <CollectionGate
+        title={t('closed')}
+        hint={t('closedHint')}
+        poweredBy={t('poweredBy')}
+      />
     );
   }
 
   return <CollectionForm survey={survey} />;
+}
+
+function CollectionGate({
+  title,
+  hint,
+  poweredBy
+}: {
+  title: string;
+  hint: string;
+  poweredBy: string;
+}) {
+  return (
+    <div className='collect-v2-root'>
+      <header className='collect-hdr'>
+        <SurvaiLogo className='text-[1.35rem]' />
+      </header>
+      <main className='collect-done'>
+        <div className='collect-done-panel' style={{ marginTop: 0 }}>
+          <div
+            className='collect-done-panel-body'
+            style={{
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              padding: '40px 28px'
+            }}
+          >
+            <div className='collect-done-panel-icon' aria-hidden='true'>
+              <Icons.lock />
+            </div>
+            <div className='min-w-0'>
+              <p
+                className='collect-done-panel-title'
+                style={{ fontSize: '1.125rem' }}
+              >
+                {title}
+              </p>
+              <p className='collect-done-panel-copy'>{hint}</p>
+            </div>
+          </div>
+        </div>
+        <p className='collect-powered'>
+          {poweredBy}{' '}
+          <span>
+            surv<span className='ai'>ai</span>
+          </span>
+        </p>
+      </main>
+    </div>
+  );
 }
 
 export function CollectionLoading() {

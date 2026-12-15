@@ -48,6 +48,20 @@ class RespondentRepository(BaseRepository[Respondent]):
         )
         return result.scalar_one_or_none()
 
+    async def get_by_idempotency_key(
+        self, *, survey_version_id: UUID, idempotency_key: str
+    ) -> Respondent | None:
+        key = (idempotency_key or "").strip()
+        if not key:
+            return None
+        result = await self.session.execute(
+            select(Respondent).where(
+                Respondent.survey_version_id == survey_version_id,
+                Respondent.idempotency_key == key,
+            )
+        )
+        return result.scalar_one_or_none()
+
     async def count_completed_for_survey(self, *, survey_id: UUID) -> int:
         result = await self.session.execute(
             select(func.count())

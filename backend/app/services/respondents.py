@@ -375,7 +375,10 @@ class RespondentsService:
         )
         by_qid = {a.question_id: a.answer_value for a in saved}
 
-        name, email = _identity_from_answers(by_qid, qmeta)
+        if respondent.is_anonymous:
+            name, email = "Anonymous", "—"
+        else:
+            name, email = _identity_from_answers(by_qid, qmeta)
         status_val = "completed" if respondent.completed_at else "partial"
         submitted = respondent.completed_at or respondent.started_at
         last_ans = max((a.answered_at for a in saved), default=None)
@@ -386,6 +389,12 @@ class RespondentsService:
         )
         answers_out: list[RespondentAnswerPublic] = []
         for meta in ordered:
+            if respondent.is_anonymous and meta.survai_key in {
+                "first_name",
+                "last_name",
+                "email",
+            }:
+                continue
             raw = by_qid.get(meta.id)
             answered = _is_answered(raw)
             answers_out.append(
@@ -445,7 +454,10 @@ class RespondentsService:
     ) -> RespondentListItemPublic:
         qmeta = qmeta_by_version.get(resp.survey_version_id, {})
         row_answers = answers_by_resp.get(resp.id, {})
-        name, email = _identity_from_answers(row_answers, qmeta)
+        if resp.is_anonymous:
+            name, email = "Anonymous", "—"
+        else:
+            name, email = _identity_from_answers(row_answers, qmeta)
         status_val = "completed" if resp.completed_at else "partial"
         submitted = resp.completed_at or resp.started_at
         return RespondentListItemPublic(

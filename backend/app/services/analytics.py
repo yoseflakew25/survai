@@ -47,18 +47,32 @@ def _require_org(user: User) -> UUID:
     return user.organization_id
 
 
+def _loose_eq(a: Any, b: Any) -> bool:
+    if a == b:
+        return True
+    if isinstance(a, list):
+        return any(_loose_eq(item, b) for item in a)
+    # "3" == 3, "yes" == "yes"
+    try:
+        if float(a) == float(b):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return str(a).strip() == str(b).strip()
+
+
 def _answer_matches(raw: Any, filt: AnalyticsFilter) -> bool:
     op = filt.op
     expected = filt.value
     if op == "eq":
-        if isinstance(raw, list):
-            return expected in raw
-        return raw == expected
+        return _loose_eq(raw, expected)
     if op == "in":
         allowed = expected if isinstance(expected, list) else [expected]
         if isinstance(raw, list):
-            return any(item in allowed for item in raw)
-        return raw in allowed
+            return any(
+                any(_loose_eq(item, a) for a in allowed) for item in raw
+            )
+        return any(_loose_eq(raw, a) for a in allowed)
     if op == "gt":
         try:
             return float(raw) > float(expected)
@@ -89,13 +103,29 @@ class AnalyticsService:
         self.answers = ResponseAnswerRepository(session)
 
     async def summary(
-        self, *, user: User, survey_id: UUID
+        self,
+        *,
+        user: User,
+        survey_id: UUID,
+        filters: list[AnalyticsFilter] | None = None,
     ) -> AnalyticsSummaryPublic:
-        frame = await self._load_frame(user=user, survey_id=survey_id, filters=[])
+        active_filters = list(filters or [])
+        frame = await self._load_frame(
+            user=user, survey_id=survey_id, filters=active_filters
+        )
         completed = response_count(frame)
         rate = completion_rate(frame)
         avg_m = avg_completion_minutes(frame)
         med_m = median_completion_minutes(frame)
+
+        # One-shot public submit sets started_at == completed_at and never
+        # stores partials — completion is always 100% and duration ~0.
+        # Omit those from metric lists so reports cannot cite them as facts.
+        has_real_partials = frame.started_count > frame.completed_count
+        has_real_duration = bool(
+            frame.completion_minutes
+            and any(m > 0.05 for m in frame.completion_minutes)
+        )
 
         metrics: list[MetricValuePublic] = [
             MetricValuePublic(
@@ -104,20 +134,25 @@ class AnalyticsService:
                 value=completed,
                 unit="count",
             ),
-            MetricValuePublic(
-                key="completion_rate",
-                label="Completion Rate",
-                value=rate,
-                unit="percent",
-            ),
-            MetricValuePublic(
-                key="started_count",
-                label="Started Sessions",
-                value=frame.started_count,
-                unit="count",
-            ),
         ]
-        if avg_m is not None:
+        if has_real_partials:
+            metrics.append(
+                MetricValuePublic(
+                    key="completion_rate",
+                    label="Completion Rate",
+                    value=rate,
+                    unit="percent",
+                )
+            )
+            metrics.append(
+                MetricValuePublic(
+                    key="started_count",
+                    label="Started Sessions",
+                    value=frame.started_count,
+                    unit="count",
+                )
+            )
+        if has_real_duration and avg_m is not None:
             metrics.append(
                 MetricValuePublic(
                     key="avg_time",
@@ -126,7 +161,7 @@ class AnalyticsService:
                     unit="mean",
                 )
             )
-        if med_m is not None:
+        if has_real_duration and med_m is not None:
             metrics.append(
                 MetricValuePublic(
                     key="median_time",
@@ -140,8 +175,8 @@ class AnalyticsService:
             survey_id=frame.survey_id,
             survey_version_id=frame.survey_version_id,
             response_count=completed,
-            completion_rate=rate,
-            avg_completion_minutes=avg_m,
+            completion_rate=rate if has_real_partials else 0.0,
+            avg_completion_minutes=avg_m if has_real_duration else None,
             metrics=metrics,
         )
 
@@ -204,7 +239,10 @@ class AnalyticsService:
             missing_count=dist.missing_count,
             buckets=[
                 DistributionBucketPublic(
-                    label=b.label, value=b.value, percent=b.percent
+                    label=b.label,
+                    value=b.value,
+                    percent=b.percent,
+                    filter_key=getattr(b, "filter_key", None),
                 )
                 for b in dist.buckets
             ],

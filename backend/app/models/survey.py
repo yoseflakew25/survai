@@ -82,7 +82,7 @@ class Survey(Base):
         String(32), nullable=False, default=SurveyStatus.draft.value
     )
     anonymous_collection: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True
+        Boolean, nullable=False, default=False
     )
     current_version_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid,

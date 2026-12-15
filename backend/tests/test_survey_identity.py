@@ -61,7 +61,7 @@ async def test_create_survey_seeds_identity_fields(
     res = await client.post(
         "/api/v1/surveys",
         headers=headers,
-        json={"title": "Identity check survey", "anonymous_collection": True},
+        json={"title": "Identity check survey", "anonymous_collection": False},
     )
     assert res.status_code == 201, res.text
     survey = res.json()

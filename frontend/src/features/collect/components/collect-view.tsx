@@ -26,7 +26,7 @@ import { toast } from '@/lib/toast';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { canEditOrg, useAuth } from '@/lib/auth-context';
-import { closeSurvey, publishSurvey } from '../api/service';
+import { closeSurvey, publishSurvey, reopenSurvey } from '../api/service';
 import { collectStatsKeys } from '../api/queries';
 import { CollectionQr } from './collection-qr';
 import { useSurveyActivity } from '@/features/surveys/components/survey-activity-provider';
@@ -69,6 +69,7 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
 
   const isPublishing = activeId === 'publish-survey';
   const [isClosing, setIsClosing] = useState(false);
+  const [isReopening, setIsReopening] = useState(false);
   const [copied, setCopied] = useState(false);
   const [quotaDraft, setQuotaDraft] = useState(
     () => (survey?.responseQuota != null ? String(survey.responseQuota) : '')
@@ -150,6 +151,32 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
       setIsClosing(false);
     }
   }, [surveyId, queryClient, isClosing, isPublished, t]);
+
+  const handleReopen = useCallback(async () => {
+    if (isReopening || !isClosed) return;
+    setIsReopening(true);
+    try {
+      await reopenSurvey(surveyId);
+      await queryClient.invalidateQueries({
+        queryKey: surveyKeys.detail(surveyId)
+      });
+      await queryClient.invalidateQueries({
+        queryKey: collectStatsKeys.stats(surveyId)
+      });
+      toast.success(t('reopenedToast'), {
+        description: t('reopenedDesc')
+      });
+    } catch (err) {
+      toast.error(t('reopenFailed'), {
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : t('reopenFailedDesc')
+      });
+    } finally {
+      setIsReopening(false);
+    }
+  }, [surveyId, queryClient, isReopening, isClosed, t]);
 
   const handleCopyLink = useCallback(async () => {
     try {
@@ -347,7 +374,9 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                         {isPublished ? t('surveyIsLive') : t('surveyIsClosed')}
                       </p>
                       <p className='text-muted-foreground text-xs leading-snug'>
-                        {isPublished ? t('shareHint') : t('closedHint')}
+                        {isPublished
+                          ? t('shareHint')
+                          : t('closedHintReopen')}
                       </p>
                     </div>
                   </div>
@@ -537,6 +566,21 @@ function CollectViewContent({ surveyId }: CollectViewProps) {
                     <Icons.close className='mr-2 size-4' />
                   )}
                   {t('closeSurvey')}
+                </Button>
+              ) : null}
+              {isClosed && canEdit ? (
+                <Button
+                  variant='outline'
+                  className='h-9 w-full justify-start rounded-lg'
+                  onClick={() => void handleReopen()}
+                  disabled={isReopening}
+                >
+                  {isReopening ? (
+                    <Icons.spinner className='mr-2 size-4 animate-spin' />
+                  ) : (
+                    <Icons.circleCheck className='mr-2 size-4' />
+                  )}
+                  {t('reopenSurvey')}
                 </Button>
               ) : null}
             </SurvaiPanelBody>

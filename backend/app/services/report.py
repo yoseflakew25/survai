@@ -856,7 +856,11 @@ class ReportService:
         filters = await self._resolve_saved_filters(
             survey_id=survey_id, saved_analysis_id=saved_analysis_id
         )
-        summary = await self.analytics.summary(user=user, survey_id=survey_id)
+        # Same filtered frame for KPIs and distributions — no mix of
+        # unfiltered totals with filtered charts.
+        summary = await self.analytics.summary(
+            user=user, survey_id=survey_id, filters=filters
+        )
         frame = await self.analytics._load_frame(  # noqa: SLF001
             user=user, survey_id=survey_id, filters=filters
         )
@@ -871,12 +875,16 @@ class ReportService:
                     "question_type": dist.question_type,
                     "total_responses": dist.total_responses,
                     "buckets": [
-                        {"label": b.label, "value": b.value, "percent": b.percent}
+                        {
+                            "label": b.label,
+                            "value": b.value,
+                            "percent": b.percent,
+                            "filter_key": getattr(b, "filter_key", None),
+                        }
                         for b in dist.buckets
                     ],
                 }
             )
-            # Promote top bucket percents into flat metrics for grounding
         metrics = [m.model_dump() for m in summary.metrics]
         for dist in distributions:
             for i, b in enumerate(dist["buckets"][:6]):
@@ -898,13 +906,11 @@ class ReportService:
                     }
                 )
 
-        return {
+        snapshot: dict[str, Any] = {
             "survey_id": str(summary.survey_id),
             "survey_version_id": str(summary.survey_version_id),
             "generated_at": datetime.now(UTC).isoformat(),
             "response_count": summary.response_count,
-            "completion_rate": summary.completion_rate,
-            "avg_completion_minutes": summary.avg_completion_minutes,
             "metrics": metrics,
             "distributions": distributions,
             "qualitative_excerpts": [],
@@ -913,6 +919,14 @@ class ReportService:
             else None,
             "filter_count": len(filters),
         }
+        # Only surface completion/duration when summary metrics include them
+        # (one-shot submits otherwise look like 100% / 0 min).
+        metric_keys = {m.key for m in summary.metrics}
+        if "completion_rate" in metric_keys:
+            snapshot["completion_rate"] = summary.completion_rate
+        if "avg_time" in metric_keys and summary.avg_completion_minutes is not None:
+            snapshot["avg_completion_minutes"] = summary.avg_completion_minutes
+        return snapshot
 
     async def _owned_survey(self, user: User, survey_id: UUID):
         org_id = _require_org(user)

@@ -19,6 +19,8 @@ export interface DistributionBucket {
   label: string;
   value: number;
   percent: number;
+  /** Stored option/rating value for filters (not the display label). */
+  filterKey?: string | null;
 }
 
 export interface QuestionDistribution {

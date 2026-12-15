@@ -100,11 +100,22 @@ def survey_has_required_identity(survey: Survey) -> bool:
 
 
 def assert_publishable_identity(survey: Survey) -> None:
+    if survey.anonymous_collection:
+        return
     if not survey_has_required_identity(survey):
         raise BadRequestError(
             "Surveys must include required First Name, Last Name, and Email "
             "questions before publishing."
         )
+
+
+def is_identity_question_dict(question: dict[str, Any]) -> bool:
+    """True when a snapshot / public question dict is a required identity field."""
+    rules = question.get("validation_rules") or {}
+    if not isinstance(rules, dict):
+        return False
+    key = rules.get("survai_key")
+    return key is not None and str(key) in IDENTITY_KEYS
 
 
 async def ensure_required_identity_fields(

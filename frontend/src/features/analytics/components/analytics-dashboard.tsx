@@ -134,11 +134,11 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
     crossTabOptions(surveyId, questionAId, questionBId, activeFilters)
   );
 
-  function applyFilter(questionId: string, value: string) {
+  function applyFilter(questionId: string, value: string, label?: string) {
     setActiveAnalysisId(null);
     setActiveFilters([{ questionId, op: 'eq', value }]);
     toast.success(t('filterApplied'), {
-      description: t('filterAppliedDesc', { value })
+      description: t('filterAppliedDesc', { value: label ?? value })
     });
   }
 
@@ -281,8 +281,8 @@ function AnalyticsContent({ surveyId }: { surveyId: string }) {
                     key={dist.questionId}
                     distribution={dist}
                     surveyId={surveyId}
-                    onFilterBucket={(label) =>
-                      applyFilter(dist.questionId, label)
+                    onFilterBucket={(filterValue, label) =>
+                      applyFilter(dist.questionId, filterValue, label)
                     }
                   />
                 ))}

@@ -44,7 +44,12 @@ type ApiSummary = {
   metrics: ApiMetric[];
 };
 
-type ApiBucket = { label: string; value: number; percent: number };
+type ApiBucket = {
+  label: string;
+  value: number;
+  percent: number;
+  filter_key?: string | null;
+};
 
 type ApiDistribution = {
   question_id: string;
@@ -103,7 +108,8 @@ function mapDistribution(d: ApiDistribution): QuestionDistribution {
     buckets: d.buckets.map((b) => ({
       label: b.label,
       value: b.value,
-      percent: b.percent
+      percent: b.percent,
+      filterKey: b.filter_key ?? null
     }))
   };
 }

@@ -75,9 +75,12 @@ def test_single_choice_distribution_denominator_is_valid() -> None:
     by_label = {b.label: b for b in dist.buckets}
     assert by_label["Smartphone"].value == 2
     assert by_label["Smartphone"].percent == 66.7  # 2/3
+    assert by_label["Smartphone"].filter_key == "smartphone"
     assert by_label["Feature phone"].value == 1
     assert by_label["Feature phone"].percent == 33.3
+    assert by_label["Feature phone"].filter_key == "feature"
     assert by_label["None"].value == 0
+    assert by_label["None"].filter_key == "none"
     assert by_label["None"].percent == 0.0
 
 

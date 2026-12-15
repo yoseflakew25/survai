@@ -50,6 +50,8 @@ class DistributionBucket:
     label: str
     value: int
     percent: float
+    # Stored answer key used for filters (option value / rating int as str).
+    filter_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -179,6 +181,7 @@ def percent_distribution(
                     label=labels.get(value_key, value_key),
                     value=c,
                     percent=pct,
+                    filter_key=value_key,
                 )
             )
     elif q.type == "multiple_choice":
@@ -200,6 +203,7 @@ def percent_distribution(
                     label=labels.get(value_key, value_key),
                     value=c,
                     percent=pct,
+                    filter_key=value_key,
                 )
             )
     elif q.type == "rating_scale":
@@ -215,13 +219,22 @@ def percent_distribution(
         for value_key, label in scale:
             c = counts.get(value_key, 0)
             pct = round(100.0 * c / valid, 1) if valid else 0.0
-            buckets.append(DistributionBucket(label=label, value=c, percent=pct))
+            buckets.append(
+                DistributionBucket(
+                    label=label,
+                    value=c,
+                    percent=pct,
+                    filter_key=value_key,
+                )
+            )
     else:
         # Text / number / date — single "answered" bucket for overview
         c = valid
         pct = 100.0 if valid else 0.0
         buckets.append(
-            DistributionBucket(label="Answered", value=c, percent=pct)
+            DistributionBucket(
+                label="Answered", value=c, percent=pct, filter_key=None
+            )
         )
 
     # If snapshot said n_completed but we never stored empty rows, treat

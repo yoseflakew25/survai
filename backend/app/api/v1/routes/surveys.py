@@ -203,6 +203,16 @@ async def close_survey(
     return await collection.close(user=current_user, survey_id=survey_id)
 
 
+@router.post("/{survey_id}/reopen", response_model=CollectStatsPublic)
+async def reopen_survey(
+    survey_id: UUID,
+    current_user: CurrentUser,
+    collection: CollectionServiceDep,
+) -> CollectStatsPublic:
+    """Re-open a closed survey on the same frozen version."""
+    return await collection.reopen(user=current_user, survey_id=survey_id)
+
+
 @router.post(
     "/{survey_id}/duplicate-as-endline",
     response_model=SurveyPublic,

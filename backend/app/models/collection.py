@@ -50,6 +50,13 @@ class SurveyVersion(Base):
 
 class Respondent(Base):
     __tablename__ = "respondents"
+    __table_args__ = (
+        UniqueConstraint(
+            "survey_version_id",
+            "idempotency_key",
+            name="uq_respondents_version_idempotency",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     survey_id: Mapped[uuid.UUID] = mapped_column(
@@ -68,6 +75,7 @@ class Respondent(Base):
         Uuid, nullable=False, default=uuid.uuid4, unique=True, index=True
     )
     is_anonymous: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    idempotency_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

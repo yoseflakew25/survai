@@ -312,14 +312,17 @@ class SurveyService:
 
     async def get_survey(self, *, user: User, survey_id: UUID) -> SurveyPublic:
         survey = await self._get_owned(user, survey_id)
-        # Backfill required identity fields on drafts opened in the builder.
-        if survey.status == SurveyStatus.draft.value:
-            if not survey_has_required_identity(survey):
-                await ensure_required_identity_fields(
-                    self.session, survey_id=survey.id
-                )
-                await self.session.commit()
-                survey = await self._get_owned(user, survey_id)
+        # Backfill required identity fields on non-anonymous drafts.
+        if (
+            survey.status == SurveyStatus.draft.value
+            and not survey.anonymous_collection
+            and not survey_has_required_identity(survey)
+        ):
+            await ensure_required_identity_fields(
+                self.session, survey_id=survey.id
+            )
+            await self.session.commit()
+            survey = await self._get_owned(user, survey_id)
         return _survey_public(survey)
 
     async def create_survey(self, *, user: User, body: SurveyCreate) -> SurveyPublic:
@@ -363,7 +366,10 @@ class SurveyService:
                         "regenerate questions instead of creating another."
                     ) from exc
             raise
-        await ensure_required_identity_fields(self.session, survey_id=survey.id)
+        if not survey.anonymous_collection:
+            await ensure_required_identity_fields(
+                self.session, survey_id=survey.id
+            )
         await self.session.commit()
         await self._index_survey_safe(survey)
         return await self.get_survey(user=user, survey_id=survey.id)
@@ -580,6 +586,17 @@ class SurveyService:
         }
 
         owned_survey_id = survey.id
+        # Re-check under row lock: a publish during the model call must not
+        # be wiped / forced back to draft.
+        locked = await self.surveys.lock_by_id(owned_survey_id)
+        if locked is None:
+            raise NotFoundError("Survey not found")
+        if locked.status != SurveyStatus.draft.value:
+            raise BadRequestError(
+                "Survey changed while generating. The draft was not applied "
+                "because the survey is no longer editable."
+            )
+
         await self.review_reports.delete_for_survey(survey_id=owned_survey_id)
         await self.surveys.delete_all_sections(survey_id=owned_survey_id)
 
@@ -613,15 +630,11 @@ class SurveyService:
                     )
                 )
 
-        await ensure_required_identity_fields(
-            self.session, survey_id=owned_survey_id
-        )
+        if not locked.anonymous_collection:
+            await ensure_required_identity_fields(
+                self.session, survey_id=owned_survey_id
+            )
 
-        await self.session.execute(
-            Survey.__table__.update()
-            .where(Survey.id == owned_survey_id)
-            .values(status=SurveyStatus.draft.value)
-        )
         await self.session.commit()
         self.session.expire(survey)
         public = await self.get_survey(user=user, survey_id=owned_survey_id)
@@ -694,6 +707,14 @@ class SurveyService:
 
         survey_id = survey.id
         section_id = section.id
+        locked = await self.surveys.lock_by_id(survey_id)
+        if locked is None:
+            raise NotFoundError("Survey not found")
+        if locked.status != SurveyStatus.draft.value:
+            raise BadRequestError(
+                "Survey changed while regenerating. The section was not "
+                "replaced because the survey is no longer editable."
+            )
         # Questionnaire changed — drop advisory review until re-run.
         await self.review_reports.delete_for_survey(survey_id=survey_id)
         await self.sections.delete_questions(section_id=section_id)

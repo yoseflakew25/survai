@@ -163,141 +163,228 @@ function BuilderContent({ surveyId }: { surveyId: string }) {
   // Section handlers
   const handleAddSection = useCallback(async () => {
     if (!assertEditable()) return;
-    const newSection = await addSection(surveyId, t('newSection'), '');
-    setSurveyState((prev) => ({
-      ...prev,
-      sections: [...prev.sections, newSection]
-    }));
-    toast.success(t('sectionAdded'));
-  }, [surveyId, setSurveyState, assertEditable, t]);
+    try {
+      const newSection = await addSection(surveyId, t('newSection'), '');
+      setSurveyState((prev) => ({
+        ...prev,
+        sections: [...prev.sections, newSection]
+      }));
+      toast.success(t('sectionAdded'));
+    } catch (err) {
+      toast.error(t('failedAddSection'), {
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : tCommon('pleaseTryAgain')
+      });
+    }
+  }, [surveyId, setSurveyState, assertEditable, t, tCommon]);
 
   const handleUpdateSection = useCallback(
     async (sectionId: string, data: { title?: string; description?: string }) => {
       if (!assertEditable()) return;
-      await updateSection(surveyId, sectionId, data);
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.map((s) =>
-          s.id === sectionId ? { ...s, ...data, updatedAt: new Date().toISOString() } : s
-        )
-      }));
+      try {
+        await updateSection(surveyId, sectionId, data);
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.map((s) =>
+            s.id === sectionId
+              ? { ...s, ...data, updatedAt: new Date().toISOString() }
+              : s
+          )
+        }));
+      } catch (err) {
+        toast.error(t('failedUpdateSection'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   const handleDeleteSection = useCallback(
     async (sectionId: string) => {
       if (!assertEditable()) return;
-      await deleteSection(surveyId, sectionId);
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.filter((s) => s.id !== sectionId)
-      }));
-      toast.success(t('sectionDeleted'));
+      try {
+        await deleteSection(surveyId, sectionId);
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.filter((s) => s.id !== sectionId)
+        }));
+        toast.success(t('sectionDeleted'));
+      } catch (err) {
+        toast.error(t('failedDeleteSection'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable, t]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   const handleReorderSections = useCallback(
     async (sectionIds: string[]) => {
       if (!assertEditable()) return;
-      await reorderSections(surveyId, sectionIds);
-      setSurveyState((prev) => {
-        const sectionMap = new Map(prev.sections.map((s) => [s.id, s]));
-        return {
-          ...prev,
-          sections: sectionIds
-            .map((id, i) => {
-              const section = sectionMap.get(id);
-              if (section) section.orderIndex = i;
-              return section;
-            })
-            .filter(Boolean) as Section[]
-        };
-      });
+      try {
+        await reorderSections(surveyId, sectionIds);
+        setSurveyState((prev) => {
+          const sectionMap = new Map(prev.sections.map((s) => [s.id, s]));
+          return {
+            ...prev,
+            sections: sectionIds
+              .map((id, i) => {
+                const section = sectionMap.get(id);
+                if (section) section.orderIndex = i;
+                return section;
+              })
+              .filter(Boolean) as Section[]
+          };
+        });
+      } catch (err) {
+        toast.error(t('failedReorderSections'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   // Question handlers
   const handleAddQuestion = useCallback(
     async (sectionId: string, type: QuestionType) => {
       if (!assertEditable()) return;
-      const newQuestion = await addQuestion(
-        surveyId,
-        sectionId,
-        type,
-        t('newQuestion')
-      );
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.map((s) =>
-          s.id === sectionId
-            ? { ...s, questions: [...s.questions, newQuestion] }
-            : s
-        )
-      }));
+      try {
+        const newQuestion = await addQuestion(
+          surveyId,
+          sectionId,
+          type,
+          t('newQuestion')
+        );
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.map((s) =>
+            s.id === sectionId
+              ? { ...s, questions: [...s.questions, newQuestion] }
+              : s
+          )
+        }));
+      } catch (err) {
+        toast.error(t('failedAddQuestion'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable, t]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   const handleUpdateQuestion = useCallback(
-    async (questionId: string, data: Partial<Pick<Question, 'promptText' | 'helpText' | 'isRequired' | 'type' | 'options'>>) => {
+    async (
+      questionId: string,
+      data: Partial<
+        Pick<
+          Question,
+          'promptText' | 'helpText' | 'isRequired' | 'type' | 'options'
+        >
+      >
+    ) => {
       if (!assertEditable()) return;
-      await updateQuestion(surveyId, questionId, data);
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.map((s) => ({
-          ...s,
-          questions: s.questions.map((q) =>
-            q.id === questionId ? { ...q, ...data, updatedAt: new Date().toISOString() } : q
-          )
-        }))
-      }));
+      try {
+        await updateQuestion(surveyId, questionId, data);
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.map((s) => ({
+            ...s,
+            questions: s.questions.map((q) =>
+              q.id === questionId
+                ? { ...q, ...data, updatedAt: new Date().toISOString() }
+                : q
+            )
+          }))
+        }));
+      } catch (err) {
+        toast.error(t('failedUpdateQuestion'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   const handleDeleteQuestion = useCallback(
     async (questionId: string, sectionId: string) => {
       if (!assertEditable()) return;
-      await deleteQuestion(surveyId, questionId);
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.map((s) =>
-          s.id === sectionId
-            ? { ...s, questions: s.questions.filter((q) => q.id !== questionId) }
-            : s
-        )
-      }));
-      toast.success(t('questionDeleted'));
+      try {
+        await deleteQuestion(surveyId, questionId);
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.map((s) =>
+            s.id === sectionId
+              ? {
+                  ...s,
+                  questions: s.questions.filter((q) => q.id !== questionId)
+                }
+              : s
+          )
+        }));
+        toast.success(t('questionDeleted'));
+      } catch (err) {
+        toast.error(t('failedDeleteQuestion'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable, t]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   const handleReorderQuestions = useCallback(
     async (sectionId: string, questionIds: string[]) => {
       if (!assertEditable()) return;
-      await reorderQuestions(surveyId, sectionId, questionIds);
-      setSurveyState((prev) => ({
-        ...prev,
-        sections: prev.sections.map((s) => {
-          if (s.id !== sectionId) return s;
-          const questionMap = new Map(s.questions.map((q) => [q.id, q]));
-          return {
-            ...s,
-            questions: questionIds
-              .map((id, i) => {
-                const q = questionMap.get(id);
-                if (q) q.orderIndex = i;
-                return q;
-              })
-              .filter(Boolean) as Question[]
-          };
-        })
-      }));
+      try {
+        await reorderQuestions(surveyId, sectionId, questionIds);
+        setSurveyState((prev) => ({
+          ...prev,
+          sections: prev.sections.map((s) => {
+            if (s.id !== sectionId) return s;
+            const questionMap = new Map(s.questions.map((q) => [q.id, q]));
+            return {
+              ...s,
+              questions: questionIds
+                .map((id, i) => {
+                  const q = questionMap.get(id);
+                  if (q) q.orderIndex = i;
+                  return q;
+                })
+                .filter(Boolean) as Question[]
+            };
+          })
+        }));
+      } catch (err) {
+        toast.error(t('failedReorderQuestions'), {
+          description:
+            err instanceof Error && err.message
+              ? err.message
+              : tCommon('pleaseTryAgain')
+        });
+      }
     },
-    [surveyId, setSurveyState, assertEditable]
+    [surveyId, setSurveyState, assertEditable, t, tCommon]
   );
 
   // AI generate already hard-replaced on the server — sync editor from response.

@@ -50,6 +50,13 @@ function questionVisible(
   return !q.conditionalLogic || conditionIsActive(q.conditionalLogic, answers);
 }
 
+function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function CollectionForm({ survey }: CollectionFormProps) {
   const t = useTranslations('publicCollect');
   const tCommon = useTranslations('common');
@@ -59,11 +66,20 @@ export function CollectionForm({ survey }: CollectionFormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const submittingRef = useRef(false);
+  const idempotencyKeyRef = useRef(newIdempotencyKey());
 
   const sections = survey.sections;
   const currentSection = sections[currentSectionIndex];
   const isLastSection = currentSectionIndex === sections.length - 1;
   const scrollAnchorRef = useRef<HTMLDivElement>(null);
+  const questionById = useMemo(() => {
+    const map = new Map<string, PublicSection['questions'][number]>();
+    for (const section of sections) {
+      for (const q of section.questions) map.set(q.id, q);
+    }
+    return map;
+  }, [sections]);
 
   const { answeredCounts, totalRequired, totalAnsweredRequired } = useMemo(() => {
     const answered = sections.map(
@@ -157,6 +173,8 @@ export function CollectionForm({ survey }: CollectionFormProps) {
   }, [scrollSectionIntoView]);
 
   const handleSubmit = useCallback(async () => {
+    if (submittingRef.current || isSubmitting) return;
+
     const buildErrorsFor = (section: PublicSection) => {
       const map: Record<string, string> = {};
       for (const q of section.questions) {
@@ -199,12 +217,22 @@ export function CollectionForm({ survey }: CollectionFormProps) {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     try {
+      // Only send answers for currently visible questions (no ghost branches).
       const payload = Object.entries(answers)
-        .filter(([, value]) => isAnswered(value))
+        .filter(([questionId, value]) => {
+          if (!isAnswered(value)) return false;
+          const q = questionById.get(questionId);
+          return q ? questionVisible(q, answers) : false;
+        })
         .map(([questionId, value]) => ({ questionId, value }));
-      await submitSurvey(survey.surveyVersionId, payload);
+      await submitSurvey(
+        survey.surveyVersionId,
+        payload,
+        idempotencyKeyRef.current
+      );
       setIsCompleted(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -215,15 +243,27 @@ export function CollectionForm({ survey }: CollectionFormProps) {
             : tCommon('errorGeneric')
       });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [sections, currentSectionIndex, answers, survey.surveyVersionId, t, tCommon]);
+  }, [
+    sections,
+    currentSectionIndex,
+    answers,
+    survey.surveyVersionId,
+    questionById,
+    isSubmitting,
+    t,
+    tCommon
+  ]);
 
   const handleReset = useCallback(() => {
     setAnswers({});
     setErrors({});
     setIsCompleted(false);
     setCurrentSectionIndex(0);
+    idempotencyKeyRef.current = newIdempotencyKey();
+    submittingRef.current = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -242,7 +282,7 @@ export function CollectionForm({ survey }: CollectionFormProps) {
         )}
         totalQuestions={totalQuestions}
         submittedAt={new Date().toISOString()}
-        collectsIdentity
+        collectsIdentity={!survey.anonymousCollection}
         onReset={handleReset}
       />
     );

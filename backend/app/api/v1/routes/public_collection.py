@@ -66,6 +66,7 @@ async def submit_public_survey(
         answers=[(item.question_id, item.value) for item in body.answers],
         ip=client,
         user_agent=user_agent,
+        idempotency_key=body.idempotency_key,
     )
 
 

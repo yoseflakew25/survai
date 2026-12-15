@@ -28,7 +28,7 @@ interface DistributionChartProps {
   distribution: QuestionDistribution;
   surveyId: string;
   /** When set, clicking a bar applies an analytics filter instead of opening respondents. */
-  onFilterBucket?: (bucketLabel: string) => void;
+  onFilterBucket?: (filterValue: string, bucketLabel: string) => void;
 }
 
 export function DistributionChart({
@@ -40,18 +40,21 @@ export function DistributionChart({
   const data = distribution.buckets.map((b) => ({
     name: b.label,
     count: b.value,
-    percent: b.percent
+    percent: b.percent,
+    filterKey: b.filterKey ?? b.label
   }));
 
   const drillInto = (bucketLabel: string | undefined) => {
     if (!bucketLabel) return;
+    const bucket = distribution.buckets.find((b) => b.label === bucketLabel);
+    const filterValue = bucket?.filterKey ?? bucketLabel;
     if (onFilterBucket) {
-      onFilterBucket(bucketLabel);
+      onFilterBucket(filterValue, bucketLabel);
       return;
     }
     const params = new URLSearchParams({
       question: distribution.questionId,
-      answer: bucketLabel
+      answer: filterValue
     });
     router.push(
       `/dashboard/surveys/${surveyId}/respondents?${params.toString()}`
