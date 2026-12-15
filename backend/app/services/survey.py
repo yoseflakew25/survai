@@ -46,7 +46,10 @@ from app.schemas.survey import (
 from app.services.survey_identity import (
     assert_can_delete_question,
     assert_can_delete_section,
+    assert_identity_question_immutable,
     assert_identity_required_flags,
+    assert_identity_section_immutable,
+    assert_no_anonymous,
     ensure_required_identity_fields,
     is_identity_section,
     survey_has_required_identity,
@@ -312,15 +315,20 @@ class SurveyService:
 
     async def get_survey(self, *, user: User, survey_id: UUID) -> SurveyPublic:
         survey = await self._get_owned(user, survey_id)
-        # Backfill required identity fields on non-anonymous drafts.
+        # Always identified — heal legacy anonymous rows + missing identity.
+        dirty = False
+        if survey.anonymous_collection:
+            survey.anonymous_collection = False
+            dirty = True
         if (
             survey.status == SurveyStatus.draft.value
-            and not survey.anonymous_collection
             and not survey_has_required_identity(survey)
         ):
             await ensure_required_identity_fields(
                 self.session, survey_id=survey.id
             )
+            dirty = True
+        if dirty:
             await self.session.commit()
             survey = await self._get_owned(user, survey_id)
         return _survey_public(survey)
@@ -341,6 +349,7 @@ class SurveyService:
                     "regenerate questions instead of creating another."
                 )
 
+        assert_no_anonymous(anonymous_collection=body.anonymous_collection)
         survey = Survey(
             created_by=user.id,
             organization_id=user.organization_id,
@@ -349,7 +358,7 @@ class SurveyService:
             description=body.description.strip() if body.description else None,
             content_language=body.content_language,
             status=SurveyStatus.draft.value,
-            anonymous_collection=body.anonymous_collection,
+            anonymous_collection=False,
         )
         await self.surveys.add(survey)
         try:
@@ -366,10 +375,9 @@ class SurveyService:
                         "regenerate questions instead of creating another."
                     ) from exc
             raise
-        if not survey.anonymous_collection:
-            await ensure_required_identity_fields(
-                self.session, survey_id=survey.id
-            )
+        await ensure_required_identity_fields(
+            self.session, survey_id=survey.id
+        )
         await self.session.commit()
         await self._index_survey_safe(survey)
         return await self.get_survey(user=user, survey_id=survey.id)
@@ -482,12 +490,10 @@ class SurveyService:
                 )
             survey.status = data["status"]
         if "anonymous_collection" in data and data["anonymous_collection"] is not None:
-            if survey.status in _QUESTIONS_LOCKED_STATUSES:
-                raise BadRequestError(
-                    "Anonymous collection is locked while this survey is "
-                    "published, closed, or archived."
-                )
-            survey.anonymous_collection = data["anonymous_collection"]
+            assert_no_anonymous(
+                anonymous_collection=bool(data["anonymous_collection"])
+            )
+            survey.anonymous_collection = False
         if "content_language" in data and data["content_language"] is not None:
             survey.content_language = data["content_language"]
             if survey.plan_id is not None:
@@ -630,10 +636,10 @@ class SurveyService:
                     )
                 )
 
-        if not locked.anonymous_collection:
-            await ensure_required_identity_fields(
-                self.session, survey_id=owned_survey_id
-            )
+        locked.anonymous_collection = False
+        await ensure_required_identity_fields(
+            self.session, survey_id=owned_survey_id
+        )
 
         await self.session.commit()
         self.session.expire(survey)
@@ -781,6 +787,7 @@ class SurveyService:
         )
         if section is None:
             raise NotFoundError("Section not found")
+        assert_identity_section_immutable(section)
         data = body.model_dump(exclude_unset=True)
         if "title" in data and data["title"] is not None:
             section.title = data["title"].strip()
@@ -820,6 +827,14 @@ class SurveyService:
         by_id = {s.id: s for s in (survey.sections or [])}
         if set(body.section_ids) != set(by_id.keys()):
             raise BadRequestError("section_ids must include every section exactly once")
+        # Respondent details must stay first.
+        identity_ids = [
+            sid for sid in body.section_ids if is_identity_section(by_id[sid])
+        ]
+        if identity_ids and body.section_ids[0] not in identity_ids:
+            raise BadRequestError(
+                "The Respondent details section must remain the first section."
+            )
         for idx, sid in enumerate(body.section_ids):
             by_id[sid].order_index = idx
         await self.session.commit()
@@ -836,6 +851,11 @@ class SurveyService:
         )
         if section is None:
             raise NotFoundError("Section not found")
+        if is_identity_section(section):
+            raise BadRequestError(
+                "Cannot add questions to the Respondent details section. "
+                "First Name, Last Name, and Email are fixed system fields."
+            )
         order = body.order_index
         if order is None:
             order = len(section.questions or [])
@@ -877,6 +897,20 @@ class SurveyService:
         if question is None:
             raise NotFoundError("Question not found")
         data = body.model_dump(exclude_unset=True)
+        # Identity fields are system-owned — reject any mutation.
+        mutable_keys = {
+            "type",
+            "prompt_text",
+            "help_text",
+            "is_required",
+            "order_index",
+            "options",
+            "validation_rules",
+            "conditional_logic",
+            "source",
+        }
+        if any(k in data for k in mutable_keys):
+            assert_identity_question_immutable(question)
         if "type" in data and data["type"] is not None:
             question.type = data["type"]
         if "prompt_text" in data and data["prompt_text"] is not None:
@@ -938,6 +972,10 @@ class SurveyService:
         )
         if section is None:
             raise NotFoundError("Section not found")
+        if is_identity_section(section):
+            raise BadRequestError(
+                "First Name, Last Name, and Email cannot be reordered."
+            )
         by_id = {q.id: q for q in (section.questions or [])}
         if set(body.question_ids) != set(by_id.keys()):
             raise BadRequestError(

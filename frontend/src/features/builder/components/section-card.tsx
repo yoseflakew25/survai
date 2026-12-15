@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { Section, Question, QuestionType } from '../api/types';
+import { isIdentitySection } from '../api/types';
 
 const TYPE_LABEL_KEY: Record<
   QuestionType,
@@ -108,6 +109,8 @@ export function SectionCard({
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(section.title);
   const [editDescription, setEditDescription] = useState(section.description ?? '');
+  const identitySection = isIdentitySection(section);
+  const sectionLocked = readOnly || identitySection;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -120,7 +123,7 @@ export function SectionCard({
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
-      if (readOnly) return;
+      if (sectionLocked) return;
       const { active, over } = event;
       if (over && active.id !== over.id) {
         const oldIndex = section.questions.findIndex((q) => q.id === active.id);
@@ -135,7 +138,7 @@ export function SectionCard({
         }
       }
     },
-    [section.questions, onReorderQuestions, readOnly]
+    [section.questions, onReorderQuestions, sectionLocked]
   );
 
   const handleSaveEdit = useCallback(() => {
@@ -197,7 +200,12 @@ export function SectionCard({
             <Badge variant='secondary' className='text-xs'>
               {t('questionCount', { count: section.questions.length })}
             </Badge>
-            {!readOnly && !isEditing ? (
+            {identitySection ? (
+              <Badge variant='meta' className='text-xs'>
+                {t('identitySection')}
+              </Badge>
+            ) : null}
+            {!sectionLocked && !isEditing ? (
               <Button
                 variant='ghost'
                 size='icon-sm'
@@ -207,7 +215,7 @@ export function SectionCard({
                 <Icons.edit className='h-3.5 w-3.5' />
               </Button>
             ) : null}
-            {!readOnly ? (
+            {!sectionLocked ? (
               <Button
                 variant='ghost'
                 size='icon-sm'
@@ -253,7 +261,7 @@ export function SectionCard({
           </DndContext>
         )}
 
-        {!readOnly ? (
+        {!sectionLocked ? (
           <div className='mt-3'>
             <DropdownMenu>
               <DropdownMenuTrigger

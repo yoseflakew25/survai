@@ -622,6 +622,8 @@
     "surveySaved": "Survey saved",
     "surveySavedDesc": "Your changes have been saved.",
     "failedToSave": "Failed to save",
+    "identityField": "Required identity",
+    "identitySection": "Always required",
     "newSection": "New Section",
     "sectionAdded": "Section added",
     "sectionDeleted": "Section deleted",

@@ -15,7 +15,7 @@ Org auth, frozen publish snapshots, and report-statement stripping are **solid**
 | C1 | AI generate apply can force `draft` after publish mid-flight | **Fixed** — row lock + abort unless still draft; no status write on apply |
 | C2 | Public submit not idempotent → duplicate respondents | **Fixed** — `idempotency_key` + unique constraint + client submit ref |
 | C3 | Hidden branch answers submitted and chain later rules | **Fixed** — `filter_active_answers` server-side + visible-only client payload |
-| C4 | `anonymous_collection` still stores identity + IP hash | **Fixed** — default false; anonymous skips identity, IP/UA, redacts respondent UI |
+| C4 | `anonymous_collection` still stores identity + IP hash | **Superseded** — anonymous surveys removed; First/Last/Email always required + non-editable |
 
 ## High (fixed 15 Dec 2026)
 

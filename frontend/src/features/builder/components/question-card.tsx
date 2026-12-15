@@ -16,7 +16,7 @@ import {
   sectionIndexClass
 } from '@/components/survai-panel';
 import type { Question, QuestionType } from '../api/types';
-import { getQuestionTypeMeta } from '../api/types';
+import { getQuestionTypeMeta, isIdentityQuestion } from '../api/types';
 
 const TYPE_LABEL_KEY: Record<
   QuestionType,
@@ -62,9 +62,11 @@ export function QuestionCard({
   const [editPrompt, setEditPrompt] = useState(question.promptText);
   const [editHelpText, setEditHelpText] = useState(question.helpText ?? '');
 
+  const identityLocked = isIdentityQuestion(question);
+  const actionsLocked = readOnly || identityLocked;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: question.id,
-    disabled: readOnly
+    disabled: actionsLocked
   });
 
   const style = {
@@ -98,11 +100,12 @@ export function QuestionCard({
       className={cn(
         'group rounded-lg border border-border bg-card p-3 transition-all',
         isDragging && 'opacity-50 shadow-lg',
-        isEditing && 'ring-1 ring-primary/20'
+        isEditing && 'ring-1 ring-primary/20',
+        identityLocked && 'bg-muted/20'
       )}
     >
       <div className='flex items-start gap-3'>
-        {!readOnly ? (
+        {!actionsLocked ? (
           <button
             type='button'
             className={cn(
@@ -176,6 +179,9 @@ export function QuestionCard({
                   <Badge variant={question.isRequired ? 'accent' : 'meta'}>
                     {question.isRequired ? t('required') : tCommon('optional')}
                   </Badge>
+                  {identityLocked ? (
+                    <Badge variant='meta'>{t('identityField')}</Badge>
+                  ) : null}
                   {question.source !== 'manual' ? (
                     <Badge variant='soft' className='gap-1'>
                       <Icons.sparkles className='size-3 shrink-0 opacity-80' />
@@ -219,7 +225,7 @@ export function QuestionCard({
           )}
         </div>
 
-        {!readOnly && !isEditing ? (
+        {!actionsLocked && !isEditing ? (
           <div className='flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100'>
             <Button
               variant='ghost'

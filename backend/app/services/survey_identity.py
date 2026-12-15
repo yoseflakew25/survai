@@ -89,6 +89,23 @@ def assert_identity_required_flags(question: Question, *, is_required: bool) -> 
         )
 
 
+def assert_identity_question_immutable(question: Question) -> None:
+    """Identity fields are system-owned — not editable as normal questions."""
+    if is_identity_question(question):
+        raise BadRequestError(
+            "First Name, Last Name, and Email are fixed system fields and "
+            "cannot be edited."
+        )
+
+
+def assert_identity_section_immutable(section: Section) -> None:
+    if is_identity_section(section):
+        raise BadRequestError(
+            "The Respondent details section is a fixed system section and "
+            "cannot be edited or reordered."
+        )
+
+
 def survey_has_required_identity(survey: Survey) -> bool:
     found: set[str] = set()
     for section in survey.sections or []:
@@ -100,12 +117,18 @@ def survey_has_required_identity(survey: Survey) -> bool:
 
 
 def assert_publishable_identity(survey: Survey) -> None:
-    if survey.anonymous_collection:
-        return
     if not survey_has_required_identity(survey):
         raise BadRequestError(
             "Surveys must include required First Name, Last Name, and Email "
             "questions before publishing."
+        )
+
+
+def assert_no_anonymous(*, anonymous_collection: bool) -> None:
+    if anonymous_collection:
+        raise BadRequestError(
+            "Anonymous surveys are not supported. First Name, Last Name, and "
+            "Email are always required."
         )
 
 

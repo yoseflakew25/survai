@@ -28,6 +28,27 @@ export interface ValidationRules {
   minLength?: number;
   maxLength?: number;
   regex?: string;
+  /** System identity key: first_name | last_name | email */
+  survaiKey?: string;
+}
+
+export const IDENTITY_SURVAI_KEYS = new Set([
+  'first_name',
+  'last_name',
+  'email'
+]);
+
+export function isIdentityQuestion(question: {
+  validationRules?: ValidationRules | null;
+}): boolean {
+  const key = question.validationRules?.survaiKey;
+  return key != null && IDENTITY_SURVAI_KEYS.has(key);
+}
+
+export function isIdentitySection(section: {
+  questions: { validationRules?: ValidationRules | null }[];
+}): boolean {
+  return section.questions.some((q) => isIdentityQuestion(q));
 }
 
 export interface ConditionalRule {

@@ -619,6 +619,8 @@
     "surveySaved": "ዳሰሳ ተቀምጧል",
     "surveySavedDesc": "ለውጦችዎ ተቀምጠዋል።",
     "failedToSave": "ማስቀመጥ አልተሳካም",
+    "identityField": "አስፈላጊ መታወቂያ",
+    "identitySection": "ሁልጊዜ ያስፈልጋል",
     "newSection": "አዲስ ክፍል",
     "sectionAdded": "ክፍል ተጨምሯል",
     "sectionDeleted": "ክፍል ተሰርዟል",

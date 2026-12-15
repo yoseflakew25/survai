@@ -14,6 +14,7 @@ import {
   sectionIndexClass
 } from '@/components/survai-panel';
 import type { Question, QuestionType } from '../api/types';
+import { isIdentityQuestion } from '../api/types';
 
 const TYPE_LABEL_KEY: Record<
   QuestionType,
@@ -51,8 +52,10 @@ export function SortableQuestionCard({
 }: SortableQuestionCardProps) {
   const t = useTranslations('builder');
   const tCommon = useTranslations('common');
+  const identityLocked = isIdentityQuestion(question);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: question.id
+    id: question.id,
+    disabled: identityLocked
   });
 
   const style = {
@@ -65,17 +68,22 @@ export function SortableQuestionCard({
       <Card
         className={cn(
           'group flex items-start gap-3 rounded-lg border-border p-3 transition-shadow',
-          isDragging && 'shadow-lg ring-2 ring-primary/20'
+          isDragging && 'shadow-lg ring-2 ring-primary/20',
+          identityLocked && 'bg-muted/20'
         )}
       >
         {/* Drag handle */}
-        <button
-          className='text-muted-foreground hover:text-foreground cursor-grab touch-none active:cursor-grabbing'
-          {...attributes}
-          {...listeners}
-        >
-          <Icons.gripVertical className='h-4 w-4' />
-        </button>
+        {!identityLocked ? (
+          <button
+            className='text-muted-foreground hover:text-foreground cursor-grab touch-none active:cursor-grabbing'
+            {...attributes}
+            {...listeners}
+          >
+            <Icons.gripVertical className='h-4 w-4' />
+          </button>
+        ) : (
+          <span className='w-4 shrink-0' />
+        )}
 
         <span className={cn(sectionIndexClass, 'mt-0.5')} aria-hidden>
           {index + 1}
@@ -94,6 +102,9 @@ export function SortableQuestionCard({
               <Badge variant={question.isRequired ? 'accent' : 'meta'}>
                 {question.isRequired ? t('required') : tCommon('optional')}
               </Badge>
+              {identityLocked ? (
+                <Badge variant='meta'>{t('identityField')}</Badge>
+              ) : null}
               {question.source !== 'manual' ? (
                 <Badge variant='soft' className='gap-1'>
                   <Icons.sparkles className='size-3 shrink-0 opacity-80' />
@@ -162,25 +173,27 @@ export function SortableQuestionCard({
         </div>
 
         {/* Actions */}
-        <div className='flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity'>
-          <Button
-            variant='ghost'
-            size='icon-sm'
-            onClick={() => onEdit(question)}
-            aria-label={t('editQuestion')}
-          >
-            <Icons.edit className='h-3.5 w-3.5' />
-          </Button>
-          <Button
-            variant='ghost'
-            size='icon-sm'
-            onClick={() => onDelete(question.id)}
-            aria-label={t('deleteQuestion')}
-            className='text-destructive hover:text-destructive'
-          >
-            <Icons.trash className='h-3.5 w-3.5' />
-          </Button>
-        </div>
+        {!identityLocked ? (
+          <div className='flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity'>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              onClick={() => onEdit(question)}
+              aria-label={t('editQuestion')}
+            >
+              <Icons.edit className='h-3.5 w-3.5' />
+            </Button>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              onClick={() => onDelete(question.id)}
+              aria-label={t('deleteQuestion')}
+              className='text-destructive hover:text-destructive'
+            >
+              <Icons.trash className='h-3.5 w-3.5' />
+            </Button>
+          </div>
+        ) : null}
       </Card>
     </div>
   );

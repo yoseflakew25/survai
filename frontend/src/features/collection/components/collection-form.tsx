@@ -282,7 +282,7 @@ export function CollectionForm({ survey }: CollectionFormProps) {
         )}
         totalQuestions={totalQuestions}
         submittedAt={new Date().toISOString()}
-        collectsIdentity={!survey.anonymousCollection}
+        collectsIdentity
         onReset={handleReset}
       />
     );

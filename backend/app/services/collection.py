@@ -107,15 +107,10 @@ def _assert_publishable_choice_options(survey: Survey) -> None:
 
 
 def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
-    from app.services.survey_identity import is_identity_question
-
-    anonymous = bool(survey.anonymous_collection)
     sections = []
     for s in sorted(survey.sections or [], key=lambda x: x.order_index):
         questions = []
         for q in sorted(s.questions or [], key=lambda x: x.order_index):
-            if anonymous and is_identity_question(q):
-                continue
             questions.append(
                 {
                     "id": str(q.id),
@@ -129,9 +124,6 @@ def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
                     "conditional_logic": q.conditional_logic,
                 }
             )
-        if anonymous and not questions:
-            # Drop empty identity-only sections on anonymous publishes.
-            continue
         sections.append(
             {
                 "id": str(s.id),
@@ -145,7 +137,8 @@ def _snapshot_from_survey(survey: Survey) -> dict[str, Any]:
         "survey_id": str(survey.id),
         "title": survey.title,
         "description": survey.description,
-        "anonymous_collection": anonymous,
+        # Always identified — First/Last/Email are mandatory on every survey.
+        "anonymous_collection": False,
         "content_language": getattr(survey, "content_language", None) or "en",
         "sections": sections,
     }
@@ -166,20 +159,16 @@ def _question_index_from_snapshot(
 def _public_from_version(
     version: SurveyVersion,
     *,
-    anonymous_collection: bool,
+    anonymous_collection: bool = False,
     status: str = "published",
     accepting_responses: bool = True,
 ) -> PublicSurveyOut:
-    from app.services.survey_identity import is_identity_question_dict
-
+    del anonymous_collection  # always identified; kept for call-site compat
     snap = version.structure_snapshot or {}
-    is_anon = bool(snap.get("anonymous_collection", anonymous_collection))
     sections_out: list[PublicSectionOut] = []
     for s in snap.get("sections") or []:
         qs: list[PublicQuestionOut] = []
         for q in s.get("questions") or []:
-            if is_anon and is_identity_question_dict(q):
-                continue
             qs.append(
                 PublicQuestionOut(
                     id=UUID(str(q["id"])),
@@ -194,8 +183,6 @@ def _public_from_version(
                 )
             )
         qs.sort(key=lambda x: x.order_index)
-        if is_anon and not qs:
-            continue
         sections_out.append(
             PublicSectionOut(
                 id=UUID(str(s["id"])),
@@ -211,7 +198,7 @@ def _public_from_version(
         survey_version_id=version.id,
         title=str(snap.get("title") or ""),
         description=snap.get("description"),
-        anonymous_collection=is_anon,
+        anonymous_collection=False,
         status=status,
         accepting_responses=accepting_responses,
         sections=sections_out,
@@ -335,17 +322,17 @@ class CollectionService:
             ensure_required_identity_fields,
         )
 
-        if not survey.anonymous_collection:
-            await ensure_required_identity_fields(
-                self.session, survey_id=survey.id
-            )
-            # Reload with sections after ensure
-            survey = await self.surveys.get_for_org(
-                survey_id=survey_id, organization_id=org_id
-            )
-            if survey is None:
-                raise NotFoundError("Survey not found")
-            assert_publishable_identity(survey)
+        survey.anonymous_collection = False
+        await ensure_required_identity_fields(
+            self.session, survey_id=survey.id
+        )
+        # Reload with sections after ensure
+        survey = await self.surveys.get_for_org(
+            survey_id=survey_id, organization_id=org_id
+        )
+        if survey is None:
+            raise NotFoundError("Survey not found")
+        assert_publishable_identity(survey)
 
         _assert_publishable_choice_options(survey)
 
@@ -541,7 +528,7 @@ class CollectionService:
         )
         return _public_from_version(
             version,
-            anonymous_collection=survey.anonymous_collection,
+            anonymous_collection=False,
             status=survey.status,
             accepting_responses=accepting,
         )
@@ -665,21 +652,13 @@ class CollectionService:
                 f"Missing required answers ({len(missing)} question(s))"
             )
 
-        is_anonymous = bool(
-            snap.get("anonymous_collection", survey.anonymous_collection)
-        )
         respondent = Respondent(
             survey_id=survey.id,
             survey_version_id=version.id,
-            is_anonymous=is_anonymous,
+            is_anonymous=False,
             idempotency_key=key,
-            # Anonymous responses must not retain network identifiers.
-            ip_hash=None if is_anonymous else _hash_ip(ip),
-            user_agent=(
-                None
-                if is_anonymous
-                else ((user_agent or "")[:500] or None)
-            ),
+            ip_hash=_hash_ip(ip),
+            user_agent=((user_agent or "")[:500] or None),
             started_at=now,
             completed_at=now,
         )

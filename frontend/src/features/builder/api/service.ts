@@ -120,7 +120,9 @@ function mapValidation(
       typeof rules.min_length === 'number' ? rules.min_length : undefined,
     maxLength:
       typeof rules.max_length === 'number' ? rules.max_length : undefined,
-    regex: typeof rules.regex === 'string' ? rules.regex : undefined
+    regex: typeof rules.regex === 'string' ? rules.regex : undefined,
+    survaiKey:
+      typeof rules.survai_key === 'string' ? rules.survai_key : undefined
   };
 }
 

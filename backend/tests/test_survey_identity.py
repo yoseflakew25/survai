@@ -91,3 +91,19 @@ async def test_create_survey_seeds_identity_fields(
         headers=headers,
     )
     assert deleted.status_code == 400, deleted.text
+
+    edited = await client.patch(
+        f"/api/v1/surveys/{survey['id']}/questions/{first['id']}",
+        headers=headers,
+        json={"prompt_text": "Nickname"},
+    )
+    assert edited.status_code == 400, edited.text
+    assert "cannot be edited" in edited.json()["detail"].lower()
+
+    anon = await client.post(
+        "/api/v1/surveys",
+        headers=headers,
+        json={"title": "Anon attempt", "anonymous_collection": True},
+    )
+    assert anon.status_code == 400, anon.text
+    assert "anonymous" in anon.json()["detail"].lower()
