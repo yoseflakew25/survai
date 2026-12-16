@@ -227,7 +227,7 @@ Broader landing audience: CSOs, NGOs, researchers, and policy teams — shaped w
 | --- | --- | --- | --- |
 | COL-01 | Publish shareable web link | Must | Works on modern mobile + desktop |
 | COL-02 | Capture responses reliably | Must | Stored with survey/version IDs |
-| COL-03 | Anonymous collection | Must | No identifying fields required |
+| COL-03 | Required respondent identity | Must | First Name, Last Name, and Email are always required; fixed system fields (not editable in builder); no anonymous survey mode |
 | COL-04 | Completion progress | Should | Clear position in multi-page surveys |
 | COL-05 | Validate inputs | Must | Invalid formats rejected before submit |
 
@@ -418,8 +418,8 @@ Versioning must ensure historical responses always map to the instrument respond
 
 Survey responses may include personal, demographic, health, legal, or other sensitive information.
 
-- Collect only fields needed for the stated research objective
-- Separate identity from answers when anonymous/pseudonymous collection is required
+- Collect only fields needed for the stated research objective (identity is always First Name / Last Name / Email)
+- Store identity answers with the response; restrict access via org roles
 - Clear data-retention policy for the pilot
 - Role-based access for authors and admins
 - Avoid direct identifiers in AI prompts unless necessary and explicitly permitted

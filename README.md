@@ -112,8 +112,8 @@ Define goal → Plan → Build → Review → Publish → Collect → Analyze �
 2. **Plan** — Planner proposes objectives, research questions, respondents, and sections; humans edit.  
 3. **Build** — Builder generates a draft questionnaire (or start blank); staff edit structure and logic.  
 4. **Review** — Reviewer flags quality issues before anything goes live.  
-5. **Publish** — Share a collection link; configure anonymous vs identified response settings.  
-6. **Collect** — Respondents submit through a simple web flow.  
+5. **Publish** — Freeze the questionnaire and share a collection link (`/s/{surveyId}`). Optional quota and close date gate new responses; closed surveys can be reopened.  
+6. **Collect** — Respondents submit through a simple web flow. **First Name, Last Name, and Email are always required** (fixed system fields — not editable in the builder).  
 7. **Analyze** — The platform computes reproducible stats, charts, filters, and saved views.  
 8. **Report** — Generator writes a structured report from validated metrics (not invented numbers).  
 9. **Ask** — Chat with a report, or open **Org Assistant** to ask across surveys, reviews, and reports with retrieval + allowlisted tools.
@@ -182,12 +182,12 @@ More detail: [`backend/README.md`](./backend/README.md) · [`frontend/README.md`
 ## Platform capabilities
 
 - **Org workspaces** — seats, invites, feature flags; JWT + httpOnly cookies; email OTP + optional Google sign-in  
-- **Survey builder** — sections, question types, conditional branching, versioning  
-- **Collection** — public respondent flow; anonymous or identified modes  
-- **Analytics** — deterministic counts/rates/distributions/comparisons; saved analysis views  
-- **Reports** — streaming generation; chat grounded in metrics snapshots  
+- **Survey builder** — sections, question types, conditional branching, versioning; locked **Respondent details** (First Name / Last Name / Email)  
+- **Collection** — public respondent flow with required identity; publish freeze; quota / close window; reopen  
+- **Analytics** — deterministic counts/rates/distributions/comparisons; saved analysis views; chart filters by stored values  
+- **Reports** — streaming generation; chat grounded in metrics snapshots (no fake completion/duration claims)  
 - **Org assistant** — RAG + light tools across the org knowledge index  
-- **i18n** — UI locale support for org users  
+- **i18n** — UI locale support (English + Amharic) for org users  
 - **Jobs** — optional Redis/ARQ for long report work; inline fallback when Redis is unset  
 
 **AI is optional.** Without `CFA_SANDBOX_API_KEY` / `GEMINI_API_KEY`, CRUD and analytics still run; LLM routes fail clearly until you add a key.
@@ -219,7 +219,8 @@ flowchart LR
 survai/
 ├── frontend/          # App Router UI (lifecycle + landing + assistant)
 ├── backend/           # FastAPI (auth → reports, assistant, RAG)
-├── docs/              # Product brief, tech notes
+├── docs/              # Product brief, tech notes, demo materials
+│   └── demo/          # Demo Day run sheet (PDF + HTML)
 ├── OPEN_SOURCE.md     # Scope, governance, AI keys
 ├── CONTRIBUTING.md
 └── SECURITY.md
@@ -256,11 +257,19 @@ Production refuses weak JWT / bootstrap passwords and localhost public URLs. See
 | Doc | Contents |
 | --- | --- |
 | [`docs/PRODUCT_BRIEF.md`](./docs/PRODUCT_BRIEF.md) | Full product brief (requirements, personas, trust model) |
+| [`docs/Survai_Technical_Specification.md`](./docs/Survai_Technical_Specification.md) | Technical specification |
+| [`docs/demo/2026-12-demo-run-sheet.pdf`](./docs/demo/2026-12-demo-run-sheet.pdf) | Demo Day run sheet (PDF; [HTML twin](./docs/demo/2026-12-demo-run-sheet.html)) |
+| [`docs/SURVEY_WORKFLOW_FRAGILITY_AUDIT.md`](./docs/SURVEY_WORKFLOW_FRAGILITY_AUDIT.md) | Survey workflow integrity audit (critical/high fixes) |
+| [`docs/QA_AND_SYSTEM_REFINEMENT.md`](./docs/QA_AND_SYSTEM_REFINEMENT.md) | QA program: load checks, AI prompt boundaries, stability, refinement log |
 | [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) | MIT rationale, out-of-scope cut, governance |
 | [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Community standards (Contributor Covenant) |
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | Dashboard starter + model license notes |
 | [`status.md`](./status.md) / [`plan.md`](./plan.md) | Public engineering notes (kept on purpose; not required to self-host) |
 | [`PRODUCT.md`](./PRODUCT.md) / [`DESIGN.md`](./DESIGN.md) | Short product / design pointers |
+
+### Collection identity (product rule)
+
+There is **no anonymous survey mode**. Every published instrument includes a fixed **Respondent details** section with required **First Name**, **Last Name**, and **Email**. Those fields cannot be deleted, renamed, or edited in the builder; they always appear on the public form.
 
 ---
 

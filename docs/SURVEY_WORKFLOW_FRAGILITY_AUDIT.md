@@ -6,7 +6,7 @@
 
 ## Verdict
 
-Org auth, frozen publish snapshots, and report-statement stripping are **solid**. Four live paths can still **corrupt field data or trust claims**: generate-unpublish race, non-idempotent public submit, ghost branch answers, and misleading “anonymous” / fake duration-completion metrics that grounding then defends.
+Org auth, frozen publish snapshots, and report-statement stripping are **solid**. Critical and High integrity gaps listed below are **fixed** (15 Dec 2026). Anonymous survey mode was removed: First Name / Last Name / Email are always required and non-editable. Medium items remain open.
 
 ## Critical (fixed 15 Dec 2026)
 
@@ -47,7 +47,7 @@ Review staleness, plan `approved` via PATCH bypass, spoofable public rate-limit 
 3. Inactive-branch answer scrub  
 4. Reversible collection window (no silent permanent close)  
 5. Drop fake duration/completion from analytics + report prompts  
-6. Anonymous semantics  
+6. ~~Anonymous semantics~~ → removed; identity always required  
 7. Grounding tighten + assistant reconcile  
 8. Public status + closed screen  
 9. Publish validation + builder error toasts  
