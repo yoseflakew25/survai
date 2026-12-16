@@ -4,7 +4,7 @@
 
 **Audience:** Contributors, pilot partners, Demo Day / grant reporting.
 
-**Related:** [`SURVEY_WORKFLOW_FRAGILITY_AUDIT.md`](./SURVEY_WORKFLOW_FRAGILITY_AUDIT.md) (integrity findings), root [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+**Related:** **[`TESTING.md`](./TESTING.md)** (full test plan & inventory), [`SURVEY_WORKFLOW_FRAGILITY_AUDIT.md`](./SURVEY_WORKFLOW_FRAGILITY_AUDIT.md) (integrity findings), root [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ---
 

@@ -255,7 +255,8 @@ Production refuses weak JWT / bootstrap passwords and localhost public URLs. See
 | [`docs/Survai_Technical_Specification.md`](./docs/Survai_Technical_Specification.md) | Technical specification |
 | [`docs/demo/2026-12-demo-run-sheet.pdf`](./docs/demo/2026-12-demo-run-sheet.pdf) | Demo Day run sheet (PDF; [HTML twin](./docs/demo/2026-12-demo-run-sheet.html)) |
 | [`docs/SURVEY_WORKFLOW_FRAGILITY_AUDIT.md`](./docs/SURVEY_WORKFLOW_FRAGILITY_AUDIT.md) | Survey workflow integrity audit (critical/high fixes) |
-| [`docs/QA_AND_SYSTEM_REFINEMENT.md`](./docs/QA_AND_SYSTEM_REFINEMENT.md) | QA program: load checks, AI prompt boundaries, stability, refinement log |
+| [`docs/TESTING.md`](./docs/TESTING.md) | **Comprehensive test plan** — inventory (144 pytest), lifecycle matrix, AI boundaries, load, manual scripts, sign-off |
+| [`docs/QA_AND_SYSTEM_REFINEMENT.md`](./docs/QA_AND_SYSTEM_REFINEMENT.md) | QA program summary: load checks, AI prompt boundaries, stability, refinement log |
 | [`OPEN_SOURCE.md`](./OPEN_SOURCE.md) | MIT rationale, out-of-scope cut, governance |
 | [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Community standards (Contributor Covenant) |
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | Dashboard starter + model license notes |

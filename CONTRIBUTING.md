@@ -77,7 +77,7 @@ Prefer extending existing patterns over new frameworks.
 
 1. Branch from the default branch; keep PRs focused (one concern per PR).
 2. Describe **why** the change exists; link issues when relevant.
-3. Note how you tested (commands or manual steps). For integrity, collect/load, or AI grounding changes, follow [`docs/QA_AND_SYSTEM_REFINEMENT.md`](./docs/QA_AND_SYSTEM_REFINEMENT.md) and add/adjust pytest coverage when the bug is deterministic.
+3. Note how you tested (commands or manual steps). See [`docs/TESTING.md`](./docs/TESTING.md) for the full test plan; for integrity/load/AI grounding, also [`docs/QA_AND_SYSTEM_REFINEMENT.md`](./docs/QA_AND_SYSTEM_REFINEMENT.md). Add/adjust pytest when the bug is deterministic.
 4. Do not commit `.env`, secrets, partner datasets, or generated build artifacts.
 5. Expect CI (backend + frontend workflows) to pass.
 
