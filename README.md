@@ -26,13 +26,8 @@
   <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </p>
 
-<p align="center">
-  <img src="frontend/public/landing-v2/media/hero-demo.png" alt="Survai product preview" width="920" />
-</p>
+<img width="1915" height="905" alt="image" src="https://github.com/user-attachments/assets/f716e94d-993d-483c-b5bb-c2a4dac9a7ac" />
 
-<p align="center">
-  <img src="frontend/public/landing-v2/media/hero-demo.gif" alt="Survai product demo" width="720" />
-</p>
 
 ---
 
