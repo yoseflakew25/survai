@@ -4,13 +4,19 @@ import type { SurveyListFilters } from './types';
 
 export const surveyListKeys = {
   all: ['survey-list'] as const,
-  list: (filters: SurveyListFilters) => [...surveyListKeys.all, 'list', filters] as const
+  list: (tenant: string, filters: SurveyListFilters) =>
+    [...surveyListKeys.all, 'list', tenant, filters] as const
 };
 
-export const surveysListQueryOptions = (filters: SurveyListFilters) =>
+/** Tenant-scoped list options — avoids flashing another org's surveys. */
+export const surveysListQueryOptions = (
+  tenant: string,
+  filters: SurveyListFilters
+) =>
   queryOptions({
-    queryKey: surveyListKeys.list(filters),
+    queryKey: surveyListKeys.list(tenant || 'none', filters),
     queryFn: () => getSurveysList(filters),
-    // Keep previous page visible while the next filter/page loads.
+    enabled: Boolean(tenant),
+    // Keep previous page visible while the next filter/page loads (same tenant only).
     placeholderData: (previous) => previous
   });

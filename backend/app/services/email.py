@@ -149,11 +149,16 @@ def _smtp_password(settings) -> str:
 
 
 def email_delivery_configured() -> bool:
-    """True when SMTP (with password) or Resend will deliver outbound mail."""
+    """True when Resend or enabled SMTP will deliver outbound mail."""
     settings = get_settings()
-    if (settings.smtp_user or "").strip() and _smtp_password(settings):
-        return True
     if (settings.resend_api_key or "").strip():
+        return True
+    if (
+        settings.smtp_enabled
+        and (settings.smtp_user or "").strip()
+        and _smtp_password(settings)
+        and (settings.smtp_host or "").strip()
+    ):
         return True
     return False
 
@@ -206,21 +211,11 @@ async def send_email(*, to_email: str, subject: str, html_body: str, text_body: 
     smtp_ready = bool(
         (settings.smtp_user or "").strip() and smtp_password and settings.smtp_host
     )
-    # Honor SMTP whenever Gmail/SMTP creds exist — even if a stale shell
-    # RESEND_API_KEY / SMTP_ENABLED=false would otherwise force Resend.
-    use_smtp = bool(settings.smtp_enabled or smtp_ready) and smtp_ready
+    use_smtp = bool(settings.smtp_enabled) and smtp_ready
     resend_key = (settings.resend_api_key or "").strip()
 
-    if use_smtp:
-        logger.info(
-            "Sending email via SMTP (%s:%s) to %s",
-            settings.smtp_host,
-            settings.smtp_port,
-            to_email,
-        )
-        await _send_via_smtp(message, settings=settings)
-        return
-
+    # Prefer Resend whenever RESEND_API_KEY is set (production / survai.site).
+    # SMTP is an explicit local fallback only (SMTP_ENABLED=true + creds).
     if resend_key:
         logger.info("Sending email via Resend to %s (from %s)", to_email, from_email)
         await _send_via_resend(
@@ -233,8 +228,18 @@ async def send_email(*, to_email: str, subject: str, html_body: str, text_body: 
         )
         return
 
+    if use_smtp:
+        logger.info(
+            "Sending email via SMTP (%s:%s) to %s",
+            settings.smtp_host,
+            settings.smtp_port,
+            to_email,
+        )
+        await _send_via_smtp(message, settings=settings)
+        return
+
     logger.info(
-        "Email NOT sent (no SMTP password / Resend key) — to=%s\nSubject: %s\n%s",
+        "Email NOT sent (no Resend key / SMTP) — to=%s\nSubject: %s\n%s",
         to_email,
         subject,
         text_body,

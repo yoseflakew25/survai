@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
 import type { OverviewKpi } from '@/features/overview/api/types';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import {
   KpiCardSkeleton,
   WelcomeCardSkeleton
@@ -102,7 +103,10 @@ function KpiCard({ kpi }: { kpi: OverviewKpi }) {
 
 export function OverviewKpis() {
   const t = useTranslations('overview');
-  const { data, isLoading, isError } = useQuery(overviewQueryOptions());
+  const { user } = useAuth();
+  const { data, isLoading, isError } = useQuery(
+    overviewQueryOptions(authTenantScope(user))
+  );
 
   if (isLoading) {
     return (

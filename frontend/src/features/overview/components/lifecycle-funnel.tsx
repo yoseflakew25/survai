@@ -8,6 +8,7 @@ import {
 } from '@/components/survai-panel';
 import { LifecycleRowSkeleton } from '@/components/ui/skeleton-patterns';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -36,7 +37,10 @@ const STAGE_HREF: Record<string, string> = {
 export function LifecycleFunnel() {
   const t = useTranslations('overview');
   const tSurveys = useTranslations('surveys');
-  const { data, isLoading, isError } = useQuery(overviewQueryOptions());
+  const { user } = useAuth();
+  const { data, isLoading, isError } = useQuery(
+    overviewQueryOptions(authTenantScope(user))
+  );
 
   if (isLoading) {
     return (

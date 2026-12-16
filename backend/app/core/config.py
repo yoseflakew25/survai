@@ -128,8 +128,9 @@ class Settings(BaseSettings):
     email_verification_otp_expire_minutes: int = 10
     email_verification_otp_max_attempts: int = 5
 
-    # Email — prefer Resend (RESEND_API_KEY). Fallback: SMTP when smtp_enabled=true.
-    # If neither is set, OTP is only logged to the API console (dev).
+    # Email — prefer Resend (RESEND_API_KEY) for hosted/production.
+    # SMTP only when SMTP_ENABLED=true (local fallback). If neither is set,
+    # OTP is logged to the API console (dev).
     resend_api_key: str = ""
     smtp_enabled: bool = False
     smtp_host: str = "smtp.gmail.com"
@@ -137,8 +138,9 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_tls: bool = True
+    # After verifying survai.site in Resend: noreply@survai.site
     emails_from_email: str = "onboarding@resend.dev"
-    emails_from_name: str = "SurvAI"
+    emails_from_name: str = "Survai"
 
      # Google Identity (GIS) — Web client ID from Google Cloud Console.
     # Empty disables POST /auth/google. Same value as NEXT_PUBLIC_GOOGLE_CLIENT_ID.

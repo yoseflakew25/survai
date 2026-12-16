@@ -24,7 +24,7 @@ import { AuthQueryBoundary } from '@/components/layout/auth-query-boundary';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageHeaderSkeleton } from '@/components/ui/skeleton-patterns';
 import { DataTableSkeleton } from '@/components/ui/table/data-table-skeleton';
-import { canEditOrg, useAuth } from '@/lib/auth-context';
+import { authTenantScope, canEditOrg, useAuth } from '@/lib/auth-context';
 import { useTranslations } from 'next-intl';
 
 const columnIds = surveyColumnIds.filter((id) => id !== 'open');
@@ -92,7 +92,7 @@ function SurveyTableContent() {
   };
 
   const { data, isLoading, isError, error, refetch } = useQuery(
-    surveysListQueryOptions(filters)
+    surveysListQueryOptions(authTenantScope(user), filters)
   );
   const pageCount = Math.ceil((data?.total ?? 0) / params.perPage);
 

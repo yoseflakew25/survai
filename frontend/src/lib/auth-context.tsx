@@ -7,6 +7,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState
 } from 'react';
 
@@ -24,6 +25,7 @@ import {
   type RegisterPendingResponse,
   type TokenPairResponse
 } from '@/lib/api';
+import { getQueryClient } from '@/lib/query-client';
 
 // ============================================================
 // Types
@@ -43,6 +45,21 @@ export function canEditOrg(role: UserRole | undefined | null): boolean {
 /** True only for org Owner. */
 export function isOrgOwner(role: UserRole | undefined | null): boolean {
   return role === 'organization' || role === 'system_admin';
+}
+
+/** Stable cache key for tenant-scoped React Query options. */
+export function authTenantScope(
+  user: Pick<AuthUser, 'id' | 'organizationId'> | null | undefined
+): string {
+  if (!user) return '';
+  return user.organizationId || user.id;
+}
+
+function principalCacheKey(
+  user: Pick<AuthUser, 'id' | 'organizationId'> | null | undefined
+): string | null {
+  if (!user) return null;
+  return `${user.id}:${user.organizationId ?? ''}`;
 }
 
 /** Logged-in org seat (Owner / Researcher / Viewer). Not a respondent. */
@@ -154,19 +171,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const principalKeyRef = useRef<string | null>(null);
+
+  const syncTenantQueryCache = useCallback((nextUser: AuthUser | null) => {
+    const nextKey = principalCacheKey(nextUser);
+    const prevKey = principalKeyRef.current;
+    // Drop cached dashboard/org data whenever the signed-in principal changes
+    // (logout, login as someone else, impersonation). Same-user token refresh
+    // keeps the same key and must not wipe the cache.
+    if (prevKey !== null && prevKey !== nextKey) {
+      getQueryClient().clear();
+    }
+    principalKeyRef.current = nextKey;
+  }, []);
 
   const clearSession = useCallback(() => {
+    syncTenantQueryCache(null);
     setAccessToken(null);
     clearApiTokens();
     setUser(null);
-  }, []);
+  }, [syncTenantQueryCache]);
 
-  const applyTokenPair = useCallback((data: TokenPairResponse) => {
-    setAccessToken(data.access_token);
-    setApiAccessToken(data.access_token);
-    setApiRefreshToken(data.refresh_token);
-    setUser(mapUser(data.user));
-  }, []);
+  const applyTokenPair = useCallback(
+    (data: TokenPairResponse) => {
+      const next = mapUser(data.user);
+      syncTenantQueryCache(next);
+      setAccessToken(data.access_token);
+      setApiAccessToken(data.access_token);
+      setApiRefreshToken(data.refresh_token);
+      setUser(next);
+    },
+    [syncTenantQueryCache]
+  );
 
   const hydrate = useEffectEvent(async () => {
     // Hard ceiling so the sign-in gate can never sit on "Checking session"
@@ -442,9 +478,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [clearSession, isLoggingOut]);
 
-  const setUserFromApi = useCallback((apiUser: ApiUser) => {
-    setUser(mapUser(apiUser));
-  }, []);
+  const setUserFromApi = useCallback(
+    (apiUser: ApiUser) => {
+      const next = mapUser(apiUser);
+      syncTenantQueryCache(next);
+      setUser(next);
+    },
+    [syncTenantQueryCache]
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({

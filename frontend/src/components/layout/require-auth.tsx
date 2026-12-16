@@ -5,17 +5,18 @@ import { useEffect, useEffectEvent, startTransition } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { useAuth } from '@/lib/auth-context';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import { SurvaiLoadingScreen } from '@/components/hippie-loading-screen';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const tNav = useTranslations('nav');
   const tAuth = useTranslations('auth');
-  const { isSignedIn, isLoading, isLoggingOut } = useAuth();
+  const { isSignedIn, isLoading, isLoggingOut, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
+  const tenant = authTenantScope(user);
 
   const redirectToSignIn = useEffectEvent(() => {
     startTransition(() => {
@@ -32,10 +33,10 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   // Warm org overview for dashboard routes only — admin has its own API and
   // this prefetch was burning a second ~15s Aiven round-trip on /admin/*.
   useEffect(() => {
-    if (!isSignedIn || isLoading) return;
+    if (!isSignedIn || isLoading || !tenant) return;
     if (pathname?.startsWith('/admin')) return;
-    void queryClient.prefetchQuery(overviewQueryOptions());
-  }, [isSignedIn, isLoading, pathname, queryClient]);
+    void queryClient.prefetchQuery(overviewQueryOptions(tenant));
+  }, [isSignedIn, isLoading, pathname, queryClient, tenant]);
 
   if (isLoggingOut) {
     return <SurvaiLoadingScreen message={tNav('signingOut')} />;

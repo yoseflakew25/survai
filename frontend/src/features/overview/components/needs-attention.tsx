@@ -8,6 +8,7 @@ import {
 } from '@/components/survai-panel';
 import { AttentionRowSkeleton } from '@/components/ui/skeleton-patterns';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -57,7 +58,10 @@ export function NeedsAttention() {
   const t = useTranslations('overview');
   const tCommon = useTranslations('common');
   const tSurveys = useTranslations('surveys');
-  const { data, isLoading, isError } = useQuery(overviewQueryOptions());
+  const { user } = useAuth();
+  const { data, isLoading, isError } = useQuery(
+    overviewQueryOptions(authTenantScope(user))
+  );
 
   if (isLoading) {
     return (

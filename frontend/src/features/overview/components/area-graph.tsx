@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/chart';
 import { useTranslations } from 'next-intl';
 import { overviewQueryOptions } from '@/features/overview/api/queries';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import { AreaGraphSkeleton } from './area-graph-skeleton';
 
 const chartColors = {
@@ -35,7 +36,10 @@ export function AreaGraph() {
       color: chartColors.started
     }
   } satisfies ChartConfig;
-  const { data, isLoading, isError } = useQuery(overviewQueryOptions());
+  const { user } = useAuth();
+  const { data, isLoading, isError } = useQuery(
+    overviewQueryOptions(authTenantScope(user))
+  );
 
   if (isLoading) return <AreaGraphSkeleton />;
 

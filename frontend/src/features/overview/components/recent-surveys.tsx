@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { surveysListQueryOptions } from '@/features/surveys/api/queries';
 import type { SurveyListItem, SurveyStatus } from '@/features/surveys/api/types';
+import { authTenantScope, useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
@@ -91,8 +92,13 @@ function SurveyRow({ survey }: { survey: SurveyListItem }) {
 export function RecentSurveys() {
   const t = useTranslations('overview');
   const tSurveys = useTranslations('surveys');
+  const { user } = useAuth();
   const { data, isLoading } = useQuery(
-    surveysListQueryOptions({ page: 1, limit: 5, sort: 'updatedAt:desc' })
+    surveysListQueryOptions(authTenantScope(user), {
+      page: 1,
+      limit: 5,
+      sort: 'updatedAt:desc'
+    })
   );
   const recentSurveys = data?.surveys ?? [];
 
